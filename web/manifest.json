@@ -1,0 +1,37 @@
+{
+    "name": "بِيم | BEAM - مختبر الهندسة المدنية",
+    "short_name": "بِيم | BEAM - مختبر الهندسة المدنية",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#07111F",
+    "theme_color": "#07111F",
+    "description": "منصة هندسة مدنية عربية مجانية للطلاب والمهندسين في العراق، توفر مخططات القص والعزوم، تصور حديد التسليح ثلاثي الأبعاد، حاسبة الكميات الهندسية، وفحوصات المواد وفق المواصفات القياسية العراقية.",
+    "orientation": "portrait-primary",
+    "scope": ".",
+    "categories": ["education", "productivity"],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

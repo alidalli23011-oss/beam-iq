@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:civil_lab/main.dart';
+
+void main() {
+  testWidgets('renders the Arabic beam solver and calculates reactions', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('بِيم'), findsWidgets);
+    expect(find.text('BEAM'), findsWidgets);
+    expect(find.text('مخطط العتبة'), findsOneWidget);
+    expect(find.text('14.40 kN'), findsOneWidget);
+    expect(find.text('9.60 kN'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('point-load')), '30');
+    await tester.pumpAndSettle();
+
+    expect(find.text('18.00 kN'), findsOneWidget);
+    expect(find.text('12.00 kN'), findsOneWidget);
+    expect(find.text('مخططات القوى الحية'), findsOneWidget);
+    expect(find.textContaining('Shear Force Diagram'), findsOneWidget);
+    expect(find.textContaining('Bending Moment Diagram'), findsOneWidget);
+    expect(find.textContaining('M_max'), findsOneWidget);
+    expect(find.textContaining('Deflection'), findsOneWidget);
+  });
+
+  testWidgets('shows validation guidance when the load is outside the beam', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.enterText(find.byKey(const ValueKey('load-position')), '8');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('— kN'), findsNWidgets(2));
+  });
+
+  testWidgets('distributed load calculates equal support reactions', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.tap(find.text('موزع'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('distributed-load')), '4');
+    await tester.pumpAndSettle();
+
+    expect(find.text('12.00 kN'), findsNWidgets(2));
+    expect(find.textContaining('wL ÷ 2'), findsOneWidget);
+  });
+
+  testWidgets('navigation opens all engineering laboratories and about', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+
+    await tester.tap(find.text('خواص المقاطع').last);
+    await tester.pumpAndSettle();
+    expect(find.text('الرسم الهندسي ومركز الثقل'), findsOneWidget);
+    expect(find.text('عزم Ix'), findsOneWidget);
+
+    await tester.tap(find.text('استوديو الرسم').last);
+    await tester.pumpAndSettle();
+    expect(find.text('استوديو الأيزومتريك والمساقط'), findsOneWidget);
+    expect(find.text('مرجع أوامر AutoCAD'), findsOneWidget);
+    expect(find.text('LINE'), findsOneWidget);
+
+    await tester.tap(find.text('محول الوحدات').last);
+    await tester.pumpAndSettle();
+    expect(find.text('1 kN = 224.809 lb'), findsWidgets);
+
+    await tester.ensureVisible(find.text('عن المختبر'));
+    await tester.tap(find.text('عن المختبر').last);
+    await tester.pumpAndSettle();
+    expect(find.text('علي محمد ثامر'), findsOneWidget);
+    expect(find.text('Ali Mohammed Thamer'), findsOneWidget);
+  });
+
+  testWidgets('all tools remain usable on a narrow mobile viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    expect(find.text('مخطط العتبة'), findsOneWidget);
+
+    for (final section in [
+      'مختبر الخرسانة 3D',
+      'استوديو الرسم',
+      'خواص المقاطع',
+      'محول الوحدات',
+      'عن المختبر',
+    ]) {
+      await tester.tap(find.byKey(const ValueKey('mobile-nav')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(section).last);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('علي محمد ثامر'), findsOneWidget);
+  });
+
+  testWidgets('section dimensions convert when switching measurement units', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.tap(find.text('خواص المقاطع').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('cm'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('600'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
+  });
+
+  testWidgets('structural lab updates the 3D concrete element and metrics', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.tap(find.text('مختبر الخرسانة 3D'));
+    await tester.pumpAndSettle();
+    expect(find.text('عارض الخرسانة والتسليح ثلاثي الأبعاد'), findsOneWidget);
+    expect(find.text('0.480'), findsOneWidget);
+
+    await tester.tap(find.text('قاعدة'));
+    await tester.pumpAndSettle();
+    expect(find.text('2.000'), findsOneWidget);
+    expect(find.text('عدد الأسياخ الطولية'), findsOneWidget);
+  });
+}

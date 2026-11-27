@@ -1,0 +1,69 @@
+https://beam-iq.pages.dev/
+
+# بِيم | BEAM - مختبر الهندسة المدنية الرقمي
+
+**بِيم | BEAM** منصة عربية مجانية للهندسة المدنية تعمل عبر المتصفح، وتساعد
+طلاب الهندسة المدنية والمهندسين على التعلم وإجراء الحسابات الهندسية بصورة
+تفاعلية. المنصة متاحة مباشرة على [beam-iq.pages.dev](https://beam-iq.pages.dev/).
+
+## المميزات
+
+- **محلل العتبات:** تحليل الأحمال وردود الأفعال وعرض مخططات القص والعزوم
+  (SFD وBMD) مع تصور تقريبي للهبوط.
+- **مختبر الخرسانة والتسليح ثلاثي الأبعاد:** استكشاف نماذج الأعمدة والقواعد
+  والعتبات وتفاصيل حديد التسليح، مع تقدير كميات الخرسانة ووزن الحديد.
+- **استوديو الأيزومتريك:** تدوير المجسمات الهندسية وعرض المساقط والخطوط المخفية.
+- **خواص المقاطع:** حساب المساحة ومركز الثقل وعزوم القصور الذاتي لمقاطع هندسية
+  شائعة.
+- **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
+  تعليمية للهندسة المدنية.
+- **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
+  الويب والأجهزة المحمولة.
+
+## تشغيل المشروع
+
+يتطلب المشروع تثبيت [Flutter](https://flutter.dev/).
+
+```bash
+flutter pub get
+flutter run -d chrome
+flutter test
+flutter analyze
+flutter build web --release
+```
+
+## Project in English
+
+**BEAM | بِيم - Digital Civil Engineering Lab** is a free, Arabic-first civil
+engineering platform that runs in the browser. It helps civil engineering
+students and professionals explore engineering concepts and perform
+interactive calculations.
+
+### Features
+
+- **Beam solver:** Analyze loads and reactions, view shear-force and
+  bending-moment diagrams (SFD and BMD), and explore an estimated deflection
+  curve.
+- **Concrete and 3D reinforcement lab:** Explore column, footing, and beam
+  models with 3D reinforcement, plus concrete-volume and rebar-weight
+  estimates.
+- **Isometric studio:** Rotate geometric solids and inspect orthographic views
+  and hidden lines.
+- **Section properties:** Calculate area, centroid, and moments of inertia for
+  common section shapes.
+- **Additional engineering tools:** Unit conversion, site quantity estimates,
+  and civil engineering learning resources and labs.
+- **Arabic RTL interface:** Designed for right-to-left Arabic and available on
+  web and mobile devices.
+
+### Run locally
+
+Install [Flutter](https://flutter.dev/), then run:
+
+```bash
+flutter pub get
+flutter run -d chrome
+flutter test
+flutter analyze
+flutter build web --release
+```
