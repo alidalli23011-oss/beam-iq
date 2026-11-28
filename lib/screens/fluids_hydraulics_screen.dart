@@ -16,6 +16,13 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
   final _diameter = TextEditingController(text: '0.1');
   final _velocity = TextEditingController(text: '1.5');
   final _kinematicViscosity = TextEditingController(text: '0.000001');
+  final _pipeDischarge = TextEditingController(text: '0.02');
+  final _pipeSpeed = TextEditingController(text: '1.5');
+  final _pipeDiameter = TextEditingController(text: '0.2');
+  final _pipeLength = TextEditingController(text: '50');
+  final _relativeRoughness = TextEditingController(text: '0.0001');
+  final _pipeViscosity = TextEditingController(text: '0.000001');
+  bool _useDischarge = true;
   double _n(TextEditingController c) => double.tryParse(c.text) ?? 0;
 
   @override
@@ -28,6 +35,12 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
       _diameter,
       _velocity,
       _kinematicViscosity,
+      _pipeDischarge,
+      _pipeSpeed,
+      _pipeDiameter,
+      _pipeLength,
+      _relativeRoughness,
+      _pipeViscosity,
     ]) {
       c.dispose();
     }
@@ -57,23 +70,30 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
       eyebrow: 'المرحلة الثانية والثالثة',
       title: 'مختبر الموائع والهيدروليك',
       description:
-          'قناة مستطيلة مفتوحة بمعادلة ماننغ، ورقم رينولدز لتصنيف الجريان.',
+          'تحليل القنوات المفتوحة، تصنيف الجريان بالأنابيب، وحساب خسائر الاحتكاك.',
       icon: Icons.water_drop_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final manning = _manningCard(hydraulicRadius, velocity, discharge);
           final reynoldsCard = _reynoldsCard(reynolds, flowType);
-          if (constraints.maxWidth < 850) {
-            return Column(
-              children: [manning, const SizedBox(height: 12), reynoldsCard],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          final existingTools = constraints.maxWidth < 850
+              ? Column(
+                  children: [manning, const SizedBox(height: 12), reynoldsCard],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: manning),
+                    const SizedBox(width: 12),
+                    Expanded(child: reynoldsCard),
+                  ],
+                );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: manning),
-              const SizedBox(width: 12),
-              Expanded(child: reynoldsCard),
+              existingTools,
+              const SizedBox(height: 12),
+              _pipeLossCard(),
             ],
           );
         },
@@ -161,6 +181,199 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
         const Text(
           'حدود 2300 و4000 إرشادية للجريان داخل الأنابيب الدائرية.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
+        ),
+      ],
+    ),
+  );
+
+  Widget _pipeLossCard() {
+    final q = _n(_pipeDischarge);
+    final inputVelocity = _n(_pipeSpeed);
+    final diameter = _n(_pipeDiameter);
+    final length = _n(_pipeLength);
+    final relativeRoughness = _n(_relativeRoughness);
+    final viscosity = _n(_pipeViscosity);
+    final area = math.pi * diameter * diameter / 4;
+    final inputsValid =
+        diameter > 0 &&
+        diameter.isFinite &&
+        length >= 0 &&
+        length.isFinite &&
+        q.isFinite &&
+        inputVelocity.isFinite &&
+        relativeRoughness >= 0 &&
+        relativeRoughness.isFinite &&
+        relativeRoughness <= .1 &&
+        viscosity > 0 &&
+        viscosity.isFinite &&
+        (_useDischarge ? q > 0 : inputVelocity > 0);
+    final calculatedVelocity = inputsValid
+        ? (_useDischarge ? q / area : inputVelocity)
+        : 0.0;
+    final calculatedReynolds = inputsValid
+        ? calculatedVelocity * diameter / viscosity
+        : 0.0;
+    final valid =
+        inputsValid &&
+        area.isFinite &&
+        area > 0 &&
+        calculatedVelocity.isFinite &&
+        calculatedVelocity > 0 &&
+        calculatedReynolds.isFinite &&
+        calculatedReynolds > 0;
+    final velocity = valid ? calculatedVelocity : 0.0;
+    final discharge = valid ? (_useDischarge ? q : velocity * area) : 0.0;
+    final reynolds = valid ? calculatedReynolds : 0.0;
+    final flowType = reynolds < 2300
+        ? 'Laminar · جريان صفحي'
+        : reynolds < 4000
+        ? 'Transitional · منطقة انتقالية'
+        : 'Turbulent · جريان مضطرب';
+    final frictionFactor = valid
+        ? _darcyFactor(reynolds, relativeRoughness)
+        : 0.0;
+    final headLoss = valid
+        ? frictionFactor *
+              length /
+              diameter *
+              velocity *
+              velocity /
+              (2 * 9.80665)
+        : 0.0;
+
+    return LabCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const LabSectionTitle(
+            title: 'حاسبة الجريان وخسائر الأنابيب',
+            subtitle: 'Pipe Flow · Darcy–Weisbach',
+            icon: Icons.water_drop_rounded,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'اختر إدخال التصريف Q أو السرعة V؛ تُحسب القيمة الأخرى تلقائياً. اللزوجة الحركية ν بوحدة m²/s.',
+            style: TextStyle(color: LabColors.muted, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('إدخال التصريف Q'),
+                selected: _useDischarge,
+                onSelected: (_) => setState(() => _useDischarge = true),
+              ),
+              ChoiceChip(
+                label: const Text('إدخال السرعة V'),
+                selected: !_useDischarge,
+                onSelected: (_) => setState(() => _useDischarge = false),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (_useDischarge)
+                _field(_pipeDischarge, 'التصريف Q', 'm³/s')
+              else
+                _field(_pipeSpeed, 'السرعة V', 'm/s'),
+              _field(_pipeDiameter, 'قطر الأنبوب D', 'm'),
+              _field(_pipeLength, 'طول الأنبوب L', 'm'),
+              _field(_relativeRoughness, 'الخشونة النسبية ε/D', ''),
+              _field(_pipeViscosity, 'اللزوجة الحركية ν', 'm²/s'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (!valid)
+            const Text(
+              'تحقق من القيم: D وν موجبان، L غير سالب، 0 ≤ ε/D ≤ 0.1، وQ أو V موجب.',
+              style: TextStyle(color: LabColors.red, fontSize: 11),
+            )
+          else ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _resultMetric('التصريف Q', discharge, 'm³/s'),
+                _resultMetric('السرعة V', velocity, 'm/s'),
+                _resultMetric('رقم رينولدز Re', reynolds, ''),
+                _resultMetric('معامل دارسي f', frictionFactor, ''),
+                _resultMetric('فقد الحمل hf', headLoss, 'm'),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '$flowType — hf = f (L/D) V² / 2g',
+              style: const TextStyle(
+                color: LabColors.teal,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const Text(
+              'للتدفق المضطرب يُحل تقريب Colebrook–White تكرارياً. معامل الاحتكاك في المنطقة الانتقالية تقديري.',
+              style: TextStyle(color: LabColors.muted, fontSize: 10),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  double _darcyFactor(double reynolds, double relativeRoughness) {
+    if (reynolds < 2300) return 64 / reynolds;
+    var factor = math
+        .pow(
+          -1.8 *
+              math.log(
+                math.pow(relativeRoughness / 3.7, 1.11) + 6.9 / reynolds,
+              ) /
+              math.ln10,
+          -2,
+        )
+        .toDouble();
+    for (var iteration = 0; iteration < 30; iteration++) {
+      final inverseRoot =
+          -2 *
+          math.log(
+            relativeRoughness / 3.7 + 2.51 / (reynolds * math.sqrt(factor)),
+          ) /
+          math.ln10;
+      final next = 1 / (inverseRoot * inverseRoot);
+      if ((next - factor).abs() < 1e-12) return next;
+      factor = next;
+    }
+    return factor;
+  }
+
+  Widget _resultMetric(String label, double value, String unit) => Container(
+    constraints: const BoxConstraints(minWidth: 140),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: LabColors.background,
+      borderRadius: BorderRadius.circular(9),
+      border: Border.all(color: LabColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: LabColors.muted, fontSize: 10),
+        ),
+        const SizedBox(height: 5),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            '${value.toStringAsPrecision(5)} $unit',
+            style: const TextStyle(
+              color: LabColors.teal,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ],
     ),

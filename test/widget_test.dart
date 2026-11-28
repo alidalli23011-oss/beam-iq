@@ -183,6 +183,75 @@ void main() {
     },
   );
 
+  testWidgets(
+    'stage two labs expose interactive Mohr, leveling, and pipe-flow tools',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.tap(find.text('الكل'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('المرحلة الثانية').last);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.text('مختبر مقاومة المواد ودائرة مور').last,
+      );
+      await tester.tap(find.text('مختبر مقاومة المواد ودائرة مور').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('زاوية المستوى الرئيسي θp = ½ atan2(2τxy, σx−σy)'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('σ₁'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('mohr-angle-slider')), findsOneWidget);
+      final initialAngle = tester
+          .widget<Slider>(find.byKey(const ValueKey('mohr-angle-slider')))
+          .value;
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('mohr-angle-slider')),
+      );
+      await tester.drag(
+        find.byKey(const ValueKey('mohr-angle-slider')),
+        const Offset(80, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Slider>(find.byKey(const ValueKey('mohr-angle-slider')))
+            .value,
+        isNot(initialAngle),
+      );
+
+      await tester.ensureVisible(find.text('مختبر المساحة والتربة').last);
+      await tester.tap(find.text('مختبر المساحة والتربة').last);
+      await tester.pumpAndSettle();
+      expect(find.text('جدول التسوية الهندسية الآلي'), findsOneWidget);
+      expect(find.text('متوازن ✓'), findsOneWidget);
+      expect(find.text('36.950'), findsNWidgets(3));
+      expect(find.text('34.800'), findsOneWidget);
+      await tester.tap(find.text('إضافة نقطة رصد'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('BS-3')), findsOneWidget);
+      expect(find.text('متوازن ✓'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('مختبر الموائع والهيدروليك').last);
+      await tester.tap(find.text('مختبر الموائع والهيدروليك').last);
+      await tester.pumpAndSettle();
+      expect(find.text('حاسبة الجريان وخسائر الأنابيب'), findsOneWidget);
+      expect(find.textContaining('Darcy–Weisbach'), findsOneWidget);
+      expect(find.text('Laminar · جريان صفحي'), findsNothing);
+      expect(find.textContaining('Turbulent · جريان مضطرب'), findsOneWidget);
+      await tester.tap(find.text('إدخال السرعة V'));
+      await tester.pumpAndSettle();
+      expect(find.text('السرعة V'), findsWidgets);
+      expect(find.text('التصريف Q'), findsOneWidget);
+    },
+  );
+
   testWidgets('structural lab updates the 3D concrete element and metrics', (
     WidgetTester tester,
   ) async {

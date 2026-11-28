@@ -17,6 +17,8 @@ https://beam-iq.pages.dev/
   شائعة.
 - **مختبر الميكانيك الهندسي (Statics):** تحليل مركز الثقل وعزوم القصور لمقاطع
   قياسية ومركبة، وحل الجملونات المستوية بطريقة العقد.
+- **مختبرات المرحلة الثانية:** دائرة مور التفاعلية، جدول تسوية ميداني آلي مع
+  تحقق الإقفال، وتصنيف الجريان وحساب خسائر الأنابيب بمعادلة Darcy–Weisbach.
 - **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
   تعليمية للهندسة المدنية.
 - **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
@@ -55,6 +57,9 @@ interactive calculations.
   common section shapes.
 - **Engineering statics lab:** Analyze centroids and moments of inertia for
   standard and custom composite sections, and solve plane trusses by joints.
+- **Stage 2 labs:** Interactive Mohr's circle, automated leveling field table
+  with closure checks, and pipe-flow classification and Darcy–Weisbach head
+  losses.
 - **Additional engineering tools:** Unit conversion, site quantity estimates,
   and civil engineering learning resources and labs.
 - **Arabic RTL interface:** Designed for right-to-left Arabic and available on

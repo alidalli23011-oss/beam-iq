@@ -22,6 +22,7 @@ class _MechanicsOfMaterialsScreenState
   final sx = TextEditingController(text: '80');
   final sy = TextEditingController(text: '-20');
   final txy = TextEditingController(text: '30');
+  double _theta = 0;
   double _v(String s) => double.tryParse(s) ?? 0;
   @override
   void dispose() {
@@ -147,7 +148,13 @@ class _MechanicsOfMaterialsScreenState
       children: [
         const LabSectionTitle(
           title: 'دائرة مور',
+          subtitle: 'Mohr’s Circle · مقاومة المواد',
           icon: Icons.auto_graph_rounded,
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'اتفاقية الإشارة: الشد موجب (+)، والانضغاط سالب (−)، والقص الموجب وفق τxy.',
+          style: TextStyle(color: LabColors.muted, fontSize: 11),
         ),
         const SizedBox(height: 10),
         Row(
@@ -159,19 +166,152 @@ class _MechanicsOfMaterialsScreenState
         ),
         const SizedBox(height: 8),
         _field(txy, 'τxy', 'MPa'),
+        const SizedBox(height: 12),
+        _metric('مركز الدائرة σavg = (σx + σy) / 2', avg, 'MPa'),
+        _metric('نصف القطر R', radius, 'MPa'),
+        _metric('الإجهاد الرئيسي σ₁', s1, 'MPa'),
+        _metric('الإجهاد الرئيسي σ₂', s2, 'MPa'),
+        _metric('أقصى إجهاد قص τmax', tmax, 'MPa'),
+        _metric(
+          'زاوية المستوى الرئيسي θp = ½ atan2(2τxy, σx−σy)',
+          .5 * math.atan2(2 * t, sx - sy) * 180 / math.pi,
+          '°',
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'خطوات الحل',
+          style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columnSpacing: 18,
+            headingRowHeight: 38,
+            dataRowMinHeight: 36,
+            dataRowMaxHeight: 44,
+            columns: const [
+              DataColumn(label: Text('الكمية')),
+              DataColumn(label: Text('التعويض')),
+              DataColumn(label: Text('النتيجة')),
+            ],
+            rows: [
+              DataRow(
+                cells: [
+                  const DataCell(Text('σavg')),
+                  DataCell(
+                    Text(
+                      '(${sx.toStringAsFixed(2)} + ${sy.toStringAsFixed(2)}) / 2',
+                    ),
+                  ),
+                  DataCell(Text('${avg.toStringAsFixed(2)} MPa')),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('R')),
+                  DataCell(
+                    Text(
+                      '√[(${((sx - sy) / 2).toStringAsFixed(2)})² + ${t.toStringAsFixed(2)}²]',
+                    ),
+                  ),
+                  DataCell(Text('${radius.toStringAsFixed(2)} MPa')),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('σ₁ = σavg + R')),
+                  DataCell(
+                    Text(
+                      '${avg.toStringAsFixed(2)} + ${radius.toStringAsFixed(2)}',
+                    ),
+                  ),
+                  DataCell(Text('${s1.toStringAsFixed(2)} MPa')),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('σ₂ = σavg − R')),
+                  DataCell(
+                    Text(
+                      '${avg.toStringAsFixed(2)} − ${radius.toStringAsFixed(2)}',
+                    ),
+                  ),
+                  DataCell(Text('${s2.toStringAsFixed(2)} MPa')),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('τmax = R')),
+                  DataCell(Text(radius.toStringAsFixed(2))),
+                  DataCell(Text('${tmax.toStringAsFixed(2)} MPa')),
+                ],
+              ),
+              DataRow(
+                cells: [
+                  const DataCell(Text('θp')),
+                  DataCell(
+                    Text(
+                      '½ atan2(${(2 * t).toStringAsFixed(2)}, ${(sx - sy).toStringAsFixed(2)})',
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      '${(.5 * math.atan2(2 * t, sx - sy) * 180 / math.pi).toStringAsFixed(2)}°',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        const Text('زاوية العنصر θ', style: TextStyle(color: LabColors.text)),
+        Slider(
+          key: const ValueKey('mohr-angle-slider'),
+          value: _theta,
+          min: -90,
+          max: 90,
+          divisions: 360,
+          label: '${_theta.toStringAsFixed(1)}°',
+          onChanged: (value) => setState(() => _theta = value),
+          activeColor: LabColors.teal,
+        ),
+        _metric('θ', _theta, '°'),
+        _metric(
+          "σx' = σavg + (σx−σy)/2 cos2θ + τxy sin2θ",
+          avg +
+              (sx - sy) / 2 * math.cos(2 * _theta * math.pi / 180) +
+              t * math.sin(2 * _theta * math.pi / 180),
+          'MPa',
+        ),
+        _metric(
+          "σy' = σavg − (σx−σy)/2 cos2θ − τxy sin2θ",
+          avg -
+              (sx - sy) / 2 * math.cos(2 * _theta * math.pi / 180) -
+              t * math.sin(2 * _theta * math.pi / 180),
+          'MPa',
+        ),
+        _metric(
+          "τx'y' = −(σx−σy)/2 sin2θ + τxy cos2θ",
+          -(sx - sy) / 2 * math.sin(2 * _theta * math.pi / 180) +
+              t * math.cos(2 * _theta * math.pi / 180),
+          'MPa',
+        ),
         const SizedBox(height: 10),
         SizedBox(
           height: 230,
           child: CustomPaint(
-            painter: _MohrPainter(avg, radius),
+            painter: _MohrPainter(
+              avg: avg,
+              radius: radius,
+              sigmaX: sx,
+              sigmaY: sy,
+              tauXY: t,
+              theta: _theta,
+            ),
             size: Size.infinite,
           ),
         ),
-        _metric('مركز الدائرة', (sx + sy) / 2, 'MPa'),
-        _metric('نصف القطر', radius, 'MPa'),
-        _metric('σ₁', s1, 'MPa'),
-        _metric('σ₂', s2, 'MPa'),
-        _metric('τmax', tmax, 'MPa'),
       ],
     ),
   );
@@ -193,17 +333,32 @@ class _MechanicsOfMaterialsScreenState
 }
 
 class _MohrPainter extends CustomPainter {
-  final double avg, radius;
-  const _MohrPainter(this.avg, this.radius);
+  final double avg, radius, sigmaX, sigmaY, tauXY, theta;
+  const _MohrPainter({
+    required this.avg,
+    required this.radius,
+    required this.sigmaX,
+    required this.sigmaY,
+    required this.tauXY,
+    required this.theta,
+  });
   @override
   void paint(Canvas c, Size s) {
-    if (!s.isFinite) return;
-    final cx = s.width / 2,
-        cy = s.height / 2,
-        scale = s.width / (4 * (radius.abs() + 1));
+    if (!s.isFinite || s.width <= 0 || s.height <= 0) return;
+    final sigmaMin = avg - radius;
+    final sigmaMax = avg + radius;
+    final extent = math.max(
+      1.0,
+      math.max((sigmaMin).abs(), math.max(sigmaMax.abs(), radius.abs())),
+    );
+    final scale = math.min(s.width * .42, s.height * .38) / extent;
+    final cx = s.width / 2 - avg * scale;
+    final cy = s.height / 2;
+    Offset map(double sigma, double tau) =>
+        Offset(cx + sigma * scale, cy - tau * scale);
     c.drawLine(
-      Offset(15, cy),
-      Offset(s.width - 15, cy),
+      const Offset(12, 0) + Offset(0, cy),
+      Offset(s.width - 12, cy),
       Paint()
         ..color = LabColors.muted
         ..strokeWidth = 1,
@@ -216,21 +371,60 @@ class _MohrPainter extends CustomPainter {
         ..strokeWidth = .7,
     );
     c.drawCircle(
-      Offset(cx + avg * scale, cy),
+      map(avg, 0),
       radius.abs() * scale,
       Paint()
         ..color = LabColors.teal
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    c.drawCircle(
-      Offset(cx + avg * scale, cy),
-      3,
-      Paint()..color = LabColors.amber,
+    final angle = 2 * theta * math.pi / 180;
+    final rotatedX =
+        avg + (sigmaX - sigmaY) / 2 * math.cos(angle) + tauXY * math.sin(angle);
+    final rotatedTau =
+        -(sigmaX - sigmaY) / 2 * math.sin(angle) + tauXY * math.cos(angle);
+    final pointX = map(rotatedX, rotatedTau);
+    final pointY = map(2 * avg - rotatedX, -rotatedTau);
+    c.drawLine(
+      pointX,
+      pointY,
+      Paint()
+        ..color = LabColors.amber
+        ..strokeWidth = 1.3,
     );
+    c.drawCircle(map(sigmaX, tauXY), 4, Paint()..color = LabColors.teal);
+    c.drawCircle(map(sigmaY, -tauXY), 4, Paint()..color = LabColors.amber);
+    c.drawCircle(pointX, 5, Paint()..color = LabColors.red);
+    c.drawCircle(pointY, 5, Paint()..color = LabColors.red);
+    c.drawCircle(map(avg, 0), 3, Paint()..color = LabColors.text);
+    _label(c, 'σ', Offset(s.width - 20, cy + 6), LabColors.muted);
+    _label(c, 'τ', Offset(cx + 5, 8), LabColors.muted);
+    _label(c, 'X', map(sigmaX, tauXY).translate(5, -14), LabColors.teal);
+    _label(c, 'Y', map(sigmaY, -tauXY).translate(5, 5), LabColors.amber);
+    _label(c, "x',y'", pointX.translate(6, -14), LabColors.red);
+  }
+
+  static void _label(Canvas canvas, String text, Offset offset, Color color) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, offset);
   }
 
   @override
   bool shouldRepaint(covariant _MohrPainter old) =>
-      old.avg != avg || old.radius != radius;
+      old.avg != avg ||
+      old.radius != radius ||
+      old.sigmaX != sigmaX ||
+      old.sigmaY != sigmaY ||
+      old.tauXY != tauXY ||
+      old.theta != theta;
 }
