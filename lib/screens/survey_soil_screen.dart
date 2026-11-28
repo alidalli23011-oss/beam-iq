@@ -8,6 +8,7 @@ class SurveySoilScreen extends StatefulWidget {
 }
 
 class _SurveySoilScreenState extends State<SurveySoilScreen> {
+  final _levelTableScroll = ScrollController();
   final bm = TextEditingController(text: '35.50');
   final List<_LevelObservation> _observations = [
     _LevelObservation(bs: '1.45'),
@@ -98,6 +99,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
     for (final point in _observations) {
       point.dispose();
     }
+    _levelTableScroll.dispose();
     super.dispose();
   }
 
@@ -148,6 +150,22 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
             padding: const EdgeInsets.only(left: 6),
             child: Text(u),
           ),
+          suffixIcon: c.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'مسح الحقل',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 16,
+                  onPressed: () {
+                    c.clear();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+          suffixIconConstraints: const BoxConstraints(
+            minWidth: 24,
+            minHeight: 24,
+          ),
         ),
       ),
     ),
@@ -162,14 +180,17 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
           icon: Icons.terrain_rounded,
         ),
         const SizedBox(height: 12),
-        Row(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
-              width: 180,
+              width: 210,
               child: _field(bm, 'منسوب الروبير الأول BM', 'm'),
             ),
-            const SizedBox(width: 10),
-            const Expanded(
+            const SizedBox(
+              width: 310,
               child: Text(
                 'أدخل قراءة واحدة فقط لكل صف: BS أو IS أو FS. عند نقطة تحويل، سجّل FS ثم BS في الصف التالي.',
                 style: TextStyle(color: LabColors.muted, fontSize: 10),
@@ -178,71 +199,79 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columnSpacing: 14,
-            headingRowHeight: 40,
-            dataRowMinHeight: 52,
-            dataRowMaxHeight: 60,
-            columns: const [
-              DataColumn(label: Text('النقطة')),
-              DataColumn(label: Text('BS (m)')),
-              DataColumn(label: Text('IS (m)')),
-              DataColumn(label: Text('FS (m)')),
-              DataColumn(label: Text('HI (m)')),
-              DataColumn(label: Text('RL الجديد (m)')),
-              DataColumn(label: Text('')),
-            ],
-            rows: [
-              for (var index = 0; index < _observations.length; index++)
-                DataRow(
-                  cells: [
-                    DataCell(Text('نقطة ${index + 1}')),
-                    DataCell(
-                      _readingField(_observations[index].bs, 'BS-$index'),
-                    ),
-                    DataCell(
-                      _readingField(
-                        _observations[index].intermediate,
-                        'IS-$index',
+        Scrollbar(
+          controller: _levelTableScroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _levelTableScroll,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            child: DataTable(
+              columnSpacing: 14,
+              headingRowHeight: 40,
+              dataRowMinHeight: 52,
+              dataRowMaxHeight: 60,
+              columns: const [
+                DataColumn(label: Text('النقطة')),
+                DataColumn(label: Text('BS (m)')),
+                DataColumn(label: Text('IS (m)')),
+                DataColumn(label: Text('FS (m)')),
+                DataColumn(label: Text('HI (m)')),
+                DataColumn(label: Text('RL الجديد (m)')),
+                DataColumn(label: Text('')),
+              ],
+              rows: [
+                for (var index = 0; index < _observations.length; index++)
+                  DataRow(
+                    cells: [
+                      DataCell(Text('نقطة ${index + 1}')),
+                      DataCell(
+                        _readingField(_observations[index].bs, 'BS-$index'),
                       ),
-                    ),
-                    DataCell(
-                      _readingField(_observations[index].fs, 'FS-$index'),
-                    ),
-                    DataCell(
-                      Text(
-                        index < _levelRows.length && _levelRows[index] != null
-                            ? _levelRows[index]!.hi.toStringAsFixed(3)
-                            : '—',
-                      ),
-                    ),
-                    DataCell(
-                      Text(
-                        index < _levelRows.length && _levelRows[index] != null
-                            ? _levelRows[index]!.rl.toStringAsFixed(3)
-                            : '—',
-                        style: const TextStyle(color: LabColors.teal),
-                      ),
-                    ),
-                    DataCell(
-                      IconButton(
-                        tooltip: 'حذف النقطة',
-                        onPressed: _observations.length > 1
-                            ? () => setState(() {
-                                _observations.removeAt(index).dispose();
-                              })
-                            : null,
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          color: LabColors.red,
+                      DataCell(
+                        _readingField(
+                          _observations[index].intermediate,
+                          'IS-$index',
                         ),
                       ),
-                    ),
-                  ],
-                ),
-            ],
+                      DataCell(
+                        _readingField(_observations[index].fs, 'FS-$index'),
+                      ),
+                      DataCell(
+                        Text(
+                          index < _levelRows.length && _levelRows[index] != null
+                              ? _levelRows[index]!.hi.toStringAsFixed(3)
+                              : '—',
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          index < _levelRows.length && _levelRows[index] != null
+                              ? _levelRows[index]!.rl.toStringAsFixed(3)
+                              : '—',
+                          style: const TextStyle(color: LabColors.teal),
+                        ),
+                      ),
+                      DataCell(
+                        IconButton(
+                          tooltip: 'حذف النقطة',
+                          onPressed: _observations.length > 1
+                              ? () => setState(() {
+                                  _observations.removeAt(index).dispose();
+                                })
+                              : null,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: LabColors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
         Align(
@@ -314,7 +343,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
 
   Widget _readingField(TextEditingController controller, String key) =>
       SizedBox(
-        width: 92,
+        width: 106,
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: TextField(
@@ -322,9 +351,25 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
             controller: controller,
             onChanged: (_) => setState(() {}),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
               contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              suffixIcon: controller.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'مسح القراءة',
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 15,
+                      onPressed: () {
+                        controller.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 24,
+                minHeight: 24,
+              ),
             ),
           ),
         ),

@@ -171,37 +171,109 @@ class _CpmScreenState extends State<CpmScreen> {
             ),
             const SizedBox(height: 12),
             for (final activity in _activities)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      child: LtrText(
-                        activity.id,
-                        style: const TextStyle(color: LabColors.teal),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final remove = _activities.length > 2
+                      ? IconButton(
+                          tooltip: 'حذف النشاط',
+                          onPressed: () => setState(() {
+                            _activities.remove(activity);
+                            activity.dispose();
+                          }),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: LabColors.red,
+                          ),
+                        )
+                      : const SizedBox.shrink();
+                  if (constraints.maxWidth < 560) {
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: LabColors.background,
+                        border: Border.all(color: LabColors.border),
+                        borderRadius: BorderRadius.circular(12),
                       ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: LabColors.teal.withValues(alpha: .1),
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: LtrText(
+                                  activity.id,
+                                  style: const TextStyle(
+                                    color: LabColors.teal,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              remove,
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              SizedBox(
+                                width: 140,
+                                child: _field(
+                                  activity.duration,
+                                  'المدة',
+                                  'يوم',
+                                ),
+                              ),
+                              SizedBox(
+                                width: 180,
+                                child: _field(
+                                  activity.predecessors,
+                                  'الأنشطة السابقة',
+                                  '',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 48,
+                          child: LtrText(
+                            activity.id,
+                            style: const TextStyle(color: LabColors.teal),
+                          ),
+                        ),
+                        Expanded(
+                          child: _field(activity.duration, 'المدة', 'يوم'),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _field(
+                            activity.predecessors,
+                            'الأنشطة السابقة',
+                            '',
+                          ),
+                        ),
+                        remove,
+                      ],
                     ),
-                    Expanded(child: _field(activity.duration, 'المدة', 'يوم')),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _field(
-                        activity.predecessors,
-                        'الأنشطة السابقة',
-                        '',
-                      ),
-                    ),
-                    if (_activities.length > 2)
-                      IconButton(
-                        tooltip: 'حذف النشاط',
-                        onPressed: () => setState(() {
-                          _activities.remove(activity);
-                          activity.dispose();
-                        }),
-                        icon: const Icon(Icons.delete_outline),
-                      ),
-                  ],
-                ),
+                  );
+                },
               ),
             Wrap(
               spacing: 8,
@@ -310,6 +382,18 @@ class _CpmScreenState extends State<CpmScreen> {
               : const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: label,
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'مسح الحقل',
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 17,
+                    onPressed: () {
+                      controller.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
             suffix: Padding(
               padding: const EdgeInsets.only(left: 6),
               child: Text(unit),

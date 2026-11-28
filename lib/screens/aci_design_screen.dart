@@ -251,6 +251,10 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
           labelText: label,
+          suffixIcon: clearFieldButton(
+            c,
+            () => setState(() => checked = false),
+          ),
           suffix: Padding(
             padding: const EdgeInsets.only(left: 6),
             child: Text(unit),

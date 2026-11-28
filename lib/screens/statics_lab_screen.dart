@@ -995,7 +995,11 @@ Widget _numberField(
   ),
   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d*'))],
   onChanged: (_) => onChanged(),
-  decoration: InputDecoration(labelText: label, isDense: true),
+  decoration: InputDecoration(
+    labelText: label,
+    isDense: true,
+    suffixIcon: clearFieldButton(controller, onChanged),
+  ),
 );
 
 Widget _errorBox(String message) => Container(

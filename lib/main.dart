@@ -37,9 +37,18 @@ class CivilLabApp extends StatelessWidget {
       title: 'بِيم | Beam - مختبر الهندسة المدنية',
       debugShowCheckedModeBanner: false,
       theme: labTheme,
+      scrollBehavior: const _SmoothScrollBehavior(),
       home: const CivilLabHome(),
     );
   }
+}
+
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }
 
 class CivilLabHome extends StatefulWidget {
@@ -158,11 +167,112 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     _ => const AboutPage(),
   };
 
+  int get _mobileDestination => switch (_section) {
+    20 => 1,
+    7 => 2,
+    8 => 3,
+    9 => 4,
+    _ => 0,
+  };
+
+  void _selectStage(int stage) {
+    setState(() {
+      _stage = stage;
+      final visible = _visibleSections;
+      _section = stage == 0
+          ? 0
+          : _sections.indexOf(
+              visible.firstWhere(
+                (item) => item.$3 == stage || (stage == 3 && item.$3 == 23),
+              ),
+            );
+    });
+  }
+
+  Future<void> _openMobileLabPicker() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: LabColors.surface,
+      barrierColor: Colors.black.withValues(alpha: .64),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        side: BorderSide(color: LabColors.border),
+      ),
+      builder: (context) => _MobileLabPicker(
+        sections: _sections,
+        selectedSection: _section,
+        selectedStage: _stage,
+        onSelected: (section, stage) {
+          setState(() {
+            _section = _sections.indexOf(section);
+            _stage = stage;
+          });
+          Navigator.pop(context);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
+        bottomNavigationBar: MediaQuery.sizeOf(context).width < 650
+            ? NavigationBar(
+                key: const ValueKey('mobile-bottom-navigation'),
+                selectedIndex: _mobileDestination,
+                backgroundColor: LabColors.surface,
+                indicatorColor: LabColors.teal.withValues(alpha: .14),
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                height: 68,
+                destinations: const [
+                  NavigationDestination(
+                    key: ValueKey('mobile-destination-labs'),
+                    icon: Icon(Icons.science_outlined),
+                    selectedIcon: Icon(Icons.science_rounded),
+                    label: 'المختبرات',
+                  ),
+                  NavigationDestination(
+                    key: ValueKey('mobile-destination-toolkit'),
+                    icon: Icon(Icons.construction_outlined),
+                    selectedIcon: Icon(Icons.construction_rounded),
+                    label: 'حقيبة الموقع',
+                  ),
+                  NavigationDestination(
+                    key: ValueKey('mobile-destination-units'),
+                    icon: Icon(Icons.swap_horiz_rounded),
+                    label: 'الوحدات',
+                  ),
+                  NavigationDestination(
+                    key: ValueKey('mobile-destination-curriculum'),
+                    icon: Icon(Icons.map_outlined),
+                    label: 'المناهج',
+                  ),
+                  NavigationDestination(
+                    key: ValueKey('mobile-destination-exams'),
+                    icon: Icon(Icons.quiz_outlined),
+                    label: 'الاختبارات',
+                  ),
+                ],
+                onDestinationSelected: (destination) {
+                  if (destination == 0) {
+                    _openMobileLabPicker();
+                  } else {
+                    setState(() {
+                      _section = switch (destination) {
+                        1 => 20,
+                        2 => 7,
+                        3 => 8,
+                        _ => 9,
+                      };
+                    });
+                  }
+                },
+              )
+            : null,
         floatingActionButton: FloatingActionButton(
           tooltip: 'ورقة القوانين ودفتر الحسابات',
           onPressed: _showStudentTools,
@@ -172,6 +282,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final showSidebar = constraints.maxWidth >= 1180;
+              final isMobile = constraints.maxWidth < 650;
               return Row(
                 children: [
                   if (showSidebar)
@@ -183,25 +294,18 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                       onSelected: (item) =>
                           setState(() => _section = _sections.indexOf(item)),
                       stage: _stage,
-                      onStageChanged: (stage) => setState(() {
-                        _stage = stage;
-                        _section = stage == 0
-                            ? 0
-                            : _visibleSections
-                                  .where((e) => e.$3 == stage)
-                                  .isEmpty
-                            ? 7
-                            : _sections.indexOf(
-                                _visibleSections.firstWhere(
-                                  (e) => e.$3 == stage,
-                                ),
-                              );
-                      }),
+                      onStageChanged: _selectStage,
                     ),
                   Expanded(
                     child: Column(
                       children: [
-                        if (!showSidebar)
+                        if (isMobile)
+                          _MobileHeader(
+                            stage: _stage,
+                            onOpenLabs: _openMobileLabPicker,
+                            onStageChanged: _selectStage,
+                          )
+                        else if (!showSidebar)
                           Padding(
                             padding: const EdgeInsetsDirectional.fromSTEB(
                               12,
@@ -236,36 +340,37 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                                 ),
                               ],
                               onChanged: (value) {
-                                if (value == null) return;
-                                setState(() {
-                                  _stage = value;
-                                  final visible = _visibleSections;
-                                  _section = value == 0
-                                      ? 0
-                                      : _sections.indexOf(
-                                          visible.firstWhere(
-                                            (item) =>
-                                                item.$3 == value ||
-                                                (value == 3 && item.$3 == 23),
-                                          ),
-                                        );
-                                });
+                                if (value != null) _selectStage(value);
                               },
                             ),
                           ),
-                        _NavigationBar(
-                          selectedIndex: _visibleSections.indexOf(
-                            _sections[_section],
+                        if (!isMobile)
+                          _NavigationBar(
+                            selectedIndex: _visibleSections.indexOf(
+                              _sections[_section],
+                            ),
+                            sections: _visibleSections,
+                            showTabs: !showSidebar,
+                            onSelected: (item) => setState(
+                              () => _section = _sections.indexOf(item),
+                            ),
                           ),
-                          sections: _visibleSections,
-                          showTabs: !showSidebar,
-                          onSelected: (item) => setState(
-                            () => _section = _sections.indexOf(item),
-                          ),
-                        ),
                         Expanded(
                           child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
+                            duration: const Duration(milliseconds: 260),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) =>
+                                FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, .018),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                ),
                             child: KeyedSubtree(
                               key: ValueKey(_section),
                               child: _body,
@@ -423,6 +528,313 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     );
     nameController.dispose();
   }
+}
+
+class _MobileHeader extends StatelessWidget {
+  const _MobileHeader({
+    required this.stage,
+    required this.onOpenLabs,
+    required this.onStageChanged,
+  });
+
+  final int stage;
+  final VoidCallback onOpenLabs;
+  final ValueChanged<int> onStageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
+      decoration: const BoxDecoration(
+        color: LabColors.surface,
+        border: Border(bottom: BorderSide(color: LabColors.border)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.architecture_rounded, color: LabColors.teal),
+              const SizedBox(width: 7),
+              Text(
+                compact ? 'بِيم' : 'بِيم | BEAM',
+                maxLines: 1,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
+              ),
+              const Spacer(),
+              FilledButton.tonalIcon(
+                key: const ValueKey('open-mobile-labs'),
+                onPressed: onOpenLabs,
+                icon: const Icon(Icons.grid_view_rounded, size: 17),
+                label: const Text('المختبرات'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(48, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  foregroundColor: LabColors.teal,
+                  backgroundColor: LabColors.teal.withValues(alpha: .1),
+                  textStyle: const TextStyle(fontSize: 11),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          DropdownButtonFormField<int>(
+            key: const ValueKey('mobile-stage-filter'),
+            initialValue: stage,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'تصفية حسب المرحلة',
+              prefixIcon: Icon(Icons.filter_list_rounded),
+              isDense: true,
+            ),
+            items: const [
+              DropdownMenuItem(value: 0, child: Text('الكل')),
+              DropdownMenuItem(value: 1, child: Text('المرحلة الأولى')),
+              DropdownMenuItem(value: 2, child: Text('المرحلة الثانية')),
+              DropdownMenuItem(value: 3, child: Text('المرحلة الثالثة')),
+              DropdownMenuItem(value: 4, child: Text('المرحلة الرابعة')),
+            ],
+            onChanged: (value) {
+              if (value != null) onStageChanged(value);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MobileLabPicker extends StatefulWidget {
+  const _MobileLabPicker({
+    required this.sections,
+    required this.selectedSection,
+    required this.selectedStage,
+    required this.onSelected,
+  });
+
+  final List<(String, IconData, int, String)> sections;
+  final int selectedSection;
+  final int selectedStage;
+  final void Function((String, IconData, int, String), int) onSelected;
+
+  @override
+  State<_MobileLabPicker> createState() => _MobileLabPickerState();
+}
+
+class _MobileLabPickerState extends State<_MobileLabPicker> {
+  final _search = TextEditingController();
+  int _stage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _stage = widget.selectedStage;
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  String _groupName((String, IconData, int, String) section) => section.$3 == 0
+      ? 'أدوات متاحة دائماً'
+      : section.$3 == 23
+      ? 'المرحلتان الثانية والثالثة'
+      : section.$4;
+
+  @override
+  Widget build(BuildContext context) => DraggableScrollableSheet(
+    initialChildSize: .86,
+    minChildSize: .55,
+    maxChildSize: .96,
+    expand: false,
+    builder: (context, scrollController) {
+      final query = _search.text.trim().toLowerCase();
+      final sections = widget.sections.where((section) {
+        final stageMatches =
+            _stage == 0 ||
+            section.$3 == 0 ||
+            section.$3 == _stage ||
+            (section.$3 == 23 && (_stage == 2 || _stage == 3));
+        return stageMatches &&
+            (query.isEmpty ||
+                section.$1.toLowerCase().contains(query) ||
+                section.$4.toLowerCase().contains(query));
+      }).toList();
+      final children = <Widget>[];
+      String? previousGroup;
+      for (final section in sections) {
+        final group = _groupName(section);
+        if (group != previousGroup) {
+          children.add(
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 5),
+              child: Text(
+                group,
+                style: const TextStyle(
+                  color: LabColors.amber,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          );
+          previousGroup = group;
+        }
+        children.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Material(
+              color: widget.selectedSection == widget.sections.indexOf(section)
+                  ? LabColors.teal.withValues(alpha: .09)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: ListTile(
+                minVerticalPadding: 8,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 3,
+                ),
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: LabColors.teal.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(section.$2, color: LabColors.teal, size: 19),
+                ),
+                title: Text(
+                  section.$1,
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.35,
+                    fontWeight:
+                        widget.selectedSection ==
+                            widget.sections.indexOf(section)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
+                ),
+                subtitle: Text(
+                  section.$4,
+                  style: const TextStyle(color: LabColors.muted, fontSize: 10),
+                ),
+                trailing:
+                    widget.selectedSection == widget.sections.indexOf(section)
+                    ? const Icon(Icons.check_circle, color: LabColors.teal)
+                    : const Icon(
+                        Icons.chevron_left_rounded,
+                        color: LabColors.muted,
+                      ),
+                onTap: () => widget.onSelected(section, _stage),
+              ),
+            ),
+          ),
+        );
+      }
+
+      return Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 4,
+            decoration: BoxDecoration(
+              color: LabColors.muted.withValues(alpha: .55),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 6),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'المختبرات والأدوات',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'إغلاق',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+            child: TextField(
+              key: const ValueKey('mobile-lab-search'),
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'ابحث عن مختبر أو أداة...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _search.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'مسح البحث',
+                        onPressed: _search.clear,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
+            child: DropdownButtonFormField<int>(
+              key: const ValueKey('picker-stage-filter'),
+              initialValue: _stage,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'المرحلة الدراسية',
+                prefixIcon: Icon(Icons.filter_list_rounded),
+              ),
+              items: const [
+                DropdownMenuItem(value: 0, child: Text('كل المراحل')),
+                DropdownMenuItem(value: 1, child: Text('المرحلة الأولى')),
+                DropdownMenuItem(value: 2, child: Text('المرحلة الثانية')),
+                DropdownMenuItem(value: 3, child: Text('المرحلة الثالثة')),
+                DropdownMenuItem(value: 4, child: Text('المرحلة الرابعة')),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _stage = value);
+              },
+            ),
+          ),
+          Expanded(
+            child: sections.isEmpty
+                ? const Center(
+                    child: Text(
+                      'لا توجد نتائج مطابقة.',
+                      style: TextStyle(color: LabColors.muted),
+                    ),
+                  )
+                : Scrollbar(
+                    controller: scrollController,
+                    thumbVisibility: true,
+                    child: ListView(
+                      controller: scrollController,
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.only(bottom: 20),
+                      children: children,
+                    ),
+                  ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _SideNavigation extends StatelessWidget {

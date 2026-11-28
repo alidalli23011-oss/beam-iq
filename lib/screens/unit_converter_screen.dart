@@ -357,6 +357,10 @@ class _ValueInput extends StatelessWidget {
                   decimal: true,
                   signed: true,
                 ),
+                decoration: InputDecoration(
+                  hintText: 'أدخل قيمة',
+                  suffixIcon: clearFieldButton(controller, () => onChanged('')),
+                ),
                 inputFormatters: [
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]')),
                 ],
@@ -366,7 +370,6 @@ class _ValueInput extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
-                decoration: const InputDecoration(hintText: 'أدخل قيمة'),
               ),
             ),
             const SizedBox(width: 8),

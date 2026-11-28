@@ -113,9 +113,16 @@ void main() {
       'محول الوحدات',
       'عن المختبر',
     ]) {
-      await tester.tap(find.byKey(const ValueKey('mobile-nav')));
+      await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(section).last);
+      await tester.enterText(
+        find.byKey(const ValueKey('mobile-lab-search')),
+        section,
+      );
+      await tester.pumpAndSettle();
+      final item = find.text(section).last;
+      await tester.ensureVisible(item);
+      await tester.tap(item);
       await tester.pumpAndSettle();
     }
 
@@ -386,14 +393,71 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(const CivilLabApp());
-      await tester.tap(find.byKey(const ValueKey('mobile-nav')));
+      expect(
+        find.byKey(const ValueKey('mobile-bottom-navigation')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('open-mobile-labs')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mobile-stage-filter')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mobile-lab-search')), findsOneWidget);
       final fullName = find.text('مختبر الفحوصات والمواصفة العراقية');
+      await tester.enterText(
+        find.byKey(const ValueKey('mobile-lab-search')),
+        'مختبر الفحوصات',
+      );
+      await tester.pumpAndSettle();
       expect(fullName, findsOneWidget);
-      expect(tester.widget<Text>(fullName).maxLines, 2);
-      expect(tester.widget<Text>(fullName).overflow, TextOverflow.clip);
+      expect(tester.widget<Text>(fullName).softWrap, isTrue);
+      await tester.tap(fullName);
+      await tester.pumpAndSettle();
+      expect(find.text('فحص مكعبات الخرسانة · م.ق.ع 5'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('mobile-destination-toolkit')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('جدول تفريد حديد التسليح'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mobile-destination-units')));
+      await tester.pumpAndSettle();
+      expect(find.text('1 kN = 224.809 lb'), findsWidgets);
     },
   );
+
+  testWidgets('compact mobile layout has no overflow at 320 pixels', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    final initialLayoutError = tester.takeException();
+    expect(initialLayoutError, isNull, reason: '$initialLayoutError');
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('mobile-lab-search')),
+      'مختبر الإدارة الهندسية CPM',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('مختبر الإدارة الهندسية CPM').last, findsOneWidget);
+    await tester.tap(find.text('مختبر الإدارة الهندسية CPM').last);
+    await tester.pumpAndSettle();
+    expect(find.text('شبكة الأنشطة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(
+      find.byKey(const ValueKey('mobile-destination-curriculum')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('خارطة مناهج الهندسة المدنية في العراق'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mobile-destination-exams')));
+    await tester.pumpAndSettle();
+    expect(find.text('بنك الاختبارات الجامعية الحقيقية'), findsOneWidget);
+  });
 
   testWidgets(
     'site engineer toolkit estimates BBS and materials and resets checklists',

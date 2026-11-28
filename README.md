@@ -31,6 +31,8 @@ https://beam-iq.pages.dev/
   تعليمية للهندسة المدنية.
 - **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
   الويب والأجهزة المحمولة.
+- **تجربة هاتف محسّنة:** منتقي مختبرات سفلي قابل للسحب والبحث، تنقل سفلي
+  سريع، وتخطيطات مرنة للجداول والحقول مع انتقالات وتمرير سلسين.
 
 ## تشغيل المشروع
 
@@ -81,6 +83,9 @@ interactive calculations.
   and civil engineering learning resources and labs.
 - **Arabic RTL interface:** Designed for right-to-left Arabic and available on
   web and mobile devices.
+- **Mobile-first experience:** Searchable draggable lab picker, quick-access
+  bottom navigation, adaptive tables and inputs, and smoother transitions and
+  scrolling.
 
 ### Run locally
 

@@ -841,7 +841,10 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
       ],
-      decoration: const InputDecoration(isDense: true),
+      decoration: InputDecoration(
+        isDense: true,
+        suffixIcon: clearFieldButton(controller, () => setState(() {})),
+      ),
     ),
   );
 
@@ -861,6 +864,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
           labelText: label,
+          suffixIcon: clearFieldButton(c, () => setState(() {})),
           suffix: Padding(
             padding: const EdgeInsets.only(left: 6),
             child: Text(unit),
@@ -897,9 +901,13 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'المتبقي (g)',
                       isDense: true,
+                      suffixIcon: clearFieldButton(
+                        _sieveMass[i],
+                        () => setState(() {}),
+                      ),
                     ),
                   ),
                 ),

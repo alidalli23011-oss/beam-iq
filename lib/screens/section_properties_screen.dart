@@ -421,6 +421,7 @@ class _DimensionField extends StatelessWidget {
             onChanged: (_) => onChanged(),
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
+              suffixIcon: clearFieldButton(controller, onChanged),
               suffix: Padding(
                 padding: const EdgeInsets.only(left: 6),
                 child: Text(

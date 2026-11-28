@@ -363,7 +363,11 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
         ],
-        decoration: InputDecoration(labelText: label, suffixText: unit),
+        decoration: InputDecoration(
+          labelText: label,
+          suffixText: unit,
+          suffixIcon: clearFieldButton(controller, () => setState(() {})),
+        ),
       ),
     ),
   );
@@ -381,7 +385,10 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
             ],
-            decoration: const InputDecoration(isDense: true),
+            decoration: InputDecoration(
+              isDense: true,
+              suffixIcon: clearFieldButton(controller, () => setState(() {})),
+            ),
           ),
         ),
       );

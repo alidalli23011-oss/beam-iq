@@ -469,11 +469,12 @@ class _StructureDimension extends StatelessWidget {
             ],
             onChanged: (_) => onChanged(),
             textDirection: TextDirection.ltr,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               suffix: Padding(
                 padding: EdgeInsets.only(left: 6),
                 child: Text('m'),
               ),
+              suffixIcon: clearFieldButton(controller, onChanged),
               isDense: true,
             ),
           ),

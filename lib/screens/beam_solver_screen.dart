@@ -175,8 +175,12 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: 'Rₐ اليدوي',
+                              suffixIcon: clearFieldButton(
+                                _manualAnswerController,
+                                () => setState(() => _answerChecked = false),
+                              ),
                               suffix: Padding(
                                 padding: EdgeInsets.only(left: 6),
                                 child: Text('kN'),
@@ -562,6 +566,7 @@ class _BeamNumberField extends StatelessWidget {
         textAlign: TextAlign.left,
         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         decoration: InputDecoration(
+          suffixIcon: clearFieldButton(controller, () => onChanged('')),
           suffix: Padding(
             padding: const EdgeInsets.only(left: 6),
             child: Text(

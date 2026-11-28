@@ -43,8 +43,56 @@ final labTheme = ThemeData(
       borderRadius: BorderRadius.circular(12),
       borderSide: const BorderSide(color: LabColors.teal, width: 1.4),
     ),
+    constraints: const BoxConstraints(minHeight: 48),
+  ),
+  scrollbarTheme: ScrollbarThemeData(
+    thumbColor: WidgetStatePropertyAll(LabColors.teal.withValues(alpha: .55)),
+    trackColor: const WidgetStatePropertyAll(LabColors.border),
+    radius: const Radius.circular(8),
+    thickness: const WidgetStatePropertyAll(4),
+  ),
+  navigationBarTheme: NavigationBarThemeData(
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => TextStyle(
+        fontSize: 9,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : FontWeight.w500,
+      ),
+    ),
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      tapTargetSize: MaterialTapTargetSize.padded,
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(48, 48),
+      tapTargetSize: MaterialTapTargetSize.padded,
+    ),
   ),
 );
+
+Widget? clearFieldButton(
+  TextEditingController controller,
+  VoidCallback onCleared, {
+  String tooltip = 'مسح الحقل',
+}) {
+  if (controller.text.isEmpty) return null;
+  return IconButton(
+    tooltip: tooltip,
+    visualDensity: VisualDensity.compact,
+    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+    iconSize: 16,
+    onPressed: () {
+      controller.clear();
+      onCleared();
+    },
+    icon: const Icon(Icons.close_rounded),
+  );
+}
 
 class LabPage extends StatelessWidget {
   const LabPage({
@@ -64,13 +112,22 @@ class LabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 650;
     return Stack(
       children: [
         const Positioned.fill(
           child: CustomPaint(painter: BlueprintGridPainter()),
         ),
         SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 48),
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            mobile ? 12 : 20,
+            mobile ? 18 : 28,
+            mobile ? 12 : 20,
+            mobile ? 28 : 48,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1240),
@@ -106,6 +163,7 @@ class LabPage extends StatelessWidget {
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 22,
+                                height: 1.2,
                               ),
                             ),
                           ],
@@ -191,7 +249,9 @@ class LabCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding ?? const EdgeInsets.all(20),
+      padding:
+          padding ??
+          EdgeInsets.all(MediaQuery.sizeOf(context).width < 650 ? 14 : 20),
       decoration: BoxDecoration(
         color: LabColors.surface,
         borderRadius: BorderRadius.circular(16),

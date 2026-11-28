@@ -317,7 +317,11 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
             controller: controller,
             onChanged: (_) => setState(() {}),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: label, suffixText: unit),
+            decoration: InputDecoration(
+              labelText: label,
+              suffixText: unit,
+              suffixIcon: clearFieldButton(controller, () => setState(() {})),
+            ),
           ),
         ),
       );

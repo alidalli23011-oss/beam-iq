@@ -19,6 +19,7 @@ class SiteEngineerToolkitScreen extends StatefulWidget {
 
 class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
   _ToolkitTab _tab = _ToolkitTab.bbs;
+  final _bbsTableScroll = ScrollController();
   final List<_BbsItem> _bars = [
     _BbsItem(element: 'قاعدة F1', diameter: 16, length: '2.40', count: '24'),
     _BbsItem(element: 'عمود C1', diameter: 12, length: '3.20', count: '8'),
@@ -77,6 +78,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
     for (final item in _bars) {
       item.dispose();
     }
+    _bbsTableScroll.dispose();
     for (final controller in [
       _concreteVolume,
       _wallLength,
@@ -181,29 +183,43 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final tab in _ToolkitTab.values)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 7),
-                    child: ChoiceChip(
-                      label: Text(_tabName(tab)),
-                      selected: _tab == tab,
-                      onSelected: (_) => setState(() => _tab = tab),
-                    ),
-                  ),
-              ],
-            ),
+          Wrap(
+            spacing: 7,
+            runSpacing: 6,
+            children: [
+              for (final tab in _ToolkitTab.values)
+                ChoiceChip(
+                  label: Text(_tabName(tab)),
+                  selected: _tab == tab,
+                  onSelected: (_) => setState(() => _tab = tab),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
           ),
           const SizedBox(height: 12),
-          switch (_tab) {
-            _ToolkitTab.bbs => _bbsCard(),
-            _ToolkitTab.concrete => _concreteCard(concrete),
-            _ToolkitTab.masonry => _masonryCard(masonry),
-            _ToolkitTab.checklists => _checklistCard(),
-          },
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            switchInCurve: Curves.easeOutCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, .015),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(
+              key: ValueKey(_tab),
+              child: switch (_tab) {
+                _ToolkitTab.bbs => _bbsCard(),
+                _ToolkitTab.concrete => _concreteCard(concrete),
+                _ToolkitTab.masonry => _masonryCard(masonry),
+                _ToolkitTab.checklists => _checklistCard(),
+              },
+            ),
+          ),
         ],
       ),
     );
@@ -277,66 +293,77 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           style: TextStyle(color: LabColors.muted, fontSize: 10, height: 1.5),
         ),
         const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columnSpacing: 13,
-            headingRowHeight: 40,
-            dataRowMinHeight: 58,
-            dataRowMaxHeight: 64,
-            columns: const [
-              DataColumn(label: Text('العنصر')),
-              DataColumn(label: Text('القطر')),
-              DataColumn(label: Text('الطول الصافي (m)')),
-              DataColumn(label: Text('العدد')),
-              DataColumn(label: Text('التراكب (m)')),
-              DataColumn(label: Text('العكفة (m)')),
-              DataColumn(label: Text('الوزن (kg)')),
-              DataColumn(label: Text('')),
-            ],
-            rows: [
-              for (var index = 0; index < _bars.length; index++)
-                DataRow(
-                  cells: [
-                    DataCell(
-                      _bbsTextField(_bars[index].element, 'bbs-element-$index'),
-                    ),
-                    DataCell(_diameterSelector(_bars[index], index)),
-                    DataCell(
-                      _bbsTextField(_bars[index].length, 'bbs-length-$index'),
-                    ),
-                    DataCell(
-                      _bbsTextField(_bars[index].count, 'bbs-count-$index'),
-                    ),
-                    DataCell(
-                      Text(_resultAt(index)?.lap.toStringAsFixed(3) ?? '—'),
-                    ),
-                    DataCell(
-                      Text(_resultAt(index)?.hook.toStringAsFixed(3) ?? '—'),
-                    ),
-                    DataCell(
-                      Text(
-                        _resultAt(index)?.weight.toStringAsFixed(2) ?? '—',
-                        style: const TextStyle(color: LabColors.teal),
-                      ),
-                    ),
-                    DataCell(
-                      IconButton(
-                        tooltip: 'حذف البند',
-                        onPressed: _bars.length > 1
-                            ? () => setState(
-                                () => _bars.removeAt(index).dispose(),
-                              )
-                            : null,
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          color: LabColors.red,
+        Scrollbar(
+          controller: _bbsTableScroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _bbsTableScroll,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            child: DataTable(
+              columnSpacing: 13,
+              headingRowHeight: 40,
+              dataRowMinHeight: 58,
+              dataRowMaxHeight: 64,
+              columns: const [
+                DataColumn(label: Text('العنصر')),
+                DataColumn(label: Text('القطر')),
+                DataColumn(label: Text('الطول الصافي (m)')),
+                DataColumn(label: Text('العدد')),
+                DataColumn(label: Text('التراكب (m)')),
+                DataColumn(label: Text('العكفة (m)')),
+                DataColumn(label: Text('الوزن (kg)')),
+                DataColumn(label: Text('')),
+              ],
+              rows: [
+                for (var index = 0; index < _bars.length; index++)
+                  DataRow(
+                    cells: [
+                      DataCell(
+                        _bbsTextField(
+                          _bars[index].element,
+                          'bbs-element-$index',
                         ),
                       ),
-                    ),
-                  ],
-                ),
-            ],
+                      DataCell(_diameterSelector(_bars[index], index)),
+                      DataCell(
+                        _bbsTextField(_bars[index].length, 'bbs-length-$index'),
+                      ),
+                      DataCell(
+                        _bbsTextField(_bars[index].count, 'bbs-count-$index'),
+                      ),
+                      DataCell(
+                        Text(_resultAt(index)?.lap.toStringAsFixed(3) ?? '—'),
+                      ),
+                      DataCell(
+                        Text(_resultAt(index)?.hook.toStringAsFixed(3) ?? '—'),
+                      ),
+                      DataCell(
+                        Text(
+                          _resultAt(index)?.weight.toStringAsFixed(2) ?? '—',
+                          style: const TextStyle(color: LabColors.teal),
+                        ),
+                      ),
+                      DataCell(
+                        IconButton(
+                          tooltip: 'حذف البند',
+                          onPressed: _bars.length > 1
+                              ? () => setState(
+                                  () => _bars.removeAt(index).dispose(),
+                                )
+                              : null,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: LabColors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -371,7 +398,25 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                 ? FilteringTextInputFormatter.digitsOnly
                 : FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
           ],
-          decoration: const InputDecoration(isDense: true),
+          decoration: InputDecoration(
+            isDense: true,
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'مسح الحقل',
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 15,
+                    onPressed: () {
+                      controller.clear();
+                      setState(() {});
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 24,
+              minHeight: 24,
+            ),
+          ),
         ),
       );
 
@@ -647,7 +692,22 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
         ],
-        decoration: InputDecoration(labelText: label, suffixText: unit),
+        decoration: InputDecoration(
+          labelText: label,
+          suffixText: unit,
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'مسح الحقل',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 16,
+                  onPressed: () {
+                    controller.clear();
+                    setState(() {});
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
+        ),
       ),
     ),
   );
@@ -669,15 +729,39 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           style: const TextStyle(color: LabColors.muted, fontSize: 10),
         ),
         const SizedBox(height: 5),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            '${value.toStringAsFixed(2)} $unit',
-            style: const TextStyle(
-              color: LabColors.teal,
-              fontWeight: FontWeight.w700,
+        Row(
+          children: [
+            Expanded(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  '${value.toStringAsFixed(2)} $unit',
+                  style: const TextStyle(
+                    color: LabColors.teal,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
-          ),
+            IconButton(
+              tooltip: 'نسخ النتيجة',
+              visualDensity: VisualDensity.compact,
+              iconSize: 17,
+              onPressed: () async {
+                final text = '${value.toStringAsFixed(2)} $unit';
+                await Clipboard.setData(ClipboardData(text: text));
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تم نسخ النتيجة'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_rounded, color: LabColors.muted),
+            ),
+          ],
         ),
       ],
     ),

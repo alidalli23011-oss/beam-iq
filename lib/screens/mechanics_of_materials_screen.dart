@@ -94,6 +94,7 @@ class _MechanicsOfMaterialsScreenState
           ),
           decoration: InputDecoration(
             labelText: label,
+            suffixIcon: clearFieldButton(c, () => setState(() {})),
             suffix: suffix == null
                 ? null
                 : Padding(
