@@ -107,9 +107,9 @@ void main() {
     expect(find.text('مخطط العتبة'), findsOneWidget);
 
     for (final section in [
-      'مختبر الخرسانة 3D',
       'استوديو الرسم',
       'خواص المقاطع',
+      'مختبر الخرسانة 3D',
       'محول الوحدات',
       'عن المختبر',
     ]) {
@@ -140,6 +140,48 @@ void main() {
     expect(find.text('10'), findsOneWidget);
     expect(find.text('15'), findsOneWidget);
   });
+
+  testWidgets(
+    'statics lab is available in stage one and solves truss presets',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.tap(find.text('الكل'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('المرحلة الأولى').last);
+      await tester.pumpAndSettle();
+      final labNavigation = find.text('مختبر الميكانيك الهندسي (Statics)').last;
+      await tester.ensureVisible(labNavigation);
+      await tester.tap(labNavigation);
+      await tester.pumpAndSettle();
+
+      expect(find.text('مركز الثقل وعزم القصور الذاتي'), findsOneWidget);
+      expect(find.text('محلل الجملونات المستوية'), findsOneWidget);
+      expect(find.text('ردود الأفعال'), findsOneWidget);
+
+      await tester.tap(find.text('مقطع مركب مخصص'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('إضافة مستطيل'));
+      await tester.pumpAndSettle();
+      expect(find.text('الإحداثي x0 (mm)'), findsNWidgets(2));
+      expect(find.text('R2'), findsWidgets);
+
+      await tester.ensureVisible(find.text('Pratt'));
+      await tester.tap(find.text('Pratt'));
+      await tester.pumpAndSettle();
+      expect(find.text('M13'), findsOneWidget);
+      expect(find.text('تعذر حل الجملون؛ تحقق من استقراره.'), findsNothing);
+
+      await tester.ensureVisible(find.text('Warren'));
+      await tester.tap(find.text('Warren'));
+      await tester.pumpAndSettle();
+      expect(find.text('M15'), findsOneWidget);
+    },
+  );
 
   testWidgets('structural lab updates the 3D concrete element and metrics', (
     WidgetTester tester,

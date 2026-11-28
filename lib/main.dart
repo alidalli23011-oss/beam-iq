@@ -20,6 +20,7 @@ import 'screens/steel_design_screen.dart';
 import 'screens/fluids_hydraulics_screen.dart';
 import 'screens/transportation_screen.dart';
 import 'screens/cpm_screen.dart';
+import 'screens/statics_lab_screen.dart';
 import 'widgets/beam_logo.dart';
 
 void main() => runApp(const CivilLabApp());
@@ -98,6 +99,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     ('مختبر الطرق والمواصلات', Icons.add_road_rounded, 4, 'المرحلة الرابعة'),
     ('مختبر الإدارة الهندسية CPM', Icons.schema_rounded, 3, 'المرحلة الثالثة'),
+    (
+      'مختبر الميكانيك الهندسي (Statics)',
+      Icons.architecture_rounded,
+      1,
+      'المرحلة الأولى',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -128,6 +135,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     14 => const FluidsHydraulicsScreen(),
     15 => const TransportationScreen(),
     16 => const CpmScreen(),
+    17 => const StaticsLabScreen(),
     _ => const AboutPage(),
   };
 

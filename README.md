@@ -15,6 +15,8 @@ https://beam-iq.pages.dev/
 - **استوديو الأيزومتريك:** تدوير المجسمات الهندسية وعرض المساقط والخطوط المخفية.
 - **خواص المقاطع:** حساب المساحة ومركز الثقل وعزوم القصور الذاتي لمقاطع هندسية
   شائعة.
+- **مختبر الميكانيك الهندسي (Statics):** تحليل مركز الثقل وعزوم القصور لمقاطع
+  قياسية ومركبة، وحل الجملونات المستوية بطريقة العقد.
 - **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
   تعليمية للهندسة المدنية.
 - **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
@@ -51,6 +53,8 @@ interactive calculations.
   and hidden lines.
 - **Section properties:** Calculate area, centroid, and moments of inertia for
   common section shapes.
+- **Engineering statics lab:** Analyze centroids and moments of inertia for
+  standard and custom composite sections, and solve plane trusses by joints.
 - **Additional engineering tools:** Unit conversion, site quantity estimates,
   and civil engineering learning resources and labs.
 - **Arabic RTL interface:** Designed for right-to-left Arabic and available on
