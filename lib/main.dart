@@ -23,6 +23,7 @@ import 'screens/cpm_screen.dart';
 import 'screens/foundation_design_screen.dart';
 import 'screens/statics_lab_screen.dart';
 import 'screens/soil_mechanics_screen.dart';
+import 'screens/site_engineer_toolkit_screen.dart';
 import 'widgets/beam_logo.dart';
 
 void main() => runApp(const CivilLabApp());
@@ -114,6 +115,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       4,
       'المرحلة الرابعة',
     ),
+    (
+      'حقيبة مهندس الموقع (Site Engineer Toolkit)',
+      Icons.construction_rounded,
+      0,
+      'متاح دائماً',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -147,6 +154,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     17 => const SoilMechanicsScreen(),
     18 => const StaticsLabScreen(),
     19 => const FoundationDesignScreen(),
+    20 => const SiteEngineerToolkitScreen(),
     _ => const AboutPage(),
   };
 

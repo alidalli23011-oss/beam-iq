@@ -394,4 +394,46 @@ void main() {
       expect(tester.widget<Text>(fullName).overflow, TextOverflow.clip);
     },
   );
+
+  testWidgets(
+    'site engineer toolkit estimates BBS and materials and resets checklists',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      final toolkit = find.text('حقيبة مهندس الموقع (Site Engineer Toolkit)');
+      await tester.ensureVisible(toolkit);
+      await tester.tap(toolkit);
+      await tester.pumpAndSettle();
+
+      expect(find.text('جدول تفريد حديد التسليح'), findsOneWidget);
+      expect(find.text('149.77 kg'), findsOneWidget);
+      expect(find.text('10.00 سيخ'), findsOneWidget);
+
+      await tester.tap(find.text('مواد الخرسانة'));
+      await tester.pumpAndSettle();
+      expect(find.text('66.53 كيس'), findsOneWidget);
+      expect(find.text('4.62 m³'), findsOneWidget);
+
+      await tester.tap(find.text('الطابوق والبلوك'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('عدد الوحدات مع هدر 5%'), findsOneWidget);
+      expect(find.textContaining('السمنت للمونة'), findsOneWidget);
+
+      await tester.tap(find.text('قوائم التدقيق'));
+      await tester.pumpAndSettle();
+      expect(find.text('0%'), findsOneWidget);
+      final firstCheck = find.byKey(const ValueKey('check-foundations-0'));
+      await tester.ensureVisible(firstCheck);
+      await tester.tap(firstCheck);
+      await tester.pumpAndSettle();
+      expect(find.text('17%'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('checklist-reset')));
+      await tester.pumpAndSettle();
+      expect(find.text('0%'), findsOneWidget);
+    },
+  );
 }

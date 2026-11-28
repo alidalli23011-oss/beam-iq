@@ -24,6 +24,9 @@ https://beam-iq.pages.dev/
   وفحص أعمدة الفولاذ وفق AISC.
 - **مختبر IQS للفحوصات:** أبعاد ومقاومة وامتصاص الطابوق وفق م.ق.ع 24 و25،
   مكعبات الخرسانة وتصميم خلطة تقديري وفحوصات الإسمنت وفق م.ق.ع 5، وتحليل الركام.
+- **حقيبة مهندس الموقع:** جدول تفريد حديد التسليح مع تقدير أوزان البنود
+  والأسياخ التجارية، حاسبات مواد الخرسانة والمباني، وقوائم تدقيق تفاعلية
+  لاستلام الأعمال.
 - **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
   تعليمية للهندسة المدنية.
 - **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
@@ -71,6 +74,9 @@ interactive calculations.
 - **IQS materials testing lab:** Brick dimensions, compression and absorption
   under IQS 24 and 25; concrete cubes, preliminary mix estimates and cement
   checks under IQS 5; plus aggregate grading.
+- **Site Engineer Toolkit:** Rebar bending schedules and stock-bar estimates,
+  concrete and masonry material estimators, and interactive site inspection
+  checklists.
 - **Additional engineering tools:** Unit conversion, site quantity estimates,
   and civil engineering learning resources and labs.
 - **Arabic RTL interface:** Designed for right-to-left Arabic and available on
