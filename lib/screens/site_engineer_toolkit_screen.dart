@@ -271,8 +271,14 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                 initialValue: _hookFactor,
                 decoration: const InputDecoration(labelText: 'طول العكفة'),
                 items: const [
-                  DropdownMenuItem(value: 12, child: Text('عكفة قياسية = 12d')),
-                  DropdownMenuItem(value: 16, child: Text('عكفة = 16d')),
+                  DropdownMenuItem(
+                    value: 12,
+                    child: Text('قياسية (12d)', style: TextStyle(fontSize: 11)),
+                  ),
+                  DropdownMenuItem(
+                    value: 16,
+                    child: Text('عكفة (16d)', style: TextStyle(fontSize: 11)),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) setState(() => _hookFactor = value);

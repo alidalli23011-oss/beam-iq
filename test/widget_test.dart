@@ -476,6 +476,16 @@ void main() {
       expect(find.text('جدول تفريد حديد التسليح'), findsOneWidget);
       expect(find.text('149.77 kg'), findsOneWidget);
       expect(find.text('10.00 سيخ'), findsOneWidget);
+      final pageScroll = tester.widget<SingleChildScrollView>(
+        find.byKey(const ValueKey('lab-page-scroll')),
+      );
+      expect(pageScroll.padding, const EdgeInsets.fromLTRB(20, 28, 20, 80));
+      await tester.tap(find.byKey(const ValueKey('bbs-hook-factor')));
+      await tester.pumpAndSettle();
+      expect(find.text('قياسية (12d)'), findsNWidgets(2));
+      expect(find.text('عكفة (16d)'), findsOneWidget);
+      await tester.tap(find.text('قياسية (12d)').last);
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('مواد الخرسانة'));
       await tester.pumpAndSettle();

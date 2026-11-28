@@ -119,6 +119,7 @@ class LabPage extends StatelessWidget {
           child: CustomPaint(painter: BlueprintGridPainter()),
         ),
         SingleChildScrollView(
+          key: const ValueKey('lab-page-scroll'),
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
@@ -126,7 +127,7 @@ class LabPage extends StatelessWidget {
             mobile ? 12 : 20,
             mobile ? 18 : 28,
             mobile ? 12 : 20,
-            mobile ? 28 : 48,
+            80,
           ),
           child: Center(
             child: ConstrainedBox(

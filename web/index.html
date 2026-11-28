@@ -116,6 +116,35 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    (async function () {
+      try {
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map((registration) => registration.unregister()));
+        }
+        if ('caches' in window) {
+          const flutterCaches = new Set([
+            'flutter-app-cache',
+            'flutter-temp-cache',
+            'flutter-app-manifest',
+          ]);
+          const cacheNames = await caches.keys();
+          await Promise.all(
+            cacheNames
+              .filter((name) => flutterCaches.has(name))
+              .map((name) => caches.delete(name)),
+          );
+        }
+      } catch (error) {
+        console.warn('Unable to clear legacy Flutter offline caches:', error);
+      }
+
+      const bootstrap = document.createElement('script');
+      bootstrap.src = 'flutter_bootstrap.js';
+      bootstrap.async = true;
+      document.body.appendChild(bootstrap);
+    })();
+  </script>
 </body>
 </html>
