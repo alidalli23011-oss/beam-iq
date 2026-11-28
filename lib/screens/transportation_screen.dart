@@ -128,7 +128,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
         _field(_friction, 'معامل الاحتكاك f', ''),
         const SizedBox(height: 12),
         _result('مسافة الرؤية للتوقف', ssd, 'm'),
-        const Text(
+        Text(
           'المعادلة تفترض طريقاً مستوياً؛ لا تشمل تأثير الميل الطولي.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -143,7 +143,7 @@ class _TransportationScreenState extends State<TransportationScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.isFinite ? value.toStringAsFixed(2) : '—'} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

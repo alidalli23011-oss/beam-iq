@@ -204,14 +204,14 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
                   ),
                   child: Text(
                     _classification,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LabColors.teal,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'تصنيف تقريبي حسب البيانات المتاحة؛ التفريق بين W وP يحتاج منحنى تدرج كامل، وتحديد التربة العضوية يتطلب فحوصات إضافية.',
                   style: TextStyle(color: LabColors.muted, fontSize: 10),
                 ),
@@ -229,7 +229,7 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
                   icon: Icons.show_chart_rounded,
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'أدخل محتوى الرطوبة w والكثافة الرطبة لكل نقطة؛ تحسب الكثافة الجافة γd = γwet / (1 + w/100).',
                   style: TextStyle(color: LabColors.muted, fontSize: 11),
                 ),
@@ -270,7 +270,7 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
                                 index < points.length
                                     ? '${points[index].dryDensity.toStringAsFixed(3)} Mg/m³'
                                     : '—',
-                                style: const TextStyle(color: LabColors.teal),
+                                style: TextStyle(color: LabColors.teal),
                               ),
                             ),
                             DataCell(
@@ -281,7 +281,7 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
                                         () => _points.removeAt(index).dispose(),
                                       )
                                     : null,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   color: LabColors.red,
                                 ),
@@ -303,7 +303,7 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
                 ),
                 const SizedBox(height: 10),
                 if (points.length != _points.length)
-                  const Text(
+                  Text(
                     'أدخل قيم رطوبة ≥ 0 وكثافة رطبة أكبر من صفر لكل نقطة.',
                     style: TextStyle(color: LabColors.red, fontSize: 11),
                   )
@@ -404,16 +404,13 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 11),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 11)),
         const SizedBox(width: 8),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             '${value.toStringAsFixed(2)} $unit',
-            style: const TextStyle(
+            style: TextStyle(
               color: LabColors.teal,
               fontWeight: FontWeight.w700,
             ),
@@ -553,6 +550,5 @@ class _ProctorPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ProctorPainter oldDelegate) =>
-      oldDelegate.points != points || oldDelegate.optimum != optimum;
+  bool shouldRepaint(covariant _ProctorPainter oldDelegate) => true;
 }

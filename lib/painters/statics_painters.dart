@@ -115,7 +115,7 @@ class SectionShapePainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           color: LabColors.text,
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -127,8 +127,7 @@ class SectionShapePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant SectionShapePainter oldDelegate) =>
-      oldDelegate.parts != parts || oldDelegate.result != result;
+  bool shouldRepaint(covariant SectionShapePainter oldDelegate) => true;
 }
 
 class TrussPainter extends CustomPainter {
@@ -260,6 +259,5 @@ class TrussPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant TrussPainter oldDelegate) =>
-      oldDelegate.model != model || oldDelegate.result != result;
+  bool shouldRepaint(covariant TrussPainter oldDelegate) => true;
 }

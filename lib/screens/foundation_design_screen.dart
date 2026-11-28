@@ -134,7 +134,7 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
               icon: Icons.grid_on_rounded,
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'مدخلات التربة والأحمال',
               style: TextStyle(
                 color: LabColors.amber,
@@ -155,7 +155,7 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'أبعاد الأساس والعمود',
               style: TextStyle(
                 color: LabColors.amber,
@@ -199,12 +199,12 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
             ),
             const SizedBox(height: 14),
             if (!valid)
-              const Text(
+              Text(
                 'تحقق من المدخلات: الأبعاد والأحمال موجبة، c ≥ 0، 0 ≤ φ < 45°، وFS > 1.',
                 style: TextStyle(color: LabColors.red, fontSize: 11),
               )
             else ...[
-              const Text(
+              Text(
                 'عوامل التحمل وخطوات الحل',
                 style: TextStyle(
                   color: LabColors.amber,
@@ -267,7 +267,7 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
                 bearingSafe,
               ),
               const Divider(height: 24),
-              const Text(
+              Text(
                 'فحص القص الثاقب حول العمود',
                 style: TextStyle(
                   color: LabColors.amber,
@@ -286,7 +286,7 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
               ),
             ],
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'حسابات تعليمية أولية: عوامل ترزاكي مستنتجة من φ، مع عوامل شكل مستطيل مبسطة. لا تشمل المياه الجوفية أو اللامركزية أو الانهيار بالقص أحادي الاتجاه؛ يلزم تحقق مهندس وفق الكود المحلي.',
               style: TextStyle(
                 color: LabColors.muted,
@@ -303,7 +303,7 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
   DataRow _row(String label, String value, String equation) => DataRow(
     cells: [
       DataCell(Text(label)),
-      DataCell(Text(value, style: const TextStyle(color: LabColors.teal))),
+      DataCell(Text(value, style: TextStyle(color: LabColors.teal))),
       DataCell(Text(equation)),
     ],
   );
@@ -337,16 +337,13 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 5),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             '${value.toStringAsFixed(2)} $unit',
-            style: const TextStyle(
+            style: TextStyle(
               color: LabColors.teal,
               fontWeight: FontWeight.w700,
             ),

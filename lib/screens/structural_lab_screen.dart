@@ -116,10 +116,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
               IconButton(
                 tooltip: 'إعادة المنظور الأيزومتري',
                 onPressed: () => setState(() => _resetToken++),
-                icon: const Icon(
-                  Icons.view_in_ar_rounded,
-                  color: LabColors.teal,
-                ),
+                icon: Icon(Icons.view_in_ar_rounded, color: LabColors.teal),
               ),
             ],
           ),
@@ -131,7 +128,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
             height: 390,
           ),
           const SizedBox(height: 10),
-          const Wrap(
+          Wrap(
             spacing: 15,
             runSpacing: 8,
             children: [
@@ -201,7 +198,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
             onChanged: () => setState(() {}),
           ),
           if (!_valid)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
                 'أدخل أبعاداً موجبة لا تتجاوز 30 m.',
@@ -219,7 +216,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
               ),
               LtrText(
                 '$_barCount bars',
-                style: const TextStyle(color: LabColors.amber, fontSize: 10),
+                style: TextStyle(color: LabColors.amber, fontSize: 10),
               ),
             ],
           ),
@@ -237,7 +234,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
               ),
               LtrText(
                 '${_tieSpacing.round()} mm',
-                style: const TextStyle(color: LabColors.amber, fontSize: 10),
+                style: TextStyle(color: LabColors.amber, fontSize: 10),
               ),
             ],
           ),
@@ -271,7 +268,7 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
             ],
           ),
           const SizedBox(height: 11),
-          const Text(
+          Text(
             'تقدير تعليمي للتسليح: أسياخ طولية Ø16 mm وكانات Ø8 mm، ولا يغني عن تصميم التفصيل الإنشائي.',
             style: TextStyle(color: LabColors.muted, fontSize: 9, height: 1.5),
           ),
@@ -515,7 +512,7 @@ class _MetricCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: LabColors.muted, fontSize: 9),
+            style: TextStyle(color: LabColors.muted, fontSize: 9),
           ),
           const SizedBox(height: 5),
           Row(
@@ -531,7 +528,7 @@ class _MetricCard extends StatelessWidget {
               ),
               LtrText(
                 unit,
-                style: const TextStyle(color: LabColors.teal, fontSize: 9),
+                style: TextStyle(color: LabColors.teal, fontSize: 9),
               ),
             ],
           ),
@@ -558,10 +555,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 9),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 9)),
       ],
     );
   }

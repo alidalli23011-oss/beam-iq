@@ -294,7 +294,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           ],
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'الطول المدخل هو طول القطعة الصافي؛ يضاف طول التراكب والعكفة إلى كل قطعة. يُقدّر الشراء على أساس أسياخ تجارية بطول 12 m دون تحسين قصّ الهدر.',
           style: TextStyle(color: LabColors.muted, fontSize: 10, height: 1.5),
         ),
@@ -349,7 +349,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                       DataCell(
                         Text(
                           _resultAt(index)?.weight.toStringAsFixed(2) ?? '—',
-                          style: const TextStyle(color: LabColors.teal),
+                          style: TextStyle(color: LabColors.teal),
                         ),
                       ),
                       DataCell(
@@ -360,7 +360,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                                   () => _bars.removeAt(index).dispose(),
                                 )
                               : null,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline_rounded,
                             color: LabColors.red,
                           ),
@@ -503,7 +503,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           ],
         ),
         if (quantities.isEmpty)
-          const Text(
+          Text(
             'أدخل حجماً موجباً صالحاً.',
             style: TextStyle(color: LabColors.red),
           )
@@ -513,7 +513,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           _metric('الرمل', quantities['sand']!, 'm³'),
           _metric('الحصى', quantities['gravel']!, 'm³'),
           _metric('حجم المواد الجاف مع الهدر', quantities['dryVolume']!, 'm³'),
-          const Text(
+          Text(
             'الأساس الحسابي: معامل حجم جاف 1.54، كثافة سائبة للسمنت 1440 kg/m³، إضافة إلى الهدر المختار.',
             style: TextStyle(color: LabColors.muted, fontSize: 10),
           ),
@@ -561,7 +561,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
         ),
         const SizedBox(height: 12),
         if (quantities.isEmpty)
-          const Text(
+          Text(
             'تحقق من الأبعاد؛ يجب أن تكون الفتحات أصغر من مساحة الجدار.',
             style: TextStyle(color: LabColors.red),
           )
@@ -575,7 +575,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
             'كيس',
           ),
           _metric('الرمل للمونة', quantities['sand']!, 'm³'),
-          const Text(
+          Text(
             'تقدير المونة بنسبة حجمية 1:4 (سمنت:رمل)، معامل جاف 1.33 وهدر 5%. أبعاد الوحدات وموديول اللحام افتراضية؛ عدّل السمك وافحص واقع الموقع.',
             style: TextStyle(color: LabColors.muted, fontSize: 10, height: 1.5),
           ),
@@ -730,10 +730,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 5),
         Row(
           children: [
@@ -742,7 +739,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                 textDirection: TextDirection.ltr,
                 child: Text(
                   '${value.toStringAsFixed(2)} $unit',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LabColors.teal,
                     fontWeight: FontWeight.w700,
                   ),
@@ -765,7 +762,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                   );
                 }
               },
-              icon: const Icon(Icons.copy_rounded, color: LabColors.muted),
+              icon: Icon(Icons.copy_rounded, color: LabColors.muted),
             ),
           ],
         ),

@@ -346,7 +346,7 @@ class _SectionControls extends StatelessWidget {
               color: LabColors.background,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Text(
+            child: Text(
               'المحور X أفقي والمحور Y رأسي، ومرجع الإحداثيات عند الركن السفلي الأيسر للمقطع.',
               style: TextStyle(
                 color: LabColors.muted,
@@ -401,7 +401,7 @@ class _DimensionField extends StatelessWidget {
             const SizedBox(width: 7),
             LtrText(
               symbol,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LabColors.muted,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
@@ -426,7 +426,7 @@ class _DimensionField extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 6),
                 child: Text(
                   unit,
-                  style: const TextStyle(color: LabColors.muted, fontSize: 11),
+                  style: TextStyle(color: LabColors.muted, fontSize: 11),
                 ),
               ),
               isDense: true,
@@ -470,7 +470,7 @@ class _SectionAnalysis extends StatelessWidget {
               SizedBox(
                 height: 300,
                 child: data == null
-                    ? const Center(
+                    ? Center(
                         child: Icon(
                           Icons.error_outline_rounded,
                           color: LabColors.red,
@@ -485,7 +485,7 @@ class _SectionAnalysis extends StatelessWidget {
               if (error != null)
                 Text(
                   error!,
-                  style: const TextStyle(color: LabColors.red, fontSize: 10),
+                  style: TextStyle(color: LabColors.red, fontSize: 10),
                 ),
             ],
           ),
@@ -538,7 +538,7 @@ class _SectionAnalysis extends StatelessWidget {
                         children: [
                           Text(
                             item.$1,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
                               color: LabColors.muted,
                             ),
@@ -554,7 +554,7 @@ class _SectionAnalysis extends StatelessWidget {
                           const SizedBox(height: 3),
                           LtrText(
                             item.$3,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
                               color: LabColors.teal,
                             ),
@@ -634,7 +634,7 @@ class _FormulaPanel extends StatelessWidget {
                 children: [
                   Text(
                     '${index + 1}.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LabColors.teal,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -644,7 +644,7 @@ class _FormulaPanel extends StatelessWidget {
                   Expanded(
                     child: LtrText(
                       steps[index],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         height: 1.5,
                         color: LabColors.text,
@@ -654,14 +654,10 @@ class _FormulaPanel extends StatelessWidget {
                 ],
               ),
             ),
-          const Divider(color: LabColors.border),
+          Divider(color: LabColors.border),
           LtrText(
             'A = ${fmtNumber(result.area / math.pow(unit == 'cm' ? 10 : 1, 2))} $dimsUnit²   •   x̄ = ${fmtNumber(result.xBar / (unit == 'cm' ? 10 : 1))} $dimsUnit   •   ȳ = ${fmtNumber(result.yBar / (unit == 'cm' ? 10 : 1))} $dimsUnit',
-            style: const TextStyle(
-              color: LabColors.teal,
-              fontSize: 10,
-              height: 1.7,
-            ),
+            style: TextStyle(color: LabColors.teal, fontSize: 10, height: 1.7),
           ),
         ],
       ),
@@ -829,11 +825,5 @@ class _SectionPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SectionPainter oldDelegate) =>
-      result.area != oldDelegate.result.area ||
-      result.xBar != oldDelegate.result.xBar ||
-      result.yBar != oldDelegate.result.yBar ||
-      result.width != oldDelegate.result.width ||
-      result.height != oldDelegate.result.height ||
-      shape != oldDelegate.shape;
+  bool shouldRepaint(covariant _SectionPainter oldDelegate) => true;
 }

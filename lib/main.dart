@@ -28,17 +28,50 @@ import 'widgets/beam_logo.dart';
 
 void main() => runApp(const CivilLabApp());
 
-class CivilLabApp extends StatelessWidget {
+class CivilLabApp extends StatefulWidget {
   const CivilLabApp({super.key});
+
+  @override
+  State<CivilLabApp> createState() => _CivilLabAppState();
+}
+
+class _CivilLabAppState extends State<CivilLabApp> {
+  static const _themeKey = 'beam_iq_official_light_mode';
+  bool _lightMode = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreTheme();
+  }
+
+  Future<void> _restoreTheme() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _lightMode = preferences.getBool(_themeKey) ?? false;
+      LabColors.lightMode = _lightMode;
+    });
+  }
+
+  Future<void> _toggleTheme() async {
+    final nextMode = !_lightMode;
+    setState(() {
+      _lightMode = nextMode;
+      LabColors.lightMode = nextMode;
+    });
+    await (await SharedPreferences.getInstance()).setBool(_themeKey, nextMode);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'بِيم | Beam - مختبر الهندسة المدنية',
       debugShowCheckedModeBanner: false,
-      theme: labTheme,
+      theme: labThemeFor(light: _lightMode),
+      themeAnimationDuration: const Duration(milliseconds: 300),
       scrollBehavior: const _SmoothScrollBehavior(),
-      home: const CivilLabHome(),
+      home: CivilLabHome(lightMode: _lightMode, onToggleTheme: _toggleTheme),
     );
   }
 }
@@ -52,7 +85,14 @@ class _SmoothScrollBehavior extends MaterialScrollBehavior {
 }
 
 class CivilLabHome extends StatefulWidget {
-  const CivilLabHome({super.key});
+  const CivilLabHome({
+    super.key,
+    required this.lightMode,
+    required this.onToggleTheme,
+  });
+
+  final bool lightMode;
+  final VoidCallback onToggleTheme;
 
   @override
   State<CivilLabHome> createState() => _CivilLabHomeState();
@@ -144,27 +184,27 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   }
 
   Widget get _body => switch (_section) {
-    0 => const BeamSolverPage(),
-    1 => const IsometricStudioScreen(),
-    2 => const SectionPropertiesPage(),
-    3 => const MechanicsOfMaterialsScreen(),
-    4 => const SurveySoilScreen(),
-    5 => const AciDesignScreen(),
-    6 => const StructuralLabScreen(),
-    7 => const UnitConverterPage(),
-    8 => const CurriculumScreen(),
-    9 => const ExamsScreen(),
-    11 => const LabReportsScreen(),
-    12 => const SiteEstimatorScreen(),
-    13 => const SteelDesignScreen(),
-    14 => const FluidsHydraulicsScreen(),
-    15 => const TransportationScreen(),
-    16 => const CpmScreen(),
-    17 => const SoilMechanicsScreen(),
-    18 => const StaticsLabScreen(),
-    19 => const FoundationDesignScreen(),
-    20 => const SiteEngineerToolkitScreen(),
-    _ => const AboutPage(),
+    0 => BeamSolverPage(),
+    1 => IsometricStudioScreen(),
+    2 => SectionPropertiesPage(),
+    3 => MechanicsOfMaterialsScreen(),
+    4 => SurveySoilScreen(),
+    5 => AciDesignScreen(),
+    6 => StructuralLabScreen(),
+    7 => UnitConverterPage(),
+    8 => CurriculumScreen(),
+    9 => ExamsScreen(),
+    11 => LabReportsScreen(),
+    12 => SiteEstimatorScreen(),
+    13 => SteelDesignScreen(),
+    14 => FluidsHydraulicsScreen(),
+    15 => TransportationScreen(),
+    16 => CpmScreen(),
+    17 => SoilMechanicsScreen(),
+    18 => StaticsLabScreen(),
+    19 => FoundationDesignScreen(),
+    20 => SiteEngineerToolkitScreen(),
+    _ => AboutPage(),
   };
 
   int get _mobileDestination => switch (_section) {
@@ -196,7 +236,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       useSafeArea: true,
       backgroundColor: LabColors.surface,
       barrierColor: Colors.black.withValues(alpha: .64),
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         side: BorderSide(color: LabColors.border),
       ),
@@ -304,6 +344,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                             stage: _stage,
                             onOpenLabs: _openMobileLabPicker,
                             onStageChanged: _selectStage,
+                            lightMode: widget.lightMode,
+                            onToggleTheme: widget.onToggleTheme,
                           )
                         else if (!showSidebar)
                           Padding(
@@ -351,6 +393,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                             ),
                             sections: _visibleSections,
                             showTabs: !showSidebar,
+                            lightMode: widget.lightMode,
+                            onToggleTheme: widget.onToggleTheme,
                             onSelected: (item) => setState(
                               () => _section = _sections.indexOf(item),
                             ),
@@ -413,7 +457,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
                 ),
                 const SizedBox(height: 10),
-                const Directionality(
+                Directionality(
                   textDirection: TextDirection.ltr,
                   child: Text(
                     'ΣF = 0  ·  ΣM = 0\n'
@@ -535,18 +579,22 @@ class _MobileHeader extends StatelessWidget {
     required this.stage,
     required this.onOpenLabs,
     required this.onStageChanged,
+    required this.lightMode,
+    required this.onToggleTheme,
   });
 
   final int stage;
   final VoidCallback onOpenLabs;
   final ValueChanged<int> onStageChanged;
+  final bool lightMode;
+  final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 360;
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: LabColors.surface,
         border: Border(bottom: BorderSide(color: LabColors.border)),
       ),
@@ -554,7 +602,7 @@ class _MobileHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.architecture_rounded, color: LabColors.teal),
+              Icon(Icons.architecture_rounded, color: LabColors.teal),
               const SizedBox(width: 7),
               Text(
                 compact ? 'بِيم' : 'بِيم | BEAM',
@@ -565,6 +613,22 @@ class _MobileHeader extends StatelessWidget {
                 ),
               ),
               const Spacer(),
+              IconButton(
+                key: const ValueKey('theme-toggle'),
+                tooltip: lightMode
+                    ? 'التبديل إلى الوضع الليلي'
+                    : 'التبديل إلى الوضع النهاري',
+                onPressed: onToggleTheme,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Icon(
+                    lightMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    key: ValueKey(lightMode),
+                  ),
+                ),
+              ),
               FilledButton.tonalIcon(
                 key: const ValueKey('open-mobile-labs'),
                 onPressed: onOpenLabs,
@@ -676,7 +740,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
               padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 14, 5),
               child: Text(
                 group,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LabColors.amber,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -724,15 +788,12 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
                 ),
                 subtitle: Text(
                   section.$4,
-                  style: const TextStyle(color: LabColors.muted, fontSize: 10),
+                  style: TextStyle(color: LabColors.muted, fontSize: 10),
                 ),
                 trailing:
                     widget.selectedSection == widget.sections.indexOf(section)
-                    ? const Icon(Icons.check_circle, color: LabColors.teal)
-                    : const Icon(
-                        Icons.chevron_left_rounded,
-                        color: LabColors.muted,
-                      ),
+                    ? Icon(Icons.check_circle, color: LabColors.teal)
+                    : Icon(Icons.chevron_left_rounded, color: LabColors.muted),
                 onTap: () => widget.onSelected(section, _stage),
               ),
             ),
@@ -812,7 +873,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
           ),
           Expanded(
             child: sections.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'لا توجد نتائج مطابقة.',
                       style: TextStyle(color: LabColors.muted),
@@ -856,7 +917,7 @@ class _SideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 205,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: LabColors.surface,
         border: Border(left: BorderSide(color: LabColors.border)),
       ),
@@ -946,7 +1007,7 @@ class _SideNavigation extends StatelessWidget {
                                     const SizedBox(height: 1),
                                     Text(
                                       sections[index].$4,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: LabColors.teal,
                                         fontSize: 7,
                                       ),
@@ -964,8 +1025,8 @@ class _SideNavigation extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          const Divider(color: LabColors.border),
-          const Text(
+          Divider(color: LabColors.border),
+          Text(
             'BEAM · 2026',
             textDirection: TextDirection.ltr,
             style: TextStyle(
@@ -985,12 +1046,16 @@ class _NavigationBar extends StatelessWidget {
     required this.selectedIndex,
     required this.sections,
     required this.showTabs,
+    required this.lightMode,
+    required this.onToggleTheme,
     required this.onSelected,
   });
 
   final int selectedIndex;
   final List<(String, IconData, int, String)> sections;
   final bool showTabs;
+  final bool lightMode;
+  final VoidCallback onToggleTheme;
   final ValueChanged<(String, IconData, int, String)> onSelected;
 
   @override
@@ -998,7 +1063,7 @@ class _NavigationBar extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 72),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: LabColors.surface,
         border: Border(bottom: BorderSide(color: LabColors.border)),
       ),
@@ -1007,12 +1072,28 @@ class _NavigationBar extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 1320),
           child: Row(
             children: [
-              const BeamLogoWidget(
+              BeamLogoWidget(
                 compact: true,
                 horizontal: true,
                 showTagline: false,
               ),
               const SizedBox(width: 20),
+              IconButton(
+                key: const ValueKey('theme-toggle'),
+                tooltip: lightMode
+                    ? 'التبديل إلى الوضع الليلي'
+                    : 'التبديل إلى الوضع النهاري',
+                onPressed: onToggleTheme,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Icon(
+                    lightMode
+                        ? Icons.dark_mode_rounded
+                        : Icons.light_mode_rounded,
+                    key: ValueKey(lightMode),
+                  ),
+                ),
+              ),
               if (MediaQuery.sizeOf(context).width < 620)
                 Expanded(
                   child: Align(
@@ -1078,7 +1159,7 @@ class _NavigationBar extends StatelessWidget {
                 )
               else
                 Expanded(
-                  child: const LtrText(
+                  child: LtrText(
                     'BEAM CIVIL LAB',
                     style: TextStyle(
                       color: LabColors.teal,
@@ -1102,7 +1183,7 @@ class _NavigationBar extends StatelessWidget {
                       color: LabColors.teal.withValues(alpha: .2),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(Icons.circle, size: 7, color: LabColors.teal),
                       SizedBox(width: 7),

@@ -60,7 +60,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
                         }),
                       ),
                     ActionChip(
-                      avatar: const Icon(
+                      avatar: Icon(
                         Icons.view_in_ar_rounded,
                         size: 15,
                         color: LabColors.teal,
@@ -98,7 +98,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
                   },
                 ),
                 const SizedBox(height: 10),
-                const Text(
+                Text(
                   'الخطوط المتصلة تمثل الحواف المرئية، والخطوط المتقطعة تمثل الحواف المخفية في المسقط.',
                   style: TextStyle(
                     color: LabColors.muted,
@@ -130,7 +130,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
             ),
             LtrText(
               _shapeNames[_shape].toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 color: LabColors.teal,
                 fontSize: 8,
                 letterSpacing: 1,
@@ -160,7 +160,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Row(
+        Row(
           children: [
             Expanded(
               child: Text(
@@ -196,7 +196,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
           ),
         ),
         const SizedBox(height: 7),
-        const Wrap(
+        Wrap(
           spacing: 10,
           runSpacing: 6,
           children: [
@@ -222,10 +222,7 @@ class _LegendItem extends StatelessWidget {
       children: [
         Container(width: 12, height: 2, color: color),
         const SizedBox(width: 5),
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 9),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 9)),
       ],
     );
   }

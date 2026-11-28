@@ -153,7 +153,7 @@ class _MechanicsOfMaterialsScreenState
           icon: Icons.auto_graph_rounded,
         ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'اتفاقية الإشارة: الشد موجب (+)، والانضغاط سالب (−)، والقص الموجب وفق τxy.',
           style: TextStyle(color: LabColors.muted, fontSize: 11),
         ),
@@ -179,7 +179,7 @@ class _MechanicsOfMaterialsScreenState
           '°',
         ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'خطوات الحل',
           style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
         ),
@@ -266,7 +266,7 @@ class _MechanicsOfMaterialsScreenState
           ),
         ),
         const SizedBox(height: 10),
-        const Text('زاوية العنصر θ', style: TextStyle(color: LabColors.text)),
+        Text('زاوية العنصر θ', style: TextStyle(color: LabColors.text)),
         Slider(
           key: const ValueKey('mohr-angle-slider'),
           value: _theta,
@@ -323,10 +323,7 @@ class _MechanicsOfMaterialsScreenState
         Expanded(child: Text(label)),
         LtrText(
           '${value.toStringAsFixed(2)} $unit',
-          style: const TextStyle(
-            color: LabColors.teal,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(color: LabColors.teal, fontWeight: FontWeight.w700),
         ),
       ],
     ),
@@ -421,11 +418,5 @@ class _MohrPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MohrPainter old) =>
-      old.avg != avg ||
-      old.radius != radius ||
-      old.sigmaX != sigmaX ||
-      old.sigmaY != sigmaY ||
-      old.tauXY != tauXY ||
-      old.theta != theta;
+  bool shouldRepaint(covariant _MohrPainter old) => true;
 }

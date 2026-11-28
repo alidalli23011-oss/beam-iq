@@ -155,7 +155,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
             const SizedBox(height: 10),
             LtrText(
               'Mu = ${mu.toStringAsFixed(2)} kN·m',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
                 color: LabColors.teal,
@@ -193,7 +193,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
               suggestedBars > 0
                   ? 'اقتراح: $suggestedBars Ø${_barDiameter.toStringAsFixed(0)} mm · As,prov = ${providedAs.toStringAsFixed(1)} mm²'
                   : 'أدخل قيماً موجبة صالحة',
-              style: const TextStyle(color: LabColors.amber),
+              style: TextStyle(color: LabColors.amber),
             ),
             const SizedBox(height: 8),
             if (suggestedBars > 0)
@@ -271,7 +271,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.toStringAsFixed(3)} $unit',
-          style: const TextStyle(color: LabColors.text),
+          style: TextStyle(color: LabColors.text),
         ),
       ],
     ),

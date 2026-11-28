@@ -189,7 +189,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
               width: 210,
               child: _field(bm, 'منسوب الروبير الأول BM', 'm'),
             ),
-            const SizedBox(
+            SizedBox(
               width: 310,
               child: Text(
                 'أدخل قراءة واحدة فقط لكل صف: BS أو IS أو FS. عند نقطة تحويل، سجّل FS ثم BS في الصف التالي.',
@@ -251,7 +251,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
                           index < _levelRows.length && _levelRows[index] != null
                               ? _levelRows[index]!.rl.toStringAsFixed(3)
                               : '—',
-                          style: const TextStyle(color: LabColors.teal),
+                          style: TextStyle(color: LabColors.teal),
                         ),
                       ),
                       DataCell(
@@ -262,7 +262,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
                                   _observations.removeAt(index).dispose();
                                 })
                               : null,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline_rounded,
                             color: LabColors.red,
                           ),
@@ -285,7 +285,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
         ),
         const SizedBox(height: 8),
         if (_levelRows.isEmpty || _validLevelRows.isEmpty)
-          const Text(
+          Text(
             'تحقق من إدخال منسوب BM موجب/صالح وقراءة واحدة غير سالبة في كل صف.',
             style: TextStyle(color: LabColors.red, fontSize: 11),
           )
@@ -300,7 +300,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'التحقق الحسابي',
                   style: TextStyle(
                     color: LabColors.amber,
@@ -333,7 +333,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
             ),
           ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'طريقة الحساب: HI = RL السابقة + BS، وRL = HI − IS/FS.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -408,7 +408,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
         Expanded(child: Text(l)),
         LtrText(
           '${v.isFinite ? v.toStringAsFixed(2) : '—'} $u',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

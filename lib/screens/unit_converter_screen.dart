@@ -214,7 +214,7 @@ class _UnitConverterPageState extends State<UnitConverterPage> {
                         value == null
                             ? 'أدخل قيمة رقمية لعرض نتيجة التحويل.'
                             : '${_formatInput(_input!)} ${category.units[_fromIndex].symbol} = ${_formatInput(value)} ${category.units[_toIndex].symbol}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LabColors.teal,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -251,7 +251,7 @@ class _UnitConverterPageState extends State<UnitConverterPage> {
                               flex: 2,
                               child: LtrText(
                                 item.description,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: LabColors.muted,
                                   fontSize: 10,
                                 ),
@@ -343,10 +343,7 @@ class _ValueInput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'القيمة',
-          style: TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text('القيمة', style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 7),
         Row(
           children: [
@@ -381,7 +378,7 @@ class _ValueInput extends StatelessWidget {
               ),
               child: LtrText(
                 unit.symbol,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LabColors.teal,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -414,10 +411,7 @@ class _ResultPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'النتيجة',
-          style: TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text('النتيجة', style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 7),
         Row(
           children: [

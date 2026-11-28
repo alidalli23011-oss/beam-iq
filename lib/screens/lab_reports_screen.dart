@@ -409,7 +409,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                 icon: Icons.straighten_rounded,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'أدخل مجموع القياسات لـ 24 طابوقة (cm). تُقارن المتوسطات بالأبعاد الاسمية: 24 × 11.5 × 7.5 cm.',
                 style: TextStyle(color: LabColors.muted, fontSize: 11),
               ),
@@ -469,7 +469,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                 icon: Icons.science_rounded,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'أدخل أبعاد سطح التحميل (cm)، حمل الكسر (kN)، والوزنين الجاف والرطب (g).',
                 style: TextStyle(color: LabColors.muted, fontSize: 11),
               ),
@@ -550,7 +550,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                 ),
               ),
               if (!complete)
-                const Text(
+                Text(
                   'أدخل أبعاداً وأوزاناً صحيحة؛ يجب أن يكون الوزن الرطب ≥ الجاف.',
                   style: TextStyle(color: LabColors.red),
                 )
@@ -571,7 +571,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const Text(
+                Text(
                   'تم فحص متوسط وأدنى مقاومة ومتوسط وأعلى امتصاص لكل عينة وفق حدود الأصناف المحددة.',
                   style: TextStyle(color: LabColors.muted, fontSize: 10),
                 ),
@@ -657,7 +657,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                   color: cubePass ? LabColors.teal : LabColors.red,
                 ),
               ),
-              const Text(
+              Text(
                 'الفحص مقارنة مباشرة بالهدف المدخل، ولا يحل محل قواعد القبول الإحصائية ومتطلبات أخذ العينات في النسخة المعتمدة من م.ق.ع 5.',
                 style: TextStyle(color: LabColors.muted, fontSize: 10),
               ),
@@ -716,7 +716,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
               const SizedBox(height: 8),
               _metric('نسبة الماء/السمنت w/c', mix['wc']!, ''),
               if (!mixInputValid)
-                const Text(
+                Text(
                   'أدخل مقاومة بين 15 و80 MPa وهطولاً بين 0 و200 mm لإظهار نسب الخلطة.',
                   style: TextStyle(color: LabColors.red, fontSize: 11),
                 )
@@ -725,7 +725,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                   textDirection: TextDirection.ltr,
                   child: Text(
                     'وزنياً (سمنت:رمل:حصى) = 1 : ${mix['sandRatio']!.toStringAsFixed(2)} : ${mix['gravelRatio']!.toStringAsFixed(2)}  |  w/c = ${mix['wc']!.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LabColors.teal,
                       fontWeight: FontWeight.w700,
                     ),
@@ -735,11 +735,11 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                   textDirection: TextDirection.ltr,
                   child: Text(
                     'حجمياً (سمنت:رمل:حصى) = 1 : ${(mix['sandVolume']! / mix['cementVolume']!).toStringAsFixed(2)} : ${(mix['gravelVolume']! / mix['cementVolume']!).toStringAsFixed(2)}',
-                    style: const TextStyle(color: LabColors.amber),
+                    style: TextStyle(color: LabColors.amber),
                   ),
                 ),
               ],
-              const Text(
+              Text(
                 'تقدير توضيحي أولي بمعاملات افتراضية للكثافة والركام، وليس تصميماً معتمداً لـ IQS/ACI. يجب إجراء خلطات تجريبية وتصحيح الرطوبة والامتصاص والتدرج قبل التنفيذ.',
                 style: TextStyle(
                   color: LabColors.muted,
@@ -763,10 +763,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     children: [
       Text(
         title,
-        style: const TextStyle(
-          color: LabColors.amber,
-          fontWeight: FontWeight.w700,
-        ),
+        style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
       ),
       for (var index = 0; index < controllers.length; index++)
         Padding(
@@ -823,7 +820,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'حدود فحص إرشادية شائعة للإسمنت البورتلاندي. راجع نص م.ق.ع 5 ونوع الإسمنت وإصدار المواصفة المعتمد قبل إصدار شهادة مطابقة.',
           style: TextStyle(color: LabColors.muted, fontSize: 10, height: 1.5),
         ),
@@ -936,7 +933,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
             color: totalSieveMass > 0 && pass ? LabColors.teal : LabColors.red,
           ),
         ),
-        const Text(
+        Text(
           'مقارنة تعليمية؛ تحقّق من جدول المناخل المعتمد في نسخة المواصفة المحلية.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -951,7 +948,7 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.toStringAsFixed(2)} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),
@@ -1049,7 +1046,7 @@ class _GradationPainter extends CustomPainter {
       canvas.drawCircle(Offset(x, y), 3, Paint()..color = LabColors.amber);
     }
     final label = TextPainter(
-      text: const TextSpan(
+      text: TextSpan(
         text: 'Passing (%)',
         style: TextStyle(color: LabColors.muted, fontSize: 9),
       ),
@@ -1059,8 +1056,5 @@ class _GradationPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GradationPainter oldDelegate) =>
-      oldDelegate.values != values ||
-      oldDelegate.limits != limits ||
-      math.max(oldDelegate.values.length, values.length) > 0;
+  bool shouldRepaint(covariant _GradationPainter oldDelegate) => true;
 }

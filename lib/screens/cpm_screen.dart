@@ -180,7 +180,7 @@ class _CpmScreenState extends State<CpmScreen> {
                             _activities.remove(activity);
                             activity.dispose();
                           }),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.delete_outline,
                             color: LabColors.red,
                           ),
@@ -210,7 +210,7 @@ class _CpmScreenState extends State<CpmScreen> {
                                 ),
                                 child: LtrText(
                                   activity.id,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: LabColors.teal,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -255,7 +255,7 @@ class _CpmScreenState extends State<CpmScreen> {
                           width: 48,
                           child: LtrText(
                             activity.id,
-                            style: const TextStyle(color: LabColors.teal),
+                            style: TextStyle(color: LabColors.teal),
                           ),
                         ),
                         Expanded(
@@ -334,15 +334,12 @@ class _CpmScreenState extends State<CpmScreen> {
             ),
             const SizedBox(height: 12),
             if (ordering.error != null)
-              Text(
-                ordering.error!,
-                style: const TextStyle(color: LabColors.red),
-              )
+              Text(ordering.error!, style: TextStyle(color: LabColors.red))
             else ...[
               _result('مدة المشروع', projectDuration, 'يوم'),
               Text(
                 'المسار الحرج: ${critical.join(' → ')}',
-                style: const TextStyle(
+                style: TextStyle(
                   color: LabColors.amber,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
@@ -410,7 +407,7 @@ class _CpmScreenState extends State<CpmScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.toStringAsFixed(2)} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

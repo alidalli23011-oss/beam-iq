@@ -23,9 +23,9 @@ class AboutPage extends StatelessWidget {
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    const BeamLogoWidget(),
+                    BeamLogoWidget(),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'بِيم | Beam منصة تعليمية مجانية لطلاب الهندسة المدنية، تهدف إلى تقريب التحليل الإنشائي والرسم الهندسي من خلال أدوات تفاعلية واضحة تساعد على الفهم والتعلّم بالممارسة.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -73,14 +73,14 @@ class AboutPage extends StatelessWidget {
                         color: LabColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.person_outline_rounded,
                         color: LabColors.teal,
                         size: 25,
                       ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -110,16 +110,12 @@ class AboutPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.code_rounded,
-                      color: LabColors.muted,
-                      size: 19,
-                    ),
+                    Icon(Icons.code_rounded, color: LabColors.muted, size: 19),
                   ],
                 ),
               ),
               const SizedBox(height: 15),
-              const Text(
+              Text(
                 'المخرجات لأغراض تعليمية، ويُنصح بمراجعة خطوات التصميم والمعايير المعتمدة قبل استخدامها في مشروع هندسي فعلي.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -156,10 +152,7 @@ class _FeatureChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: LabColors.teal),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 9, color: LabColors.text),
-          ),
+          Text(label, style: TextStyle(fontSize: 9, color: LabColors.text)),
         ],
       ),
     );

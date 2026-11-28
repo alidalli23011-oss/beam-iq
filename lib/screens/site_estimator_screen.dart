@@ -146,7 +146,7 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
         _metric('أكياس السمنت (50 kg)', bags, 'كيس'),
         _metric('الرمل', sand, 'm³'),
         _metric('الحصى', gravel, 'm³'),
-        const Text(
+        Text(
           'اعتمد معامل حجم جاف 1.54 وكثافة سائبة للسمنت 1440 kg/m³.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -181,7 +181,7 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
         ),
         _metric('مساحة البناء الصافية', area, 'm²'),
         _metric('العدد مع هالك 5%', units, 'وحدة'),
-        const Text(
+        Text(
           'حُسبت المونة الاسمية بسماكة 10 mm ضمن أبعاد الموديول.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -218,7 +218,7 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
         _field(_barLength, 'طول السيخ الواحد', 'm'),
         _metric('الوزن الكلي', weight, 'kg'),
         _metric('الوزن بالطن', weight / 1000, 'Ton'),
-        const Directionality(
+        Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             'W = D² / 162 × L',
@@ -236,7 +236,7 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.toStringAsFixed(2)} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

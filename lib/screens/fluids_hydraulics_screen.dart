@@ -173,13 +173,13 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
         _result('Re', value, ''),
         Text(
           flowType,
-          style: const TextStyle(
+          style: TextStyle(
             color: LabColors.teal,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
-        const Text(
+        Text(
           'حدود 2300 و4000 إرشادية للجريان داخل الأنابيب الدائرية.',
           style: TextStyle(color: LabColors.muted, fontSize: 10),
         ),
@@ -252,7 +252,7 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
             icon: Icons.water_drop_rounded,
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'اختر إدخال التصريف Q أو السرعة V؛ تُحسب القيمة الأخرى تلقائياً. اللزوجة الحركية ν بوحدة m²/s.',
             style: TextStyle(color: LabColors.muted, fontSize: 11),
           ),
@@ -289,7 +289,7 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
           ),
           const SizedBox(height: 14),
           if (!valid)
-            const Text(
+            Text(
               'تحقق من القيم: D وν موجبان، L غير سالب، 0 ≤ ε/D ≤ 0.1، وQ أو V موجب.',
               style: TextStyle(color: LabColors.red, fontSize: 11),
             )
@@ -308,13 +308,13 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
             const SizedBox(height: 8),
             Text(
               '$flowType — hf = f (L/D) V² / 2g',
-              style: const TextStyle(
+              style: TextStyle(
                 color: LabColors.teal,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const Text(
+            Text(
               'للتدفق المضطرب يُحل تقريب Colebrook–White تكرارياً. معامل الاحتكاك في المنطقة الانتقالية تقديري.',
               style: TextStyle(color: LabColors.muted, fontSize: 10),
             ),
@@ -361,16 +361,13 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 5),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             '${value.toStringAsPrecision(5)} $unit',
-            style: const TextStyle(
+            style: TextStyle(
               color: LabColors.teal,
               fontWeight: FontWeight.w700,
             ),
@@ -387,7 +384,7 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.isFinite ? value.toStringAsFixed(3) : '—'} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

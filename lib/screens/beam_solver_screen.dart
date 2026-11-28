@@ -379,7 +379,7 @@ class _BeamInputPanel extends StatelessWidget {
                 ),
                 LtrText(
                   '${fmtNumber(position)} m',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LabColors.teal,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -403,13 +403,13 @@ class _BeamInputPanel extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const LtrText(
+                LtrText(
                   '0 m',
                   style: TextStyle(color: LabColors.muted, fontSize: 9),
                 ),
                 LtrText(
                   '${fmtNumber(length)} m',
-                  style: const TextStyle(color: LabColors.muted, fontSize: 9),
+                  style: TextStyle(color: LabColors.muted, fontSize: 9),
                 ),
               ],
             ),
@@ -439,7 +439,7 @@ class _BeamInputPanel extends StatelessWidget {
                 color: LabColors.background,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
+              child: Text(
                 'يُطبّق الحمل المنتظم على كامل طول العتبة، ومحصلته wL عند منتصف البحر.',
                 style: TextStyle(
                   color: LabColors.muted,
@@ -450,7 +450,7 @@ class _BeamInputPanel extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 18),
-          const Divider(color: LabColors.border),
+          Divider(color: LabColors.border),
           const SizedBox(height: 10),
           const _BeamFieldLabel('المساند'),
           const SizedBox(height: 9),
@@ -461,7 +461,7 @@ class _BeamInputPanel extends StatelessWidget {
               borderRadius: BorderRadius.circular(11),
               border: Border.all(color: LabColors.teal.withValues(alpha: .18)),
             ),
-            child: const Wrap(
+            child: Wrap(
               spacing: 12,
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -529,7 +529,7 @@ class _BeamFieldLabel extends StatelessWidget {
           const SizedBox(width: 7),
           LtrText(
             symbol!,
-            style: const TextStyle(
+            style: TextStyle(
               color: LabColors.muted,
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -571,7 +571,7 @@ class _BeamNumberField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 6),
             child: Text(
               suffix,
-              style: const TextStyle(color: LabColors.muted, fontSize: 11),
+              style: TextStyle(color: LabColors.muted, fontSize: 11),
             ),
           ),
           isDense: true,
@@ -634,7 +634,7 @@ class _BeamAnalysisPanel extends StatelessWidget {
                 ),
               ),
               if (!isValid)
-                const Text(
+                Text(
                   'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.',
                   style: TextStyle(color: LabColors.red, fontSize: 10),
                 ),
@@ -845,7 +845,7 @@ class _DiagramTile extends StatelessWidget {
             height: height,
             width: double.infinity,
             child: painter == null
-                ? const Center(
+                ? Center(
                     child: Icon(
                       Icons.show_chart_rounded,
                       color: LabColors.muted,
@@ -856,11 +856,7 @@ class _DiagramTile extends StatelessWidget {
           ),
           Text(
             annotation,
-            style: const TextStyle(
-              color: LabColors.muted,
-              fontSize: 9,
-              height: 1.5,
-            ),
+            style: TextStyle(color: LabColors.muted, fontSize: 9, height: 1.5),
           ),
         ],
       ),
@@ -886,10 +882,7 @@ class _ReactionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: LabColors.muted, fontSize: 10),
-          ),
+          Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -906,7 +899,7 @@ class _ReactionCard extends StatelessWidget {
               const SizedBox(width: 6),
               LtrText(
                 symbol,
-                style: const TextStyle(color: LabColors.teal, fontSize: 12),
+                style: TextStyle(color: LabColors.teal, fontSize: 12),
               ),
             ],
           ),
@@ -988,7 +981,7 @@ class _BeamSteps extends StatelessWidget {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'تحقق من اتزان القوى الرأسية:',
                         style: TextStyle(
                           color: LabColors.muted,
@@ -998,7 +991,7 @@ class _BeamSteps extends StatelessWidget {
                       ),
                       LtrText(
                         'R_A + R_B = ${(reactionA + reactionB).toStringAsFixed(2)} kN = ${resultant.toStringAsFixed(2)} kN',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: LabColors.teal,
                           fontSize: 10,
                           height: 1.6,
@@ -1006,7 +999,7 @@ class _BeamSteps extends StatelessWidget {
                         ),
                       ),
                       if (distributed)
-                        const Text(
+                        Text(
                           'محصلة الحمل المنتظم تقع عند منتصف البحر.',
                           style: TextStyle(
                             color: LabColors.muted,
@@ -1015,7 +1008,7 @@ class _BeamSteps extends StatelessWidget {
                           ),
                         )
                       else ...[
-                        const Text(
+                        Text(
                           'المسافة بين المسند B والحمل:',
                           style: TextStyle(
                             color: LabColors.muted,
@@ -1025,7 +1018,7 @@ class _BeamSteps extends StatelessWidget {
                         ),
                         LtrText(
                           '${fmtNumber(length - position)} m',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: LabColors.teal,
                             fontSize: 10,
                             height: 1.6,
@@ -1034,7 +1027,7 @@ class _BeamSteps extends StatelessWidget {
                       ],
                     ],
                   )
-                : const Text(
+                : Text(
                     'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.',
                     style: TextStyle(
                       color: LabColors.muted,
@@ -1077,7 +1070,7 @@ class _SolutionStep extends StatelessWidget {
           ),
           child: Text(
             number,
-            style: const TextStyle(color: LabColors.teal, fontSize: 10),
+            style: TextStyle(color: LabColors.teal, fontSize: 10),
           ),
         ),
         const SizedBox(width: 10),
@@ -1095,7 +1088,7 @@ class _SolutionStep extends StatelessWidget {
               const SizedBox(height: 6),
               LtrText(
                 equation,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LabColors.muted,
                   fontSize: 10,
                   height: 1.5,
@@ -1104,7 +1097,7 @@ class _SolutionStep extends StatelessWidget {
               const SizedBox(height: 4),
               LtrText(
                 result,
-                style: const TextStyle(
+                style: TextStyle(
                   color: LabColors.teal,
                   fontSize: 10,
                   height: 1.5,
@@ -1387,11 +1380,5 @@ class BeamDiagramPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BeamDiagramPainter oldDelegate) =>
-      length != oldDelegate.length ||
-      load != oldDelegate.load ||
-      position != oldDelegate.position ||
-      reactionA != oldDelegate.reactionA ||
-      reactionB != oldDelegate.reactionB ||
-      mode != oldDelegate.mode;
+  bool shouldRepaint(covariant BeamDiagramPainter oldDelegate) => true;
 }

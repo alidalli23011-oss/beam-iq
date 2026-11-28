@@ -162,11 +162,7 @@ class MeshProjectionPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant MeshProjectionPainter oldDelegate) =>
-      meshes != oldDelegate.meshes ||
-      yaw != oldDelegate.yaw ||
-      pitch != oldDelegate.pitch ||
-      zoom != oldDelegate.zoom;
+  bool shouldRepaint(covariant MeshProjectionPainter oldDelegate) => true;
 }
 
 class OrthographicMeshPainter extends CustomPainter {
@@ -275,7 +271,7 @@ class OrthographicMeshPainter extends CustomPainter {
     final label = TextPainter(
       text: TextSpan(
         text: title,
-        style: const TextStyle(
+        style: TextStyle(
           color: LabColors.muted,
           fontSize: 8,
           letterSpacing: 1,
@@ -328,10 +324,7 @@ class OrthographicMeshPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant OrthographicMeshPainter oldDelegate) =>
-      mesh != oldDelegate.mesh ||
-      yaw != oldDelegate.yaw ||
-      pitch != oldDelegate.pitch;
+  bool shouldRepaint(covariant OrthographicMeshPainter oldDelegate) => true;
 }
 
 class _ProjectedFace {

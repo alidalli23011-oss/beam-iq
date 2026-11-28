@@ -78,7 +78,7 @@ class _CadCommandSearchPanelState extends State<CadCommandSearchPanel> {
                     width: 82,
                     child: LtrText(
                       item.command,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: LabColors.teal,
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
@@ -89,16 +89,13 @@ class _CadCommandSearchPanelState extends State<CadCommandSearchPanel> {
                     width: 38,
                     child: LtrText(
                       item.alias,
-                      style: const TextStyle(
-                        color: LabColors.amber,
-                        fontSize: 9,
-                      ),
+                      style: TextStyle(color: LabColors.amber, fontSize: 9),
                     ),
                   ),
                   Expanded(
                     child: Text(
                       item.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: LabColors.muted,
                         fontSize: 9,
                         height: 1.4,
@@ -109,7 +106,7 @@ class _CadCommandSearchPanelState extends State<CadCommandSearchPanel> {
               ),
             ),
           if (_results.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(14),
               child: Text(
                 'لا توجد نتائج.',
@@ -265,7 +262,7 @@ class _CadHelperPageState extends State<CadHelperPage> {
                     return Column(
                       children: [
                         const _CommandHeader(),
-                        const Divider(color: LabColors.border, height: 14),
+                        Divider(color: LabColors.border, height: 14),
                         for (final command in _filtered)
                           _CommandRow(command: command),
                       ],
@@ -273,7 +270,7 @@ class _CadHelperPageState extends State<CadHelperPage> {
                   },
                 ),
                 if (_filtered.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.all(20),
                     child: Center(
                       child: Text(
@@ -285,7 +282,7 @@ class _CadHelperPageState extends State<CadHelperPage> {
                 const SizedBox(height: 8),
                 Text(
                   'عدد النتائج: ${_filtered.length}',
-                  style: const TextStyle(color: LabColors.muted, fontSize: 10),
+                  style: TextStyle(color: LabColors.muted, fontSize: 10),
                 ),
               ],
             ),
@@ -302,7 +299,7 @@ class _CadHelperPageState extends State<CadHelperPage> {
                   ],
                 );
               }
-              return const Row(
+              return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: _LineTypesCard()),
@@ -323,7 +320,7 @@ class _CommandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
         SizedBox(width: 94, child: Text('الأمر', style: _headerStyle)),
         SizedBox(width: 60, child: Text('الاختصار', style: _headerStyle)),
@@ -343,7 +340,7 @@ class _CommandRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: LabColors.border)),
       ),
       child: Row(
@@ -352,7 +349,7 @@ class _CommandRow extends StatelessWidget {
             width: 94,
             child: LtrText(
               command.command,
-              style: const TextStyle(
+              style: TextStyle(
                 color: LabColors.teal,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
@@ -363,7 +360,7 @@ class _CommandRow extends StatelessWidget {
             width: 60,
             child: LtrText(
               command.alias,
-              style: const TextStyle(color: LabColors.amber, fontSize: 10),
+              style: TextStyle(color: LabColors.amber, fontSize: 10),
             ),
           ),
           Expanded(
@@ -376,7 +373,7 @@ class _CommandRow extends StatelessWidget {
             width: 56,
             child: Text(
               command.category,
-              style: const TextStyle(color: LabColors.muted, fontSize: 9),
+              style: TextStyle(color: LabColors.muted, fontSize: 9),
             ),
           ),
         ],
@@ -407,7 +404,7 @@ class _CommandCard extends StatelessWidget {
               Expanded(
                 child: LtrText(
                   command.command,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LabColors.teal,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
@@ -416,12 +413,12 @@ class _CommandCard extends StatelessWidget {
               ),
               LtrText(
                 command.alias,
-                style: const TextStyle(color: LabColors.amber, fontSize: 10),
+                style: TextStyle(color: LabColors.amber, fontSize: 10),
               ),
               const SizedBox(width: 12),
               Text(
                 command.category,
-                style: const TextStyle(color: LabColors.muted, fontSize: 9),
+                style: TextStyle(color: LabColors.muted, fontSize: 9),
               ),
             ],
           ),
@@ -472,7 +469,7 @@ class _LineTypesCard extends StatelessWidget {
               color: LabColors.background,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: const Text(
+            child: Text(
               'تذكّر: حافظ على تباين واضح بين سماكة خطوط الحدود والخطوط المساعدة وفق مقياس الرسم.',
               style: TextStyle(
                 color: LabColors.muted,
@@ -526,7 +523,7 @@ class _LineLegend extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: LabColors.muted,
                     fontSize: 9,
                     height: 1.4,
@@ -584,8 +581,7 @@ class _LineSamplePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _LineSamplePainter oldDelegate) =>
-      type != oldDelegate.type;
+  bool shouldRepaint(covariant _LineSamplePainter oldDelegate) => true;
 }
 
 class _OrthographicViewsCard extends StatelessWidget {
@@ -622,8 +618,8 @@ class _OrthographicViewsCard extends StatelessWidget {
             title: 'المسقط الجانبي Side',
             description: 'يعرض العمق والارتفاع من الجانب.',
           ),
-          const Divider(color: LabColors.border),
-          const Text(
+          Divider(color: LabColors.border),
+          Text(
             'اربط المساقط بمحاور الإسقاط: العرض مشترك بين الأمامي والعلوي، والارتفاع بين الأمامي والجانبي، والعمق بين العلوي والجانبي.',
             style: TextStyle(color: LabColors.muted, fontSize: 9, height: 1.6),
           ),
@@ -701,7 +697,7 @@ class _ViewsPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
+        style: TextStyle(
           color: LabColors.muted,
           fontSize: 8,
           fontWeight: FontWeight.w700,
@@ -714,7 +710,7 @@ class _ViewsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ViewsPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ViewsPainter oldDelegate) => true;
 }
 
 class _ViewDescription extends StatelessWidget {
@@ -730,7 +726,7 @@ class _ViewDescription extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline_rounded,
             size: 13,
             color: LabColors.teal,
@@ -747,7 +743,7 @@ class _ViewDescription extends StatelessWidget {
                   ),
                   TextSpan(
                     text: description,
-                    style: const TextStyle(color: LabColors.muted),
+                    style: TextStyle(color: LabColors.muted),
                   ),
                 ],
               ),
@@ -759,7 +755,7 @@ class _ViewDescription extends StatelessWidget {
   }
 }
 
-const _headerStyle = TextStyle(
+final _headerStyle = TextStyle(
   color: LabColors.muted,
   fontSize: 9,
   fontWeight: FontWeight.w700,

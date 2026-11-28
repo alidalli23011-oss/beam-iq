@@ -37,7 +37,7 @@ class BeamLogoWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Directionality(
+            Directionality(
               textDirection: TextDirection.ltr,
               child: Text(
                 'BEAM',
@@ -56,7 +56,7 @@ class BeamLogoWidget extends StatelessWidget {
         SizedBox(
           width: compact ? 145 : 190,
           height: compact ? 23 : 30,
-          child: const CustomPaint(painter: _BeamMarkPainter()),
+          child: CustomPaint(painter: _BeamMarkPainter()),
         ),
         if (showTagline) ...[
           const SizedBox(height: 3),
@@ -81,7 +81,7 @@ class BeamLogoWidget extends StatelessWidget {
                 SizedBox(
                   width: symbolSize,
                   height: symbolSize,
-                  child: const CustomPaint(painter: _IBeamIconPainter()),
+                  child: CustomPaint(painter: _IBeamIconPainter()),
                 ),
                 SizedBox(width: compact ? 7 : 12),
                 wordmark,
@@ -93,7 +93,7 @@ class BeamLogoWidget extends StatelessWidget {
                 SizedBox(
                   width: symbolSize,
                   height: symbolSize,
-                  child: const CustomPaint(painter: _IBeamIconPainter()),
+                  child: CustomPaint(painter: _IBeamIconPainter()),
                 ),
                 const SizedBox(height: 8),
                 wordmark,
@@ -104,7 +104,7 @@ class BeamLogoWidget extends StatelessWidget {
 }
 
 class _IBeamIconPainter extends CustomPainter {
-  const _IBeamIconPainter();
+  _IBeamIconPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -162,11 +162,11 @@ class _IBeamIconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _IBeamIconPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _IBeamIconPainter oldDelegate) => true;
 }
 
 class _BeamMarkPainter extends CustomPainter {
-  const _BeamMarkPainter();
+  _BeamMarkPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -239,5 +239,5 @@ class _BeamMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BeamMarkPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BeamMarkPainter oldDelegate) => true;
 }

@@ -128,7 +128,7 @@ class _Interactive3DViewerState extends State<Interactive3DViewer> {
             ),
           ),
           if (widget.showInstructions)
-            const Positioned(
+            Positioned(
               bottom: 9,
               right: 11,
               child: Text(

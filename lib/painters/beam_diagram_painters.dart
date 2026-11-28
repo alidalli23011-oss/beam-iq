@@ -207,13 +207,7 @@ class BeamForcePainter extends CustomPainter {
       value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 
   @override
-  bool shouldRepaint(covariant BeamForcePainter oldDelegate) =>
-      length != oldDelegate.length ||
-      load != oldDelegate.load ||
-      position != oldDelegate.position ||
-      reactionA != oldDelegate.reactionA ||
-      mode != oldDelegate.mode ||
-      diagram != oldDelegate.diagram;
+  bool shouldRepaint(covariant BeamForcePainter oldDelegate) => true;
 }
 
 class BeamDeflectionPainter extends CustomPainter {
@@ -296,8 +290,5 @@ class BeamDeflectionPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BeamDeflectionPainter oldDelegate) =>
-      length != oldDelegate.length ||
-      position != oldDelegate.position ||
-      mode != oldDelegate.mode;
+  bool shouldRepaint(covariant BeamDeflectionPainter oldDelegate) => true;
 }

@@ -478,7 +478,7 @@ class _SectionTool extends StatelessWidget {
   Widget _customInput() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text(
+      Text(
         'أضف مستطيلات غير متداخلة أو متجاورة. الإحداثيات x0 وy0 مقاسة من الأصل عند أسفل اليسار (mm).',
         style: TextStyle(color: LabColors.muted, fontSize: 11, height: 1.5),
       ),
@@ -495,7 +495,7 @@ class _SectionTool extends StatelessWidget {
                 width: 40,
                 child: Text(
                   'R${i + 1}',
-                  style: const TextStyle(color: LabColors.teal),
+                  style: TextStyle(color: LabColors.teal),
                 ),
               ),
               for (final field in [
@@ -517,10 +517,7 @@ class _SectionTool extends StatelessWidget {
                 onPressed: customParts.length > 1
                     ? () => onRemovePart(i)
                     : null,
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: LabColors.red,
-                ),
+                icon: Icon(Icons.delete_outline_rounded, color: LabColors.red),
               ),
             ],
           ),
@@ -550,7 +547,7 @@ class _SectionTool extends StatelessWidget {
             ? Center(
                 child: Text(
                   error ?? 'أدخل أبعاداً صالحة',
-                  style: const TextStyle(color: LabColors.muted),
+                  style: TextStyle(color: LabColors.muted),
                 ),
               )
             : CustomPaint(
@@ -559,7 +556,7 @@ class _SectionTool extends StatelessWidget {
               ),
       ),
       const SizedBox(height: 8),
-      const Wrap(
+      Wrap(
         spacing: 12,
         children: [
           _LegendDot(color: LabColors.teal, label: 'المقطع'),
@@ -603,7 +600,7 @@ class _SectionTool extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'خطوات الحل: مبرهنة المحاور المتوازية',
           style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
         ),
@@ -641,7 +638,7 @@ class _SectionTool extends StatelessWidget {
                 ),
               DataRow(
                 cells: [
-                  const DataCell(
+                  DataCell(
                     Text('المجموع', style: TextStyle(color: LabColors.teal)),
                   ),
                   DataCell(Text(_format(result!.area))),
@@ -652,13 +649,13 @@ class _SectionTool extends StatelessWidget {
                   DataCell(
                     Text(
                       _format(result!.ix),
-                      style: const TextStyle(color: LabColors.teal),
+                      style: TextStyle(color: LabColors.teal),
                     ),
                   ),
                   DataCell(
                     Text(
                       _format(result!.iy),
-                      style: const TextStyle(color: LabColors.teal),
+                      style: TextStyle(color: LabColors.teal),
                     ),
                   ),
                 ],
@@ -667,7 +664,7 @@ class _SectionTool extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 5),
-        const Directionality(
+        Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             'Ix = Σ(Ix,i + Ai·Δyi²)     Iy = Σ(Iy,i + Ai·Δxi²)',
@@ -754,7 +751,7 @@ class _TrussTool extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text(
+        Text(
           'الأحمال الرأسية عند العقد (kN، موجب للأسفل وسالب للأعلى)',
           style: TextStyle(color: LabColors.muted, fontSize: 11),
         ),
@@ -813,7 +810,7 @@ class _TrussTool extends StatelessWidget {
             ? Center(
                 child: Text(
                   error ?? 'تعذر حل الجملون',
-                  style: const TextStyle(color: LabColors.muted),
+                  style: TextStyle(color: LabColors.muted),
                 ),
               )
             : CustomPaint(
@@ -822,7 +819,7 @@ class _TrussTool extends StatelessWidget {
               ),
       ),
       const SizedBox(height: 8),
-      const Wrap(
+      Wrap(
         spacing: 12,
         runSpacing: 6,
         children: [
@@ -842,7 +839,7 @@ class _TrussTool extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           'ردود الأفعال',
           style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
         ),
@@ -866,7 +863,7 @@ class _TrussTool extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'قوى الأعضاء بطريقة العقد',
           style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
         ),
@@ -939,16 +936,13 @@ class _Metric extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(color: LabColors.muted, fontSize: 10),
-        ),
+        Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
         const SizedBox(height: 4),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               color: LabColors.teal,
               fontWeight: FontWeight.w700,
               fontSize: 12,
@@ -976,7 +970,7 @@ class _LegendDot extends StatelessWidget {
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       ),
       const SizedBox(width: 5),
-      Text(label, style: const TextStyle(color: LabColors.muted, fontSize: 10)),
+      Text(label, style: TextStyle(color: LabColors.muted, fontSize: 10)),
     ],
   );
 }
@@ -1009,10 +1003,7 @@ Widget _errorBox(String message) => Container(
     borderRadius: BorderRadius.circular(10),
     border: Border.all(color: LabColors.red.withValues(alpha: .35)),
   ),
-  child: Text(
-    message,
-    style: const TextStyle(color: LabColors.red, fontSize: 12),
-  ),
+  child: Text(message, style: TextStyle(color: LabColors.red, fontSize: 12)),
 );
 
 String _format(double value) {

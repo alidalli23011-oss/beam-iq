@@ -1,79 +1,215 @@
 import 'package:flutter/material.dart';
 
 abstract final class LabColors {
-  static const background = Color(0xFF07111F);
-  static const surface = Color(0xFF0B1A2B);
-  static const surfaceRaised = Color(0xFF10243A);
-  static const border = Color(0xFF1D3A55);
-  static const grid = Color(0xFF14304A);
-  static const muted = Color(0xFF8AA2B7);
-  static const text = Color(0xFFE7F2FC);
-  static const teal = Color(0xFF35D8F2);
-  static const amber = Color(0xFFFFB84D);
-  static const red = Color(0xFFFF7777);
+  static bool lightMode = false;
+
+  static Color get background =>
+      lightMode ? const Color(0xFFF4F7FA) : const Color(0xFF07111F);
+  static Color get surface =>
+      lightMode ? const Color(0xFFFFFFFF) : const Color(0xFF0B1A2B);
+  static Color get surfaceRaised =>
+      lightMode ? const Color(0xFFFFFFFF) : const Color(0xFF10243A);
+  static Color get border =>
+      lightMode ? const Color(0xFFCBD5E1) : const Color(0xFF1D3A55);
+  static Color get grid =>
+      lightMode ? const Color(0xFFE2E8F0) : const Color(0xFF14304A);
+  static Color get muted =>
+      lightMode ? const Color(0xFF64748B) : const Color(0xFF8AA2B7);
+  static Color get text =>
+      lightMode ? const Color(0xFF0F172A) : const Color(0xFFE7F2FC);
+  static Color get teal =>
+      lightMode ? const Color(0xFF0284C7) : const Color(0xFF35D8F2);
+  static Color get amber =>
+      lightMode ? const Color(0xFFEA580C) : const Color(0xFFFFB84D);
+  static Color get red =>
+      lightMode ? const Color(0xFFB91C1C) : const Color(0xFFFF7777);
+  static Color get selectedBlue =>
+      lightMode ? const Color(0xFFE0F2FE) : teal.withValues(alpha: .1);
+  static Color get selectedOrange =>
+      lightMode ? const Color(0xFFFFEDD5) : amber.withValues(alpha: .1);
+  static Color get input => lightMode ? const Color(0xFFF8FAFC) : background;
 }
 
-final labTheme = ThemeData(
-  useMaterial3: true,
-  brightness: Brightness.dark,
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: LabColors.teal,
-    brightness: Brightness.dark,
-    surface: LabColors.surface,
-  ),
-  scaffoldBackgroundColor: LabColors.background,
-  fontFamily: 'Arial',
-  textTheme: ThemeData.dark().textTheme.apply(
-    bodyColor: LabColors.text,
-    displayColor: LabColors.text,
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: LabColors.background,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: LabColors.border),
+@immutable
+class LabPalette extends ThemeExtension<LabPalette> {
+  const LabPalette({
+    required this.background,
+    required this.surface,
+    required this.border,
+    required this.grid,
+    required this.muted,
+    required this.text,
+    required this.primary,
+    required this.accent,
+    required this.danger,
+    required this.input,
+  });
+
+  final Color background, surface, border, grid, muted, text;
+  final Color primary, accent, danger, input;
+
+  @override
+  LabPalette copyWith({
+    Color? background,
+    Color? surface,
+    Color? border,
+    Color? grid,
+    Color? muted,
+    Color? text,
+    Color? primary,
+    Color? accent,
+    Color? danger,
+    Color? input,
+  }) => LabPalette(
+    background: background ?? this.background,
+    surface: surface ?? this.surface,
+    border: border ?? this.border,
+    grid: grid ?? this.grid,
+    muted: muted ?? this.muted,
+    text: text ?? this.text,
+    primary: primary ?? this.primary,
+    accent: accent ?? this.accent,
+    danger: danger ?? this.danger,
+    input: input ?? this.input,
+  );
+
+  @override
+  LabPalette lerp(covariant LabPalette? other, double t) {
+    if (other == null) return this;
+    return LabPalette(
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      grid: Color.lerp(grid, other.grid, t)!,
+      muted: Color.lerp(muted, other.muted, t)!,
+      text: Color.lerp(text, other.text, t)!,
+      primary: Color.lerp(primary, other.primary, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      danger: Color.lerp(danger, other.danger, t)!,
+      input: Color.lerp(input, other.input, t)!,
+    );
+  }
+}
+
+const darkLabPalette = LabPalette(
+  background: Color(0xFF07111F),
+  surface: Color(0xFF0B1A2B),
+  border: Color(0xFF1D3A55),
+  grid: Color(0xFF14304A),
+  muted: Color(0xFF8AA2B7),
+  text: Color(0xFFE7F2FC),
+  primary: Color(0xFF35D8F2),
+  accent: Color(0xFFFFB84D),
+  danger: Color(0xFFFF7777),
+  input: Color(0xFF07111F),
+);
+
+const lightLabPalette = LabPalette(
+  background: Color(0xFFF4F7FA),
+  surface: Color(0xFFFFFFFF),
+  border: Color(0xFFCBD5E1),
+  grid: Color(0xFFE2E8F0),
+  muted: Color(0xFF64748B),
+  text: Color(0xFF0F172A),
+  primary: Color(0xFF0284C7),
+  accent: Color(0xFFEA580C),
+  danger: Color(0xFFB91C1C),
+  input: Color(0xFFF8FAFC),
+);
+
+ThemeData labThemeFor({required bool light}) {
+  final palette = light ? lightLabPalette : darkLabPalette;
+  final brightness = light ? Brightness.light : Brightness.dark;
+  return ThemeData(
+    useMaterial3: true,
+    brightness: brightness,
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: palette.primary,
+          brightness: brightness,
+          surface: palette.surface,
+        ).copyWith(
+          primary: palette.primary,
+          secondary: palette.accent,
+          error: palette.danger,
+          onSurface: palette.text,
+        ),
+    scaffoldBackgroundColor: palette.background,
+    canvasColor: palette.surface,
+    cardColor: palette.surface,
+    dividerColor: palette.border,
+    fontFamily: 'Arial',
+    textTheme: (light ? ThemeData.light() : ThemeData.dark()).textTheme.apply(
+      bodyColor: palette.text,
+      displayColor: palette.text,
     ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: LabColors.border),
+    extensions: [palette],
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: palette.input,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: light ? const Color(0xFF94A3B8) : palette.border,
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: light ? const Color(0xFF94A3B8) : palette.border,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: palette.primary, width: 1.6),
+      ),
+      constraints: const BoxConstraints(minHeight: 48),
+      hintStyle: TextStyle(color: palette.muted),
+      labelStyle: TextStyle(color: palette.muted),
     ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: LabColors.teal, width: 1.4),
+    scrollbarTheme: ScrollbarThemeData(
+      thumbColor: WidgetStatePropertyAll(
+        palette.primary.withValues(alpha: .55),
+      ),
+      trackColor: WidgetStatePropertyAll(palette.border),
+      radius: const Radius.circular(8),
+      thickness: const WidgetStatePropertyAll(4),
     ),
-    constraints: const BoxConstraints(minHeight: 48),
-  ),
-  scrollbarTheme: ScrollbarThemeData(
-    thumbColor: WidgetStatePropertyAll(LabColors.teal.withValues(alpha: .55)),
-    trackColor: const WidgetStatePropertyAll(LabColors.border),
-    radius: const Radius.circular(8),
-    thickness: const WidgetStatePropertyAll(4),
-  ),
-  navigationBarTheme: NavigationBarThemeData(
-    labelTextStyle: WidgetStateProperty.resolveWith(
-      (states) => TextStyle(
-        fontSize: 9,
-        fontWeight: states.contains(WidgetState.selected)
-            ? FontWeight.w700
-            : FontWeight.w500,
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: palette.surface,
+      indicatorColor: light
+          ? const Color(0xFFE0F2FE)
+          : palette.primary.withValues(alpha: .1),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: palette.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: palette.surface,
+      foregroundColor: palette.text,
+      surfaceTintColor: Colors.transparent,
+    ),
+    cardTheme: CardThemeData(
+      color: palette.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: light ? 1 : 0,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: palette.border),
+        borderRadius: BorderRadius.circular(16),
       ),
     ),
-  ),
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      minimumSize: const Size(48, 48),
-      tapTargetSize: MaterialTapTargetSize.padded,
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
     ),
-  ),
-  outlinedButtonTheme: OutlinedButtonThemeData(
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size(48, 48),
-      tapTargetSize: MaterialTapTargetSize.padded,
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
     ),
-  ),
-);
+  );
+}
+
+final labTheme = labThemeFor(light: false);
 
 Widget? clearFieldButton(
   TextEditingController controller,
@@ -115,9 +251,7 @@ class LabPage extends StatelessWidget {
     final mobile = MediaQuery.sizeOf(context).width < 650;
     return Stack(
       children: [
-        const Positioned.fill(
-          child: CustomPaint(painter: BlueprintGridPainter()),
-        ),
+        Positioned.fill(child: CustomPaint(painter: BlueprintGridPainter())),
         SingleChildScrollView(
           key: const ValueKey('lab-page-scroll'),
           physics: const BouncingScrollPhysics(
@@ -153,7 +287,7 @@ class LabPage extends StatelessWidget {
                           children: [
                             Text(
                               eyebrow,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: LabColors.teal,
                                 fontSize: 10,
                               ),
@@ -175,7 +309,7 @@ class LabPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: LabColors.muted,
                       fontSize: 12,
                       height: 1.6,
@@ -184,7 +318,7 @@ class LabPage extends StatelessWidget {
                   const SizedBox(height: 22),
                   child,
                   const SizedBox(height: 30),
-                  const Wrap(
+                  Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     runSpacing: 8,
                     children: [
@@ -238,7 +372,7 @@ class BlueprintGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant BlueprintGridPainter oldDelegate) => false;
+  bool shouldRepaint(covariant BlueprintGridPainter oldDelegate) => true;
 }
 
 class LabCard extends StatelessWidget {
@@ -304,7 +438,7 @@ class LabSectionTitle extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   subtitle!,
-                  style: const TextStyle(fontSize: 10, color: LabColors.muted),
+                  style: TextStyle(fontSize: 10, color: LabColors.muted),
                 ),
               ],
             ],

@@ -125,7 +125,7 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const Text(
+            Text(
               'حسابات تعليمية مبسطة؛ يجب مراجعة حالات الانبعاج الموضعي، القص، الوصلات ومتطلبات إصدار AISC المعتمد.',
               style: TextStyle(color: LabColors.muted, fontSize: 10),
             ),
@@ -162,7 +162,7 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
         Expanded(child: Text(label)),
         LtrText(
           '${value.isFinite ? value.toStringAsFixed(2) : '—'} $unit',
-          style: const TextStyle(color: LabColors.teal),
+          style: TextStyle(color: LabColors.teal),
         ),
       ],
     ),

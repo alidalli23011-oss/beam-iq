@@ -1,9 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:civil_lab/main.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('theme toggle applies and persists the official light palette', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('theme-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.brightness,
+      Brightness.light,
+    );
+    expect(
+      tester
+          .widget<MaterialApp>(find.byType(MaterialApp))
+          .theme!
+          .scaffoldBackgroundColor,
+      const Color(0xFFF4F7FA),
+    );
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('beam_iq_official_light_mode'), isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.brightness,
+      Brightness.light,
+    );
+  });
+
   testWidgets('renders the Arabic beam solver and calculates reactions', (
     WidgetTester tester,
   ) async {
