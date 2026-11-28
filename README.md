@@ -22,6 +22,8 @@ https://beam-iq.pages.dev/
 - **مختبرات المرحلتين الثالثة والرابعة:** تصميم العتبات الخرسانية وفق ACI 318،
   تصنيف USCS ومنحنى بروكتر، تصميم أولي للأسس بمعادلة ترزاكي وفحص القص الثاقب،
   وفحص أعمدة الفولاذ وفق AISC.
+- **مختبر IQS للفحوصات:** أبعاد ومقاومة وامتصاص الطابوق وفق م.ق.ع 24 و25،
+  مكعبات الخرسانة وتصميم خلطة تقديري وفحوصات الإسمنت وفق م.ق.ع 5، وتحليل الركام.
 - **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
   تعليمية للهندسة المدنية.
 - **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
@@ -66,6 +68,9 @@ interactive calculations.
 - **Stage 3 and 4 labs:** ACI 318 reinforced concrete beam design, USCS soil
   classification and Proctor compaction curve, preliminary Terzaghi footing
   design with punching shear checks, and AISC steel column checks.
+- **IQS materials testing lab:** Brick dimensions, compression and absorption
+  under IQS 24 and 25; concrete cubes, preliminary mix estimates and cement
+  checks under IQS 5; plus aggregate grading.
 - **Additional engineering tools:** Unit conversion, site quantity estimates,
   and civil engineering learning resources and labs.
 - **Arabic RTL interface:** Designed for right-to-left Arabic and available on

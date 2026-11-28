@@ -332,4 +332,66 @@ void main() {
     expect(find.text('2.000'), findsOneWidget);
     expect(find.text('عدد الأسياخ الطولية'), findsOneWidget);
   });
+
+  testWidgets('IQS reports include brick, concrete, and cement tabs', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.tap(find.text('الكل'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الثانية').last);
+    await tester.pumpAndSettle();
+    final reports = find.text('مختبر الفحوصات والمواصفة العراقية').last;
+    await tester.ensureVisible(reports);
+    await tester.tap(reports);
+    await tester.pumpAndSettle();
+
+    expect(find.text('فحص مكعبات الخرسانة · م.ق.ع 5'), findsOneWidget);
+    await tester.tap(find.text('فحص الطابوق'));
+    await tester.pumpAndSettle();
+    expect(find.text('فحص أبعاد الطابوق الطيني'), findsOneWidget);
+    expect(find.textContaining('التصنيف: صنف ج'), findsOneWidget);
+    expect(find.text('24.00 cm'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('brick-sum-length')),
+      '600',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('الأبعاد خارج حدود التفاوت المسموح بها.'), findsOneWidget);
+
+    await tester.tap(find.text('مختبر الخرسانة'));
+    await tester.pumpAndSettle();
+    expect(find.text('معدل مقاومة 7 أيام'), findsOneWidget);
+    expect(find.text('معدل مقاومة 28 يوماً'), findsOneWidget);
+    expect(find.textContaining('وزنياً (سمنت:رمل:حصى)'), findsOneWidget);
+    expect(find.textContaining('حجمياً (سمنت:رمل:حصى)'), findsOneWidget);
+
+    await tester.tap(find.text('فحص الإسمنت'));
+    await tester.pumpAndSettle();
+    expect(find.text('فاحص الإسمنت البورتلاندي · م.ق.ع 5'), findsOneWidget);
+    expect(find.textContaining('مطابق للحدود التعليمية'), findsOneWidget);
+  });
+
+  testWidgets(
+    'mobile navigation shows full laboratory names without ellipses',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.tap(find.byKey(const ValueKey('mobile-nav')));
+      await tester.pumpAndSettle();
+      final fullName = find.text('مختبر الفحوصات والمواصفة العراقية');
+      expect(fullName, findsOneWidget);
+      expect(tester.widget<Text>(fullName).maxLines, 2);
+      expect(tester.widget<Text>(fullName).overflow, TextOverflow.clip);
+    },
+  );
 }

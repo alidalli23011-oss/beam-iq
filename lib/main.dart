@@ -600,6 +600,7 @@ class _NavigationBar extends StatelessWidget {
                     child: DropdownButton<int>(
                       key: const ValueKey('mobile-nav'),
                       isExpanded: true,
+                      menuWidth: MediaQuery.sizeOf(context).width - 24,
                       value: selectedIndex,
                       dropdownColor: LabColors.surfaceRaised,
                       underline: const SizedBox.shrink(),
@@ -619,8 +620,10 @@ class _NavigationBar extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     sections[index].$1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 10),
+                                    softWrap: true,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.clip,
+                                    style: const TextStyle(fontSize: 11),
                                   ),
                                 ),
                               ],
