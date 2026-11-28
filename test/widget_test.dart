@@ -252,6 +252,67 @@ void main() {
     },
   );
 
+  testWidgets('stage three and four filters open their assigned design tools', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.tap(find.text('الكل'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الثالثة').last);
+    await tester.pumpAndSettle();
+
+    final concreteDesign = find
+        .text('مصمم المقاطع الخرسانية المسلحة ACI 318')
+        .last;
+    await tester.ensureVisible(concreteDesign);
+    await tester.tap(concreteDesign);
+    await tester.pumpAndSettle();
+    expect(find.text('العزم المسلط Mu'), findsOneWidget);
+    expect(find.textContaining('As,prov'), findsOneWidget);
+    expect(find.text('ρmin'), findsOneWidget);
+    expect(find.text('ρmax'), findsOneWidget);
+
+    final soilLab = find.text('مصنف التربة ومنحنى الرص').last;
+    await tester.ensureVisible(soilLab);
+    await tester.tap(soilLab);
+    await tester.pumpAndSettle();
+    expect(find.text('مصنف التربة USCS'), findsOneWidget);
+    expect(find.textContaining('SC —'), findsOneWidget);
+    expect(find.text('مؤشر اللدونة PI = LL − PL'), findsOneWidget);
+    expect(find.textContaining('منحنى الرص بروكتر'), findsOneWidget);
+    expect(find.textContaining('الكثافة الجافة العظمى MDD'), findsOneWidget);
+    await tester.tap(find.text('إضافة نقطة فحص'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('w-5')), findsOneWidget);
+
+    await tester.tap(find.text('المرحلة الثالثة').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الرابعة').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الرابعة').last);
+    await tester.pumpAndSettle();
+    expect(find.text('مصمم المقاطع الخرسانية المسلحة ACI 318'), findsNothing);
+    final foundations = find.text('هندسة الأسس وقابلية التحمل').last;
+    await tester.ensureVisible(foundations);
+    await tester.tap(foundations);
+    await tester.pumpAndSettle();
+    expect(find.text('الأساس المنفصل · Terzaghi'), findsOneWidget);
+    expect(find.textContaining('فحص تحمل التربة: آمن'), findsOneWidget);
+    expect(find.textContaining('فحص القص الثاقب: آمن'), findsOneWidget);
+
+    final steel = find.text('مختبر المنشآت الفولاذية AISC').last;
+    await tester.ensureVisible(steel);
+    await tester.tap(steel);
+    await tester.pumpAndSettle();
+    expect(find.text('نسبة النحافة KL/r'), findsOneWidget);
+    expect(find.textContaining('مقاومة الانضغاط φcPn'), findsOneWidget);
+  });
+
   testWidgets('structural lab updates the 3D concrete element and metrics', (
     WidgetTester tester,
   ) async {

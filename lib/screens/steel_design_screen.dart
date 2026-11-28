@@ -17,11 +17,22 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
   final _length = TextEditingController(text: '3000');
   final _radius = TextEditingController(text: '40');
   final _e = TextEditingController(text: '200000');
+  final _axialLoad = TextEditingController(text: '500');
   double _n(TextEditingController c) => double.tryParse(c.text) ?? 0;
 
   @override
   void dispose() {
-    for (final c in [_ag, _ae, _fy, _fu, _k, _length, _radius, _e]) {
+    for (final c in [
+      _ag,
+      _ae,
+      _fy,
+      _fu,
+      _k,
+      _length,
+      _radius,
+      _e,
+      _axialLoad,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -30,6 +41,7 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
   @override
   Widget build(BuildContext context) {
     final ag = _n(_ag), ae = _n(_ae), fy = _n(_fy), fu = _n(_fu);
+    final axialLoad = _n(_axialLoad);
     final tensileYield = .9 * fy * ag / 1000;
     final tensileRupture = .75 * fu * ae / 1000;
     final tension = math.min(tensileYield, tensileRupture);
@@ -45,6 +57,20 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
               ? math.pow(.658, fy / fe).toDouble() * fy
               : .877 * fe);
     final compression = .9 * fcr * ag / 1000;
+    final columnValid =
+        ag > 0 &&
+        fy > 0 &&
+        _n(_k) > 0 &&
+        _n(_length) > 0 &&
+        _n(_radius) > 0 &&
+        _n(_e) > 0 &&
+        axialLoad >= 0 &&
+        slenderness.isFinite &&
+        fcr.isFinite;
+    final demandCapacityRatio = columnValid && compression > 0
+        ? axialLoad / compression
+        : 0.0;
+    final columnSafe = columnValid && demandCapacityRatio <= 1;
     return LabPage(
       eyebrow: 'المرحلة الرابعة',
       title: 'مختبر المنشآت الفولاذية — AISC',
@@ -72,6 +98,7 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
                 _field(_length, 'الطول غير المدعم L', 'mm'),
                 _field(_radius, 'نصف قطر القصور r', 'mm'),
                 _field(_e, 'معامل المرونة E', 'MPa'),
+                _field(_axialLoad, 'الحمل المحوري Pu', 'kN'),
               ],
             ),
             const SizedBox(height: 14),
@@ -79,7 +106,25 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
             _result('مقاومة الشد بالتمزق φt = 0.75FuAe', tensileRupture, 'kN'),
             _result('مقاومة الشد الحاكمة', tension, 'kN'),
             _result('نسبة النحافة KL/r', slenderness, ''),
+            _result('إجهاد أويلر Fe = π²E/(KL/r)²', fe, 'MPa'),
+            _result('إجهاد الانبعاج الحرج Fcr', fcr, 'MPa'),
             _result('مقاومة الانضغاط φcPn (تقريب AISC)', compression, 'kN'),
+            _result(
+              'نسبة الطلب إلى المقاومة Pu / φcPn',
+              demandCapacityRatio,
+              '',
+            ),
+            Text(
+              !columnValid
+                  ? 'تحقق من مدخلات العمود والحمل المحوري.'
+                  : columnSafe
+                  ? '✓ العمود آمن للحمل المحوري المدخل ضمن هذا الفحص الأولي.'
+                  : '⚠ العمود غير آمن للحمل المحوري المدخل؛ زد المقاومة أو غيّر المقطع.',
+              style: TextStyle(
+                color: columnSafe ? LabColors.teal : LabColors.red,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const Text(
               'حسابات تعليمية مبسطة؛ يجب مراجعة حالات الانبعاج الموضعي، القص، الوصلات ومتطلبات إصدار AISC المعتمد.',
               style: TextStyle(color: LabColors.muted, fontSize: 10),

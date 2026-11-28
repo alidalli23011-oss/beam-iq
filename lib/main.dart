@@ -20,7 +20,9 @@ import 'screens/steel_design_screen.dart';
 import 'screens/fluids_hydraulics_screen.dart';
 import 'screens/transportation_screen.dart';
 import 'screens/cpm_screen.dart';
+import 'screens/foundation_design_screen.dart';
 import 'screens/statics_lab_screen.dart';
+import 'screens/soil_mechanics_screen.dart';
 import 'widgets/beam_logo.dart';
 
 void main() => runApp(const CivilLabApp());
@@ -63,10 +65,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     ('مختبر المساحة والتربة', Icons.terrain_rounded, 2, 'المرحلة الثانية'),
     (
-      'مساعد التصميم الخرساني ACI 318',
+      'مصمم المقاطع الخرسانية المسلحة ACI 318',
       Icons.foundation_rounded,
       3,
-      'المرحلة الثالثة والرابعة',
+      'المرحلة الثالثة',
     ),
     ('مختبر الخرسانة 3D', Icons.view_in_ar_rounded, 4, 'المرحلة الرابعة'),
     ('محول الوحدات', Icons.swap_horiz_rounded, 0, 'متاح دائماً'),
@@ -99,11 +101,18 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     ('مختبر الطرق والمواصلات', Icons.add_road_rounded, 4, 'المرحلة الرابعة'),
     ('مختبر الإدارة الهندسية CPM', Icons.schema_rounded, 3, 'المرحلة الثالثة'),
+    ('مصنف التربة ومنحنى الرص', Icons.terrain_rounded, 3, 'المرحلة الثالثة'),
     (
       'مختبر الميكانيك الهندسي (Statics)',
       Icons.architecture_rounded,
       1,
       'المرحلة الأولى',
+    ),
+    (
+      'هندسة الأسس وقابلية التحمل',
+      Icons.foundation_rounded,
+      4,
+      'المرحلة الرابعة',
     ),
   ];
 
@@ -112,8 +121,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     return _sections.where((s) {
       if (s.$3 == 0) return true;
       if (s.$3 == 23) return _stage == 2 || _stage == 3;
-      if (_stage == 3) return s.$3 == 2 || s.$3 == 3;
-      if (_stage == 4) return s.$3 == 3 || s.$3 == 4;
+      if (_stage == 3) return s.$3 == 3;
+      if (_stage == 4) return s.$3 == 4;
       return s.$3 == _stage;
     }).toList();
   }
@@ -135,7 +144,9 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     14 => const FluidsHydraulicsScreen(),
     15 => const TransportationScreen(),
     16 => const CpmScreen(),
-    17 => const StaticsLabScreen(),
+    17 => const SoilMechanicsScreen(),
+    18 => const StaticsLabScreen(),
+    19 => const FoundationDesignScreen(),
     _ => const AboutPage(),
   };
 

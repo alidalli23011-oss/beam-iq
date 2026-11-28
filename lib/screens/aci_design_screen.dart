@@ -14,9 +14,9 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   final d = TextEditingController(text: '500');
   final fc = TextEditingController(text: '28');
   final fy = TextEditingController(text: '420');
-  final md = TextEditingController(text: '120');
-  final ml = TextEditingController(text: '180');
+  final muController = TextEditingController(text: '432');
   final answer = TextEditingController();
+  double _barDiameter = 16;
   bool checkMode = false;
   bool checked = false;
   double get _b => double.tryParse(b.text) ?? 0;
@@ -26,19 +26,19 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
 
   @override
   void dispose() {
-    for (final c in [b, d, fc, fy, md, ml, answer]) {
+    for (final c in [b, d, fc, fy, muController, answer]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  Future<void> _export(double mu, double rn, double rho, double as) =>
+  Future<void> _export(double mu, double rn, double rho, double requiredAs) =>
       exportCalculationPdf(
         title: 'ACI 318 reinforced concrete beam design',
         inputs: [
           'b = ${b.text} mm; d = ${d.text} mm',
           'fc = ${fc.text} MPa; fy = ${fy.text} MPa',
-          'MD = ${md.text} kN.m; ML = ${ml.text} kN.m',
+          'Mu = ${muController.text} kN.m',
         ],
         steps: [
           'Mu = 1.2 MD + 1.6 ML',
@@ -50,23 +50,27 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
           'Mu = ${mu.toStringAsFixed(2)} kN.m',
           'Rn = ${rn.toStringAsFixed(3)} MPa',
           'rho = ${(rho * 100).toStringAsFixed(3)} %',
-          'As = ${as.toStringAsFixed(2)} mm2',
+          'As = ${requiredAs.toStringAsFixed(2)} mm2',
         ],
       );
 
   @override
   Widget build(BuildContext context) {
-    final dead = double.tryParse(md.text) ?? 0;
-    final live = double.tryParse(ml.text) ?? 0;
-    final mu = 1.2 * dead + 1.6 * live;
-    final valid = _b > 0 && _d > 0 && _fc > 0 && _fy > 0 && mu > 0;
+    final mu = double.tryParse(muController.text) ?? 0;
+    final valid = [
+      _b,
+      _d,
+      _fc,
+      _fy,
+      mu,
+    ].every((value) => value.isFinite && value > 0);
     final rn = valid ? mu * 1e6 / (0.9 * _b * _d * _d) : 0.0;
     final discriminant = 1 - 2 * rn / (0.85 * (_fc > 0 ? _fc : 1));
     final rho = valid && discriminant >= 0
         ? 0.85 * _fc / _fy * (1 - math.sqrt(discriminant))
         : 0.0;
-    final as = rho * _b * _d;
-    final rhoMin = _fy > 0
+    final requiredAs = rho * _b * _d;
+    final rhoMin = _fy > 0 && _fc > 0 && _fc.isFinite
         ? math.max(0.25 * math.sqrt(_fc) / _fy, 1.4 / _fy)
         : 0.0;
     final beta1 =
@@ -75,16 +79,25 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
     final rhoBalanced = 0.85 * beta1 * _fc / _fy * 600 / (600 + _fy);
     final rhoMax = 0.75 * rhoBalanced;
     final codeValid =
-        valid && discriminant >= 0 && rho >= rhoMin && rho <= rhoMax;
+        valid && discriminant >= 0 && rho >= rhoMin && rho <= rhoMax && rho > 0;
     final entered = double.tryParse(answer.text);
     final checkedCorrect =
-        entered != null && as > 0 && (entered - as).abs() / as <= .02;
-    final suggestedBars = as > 0 ? (as / (math.pi * 16 * 16 / 4)).ceil() : 0;
+        entered != null &&
+        requiredAs > 0 &&
+        (entered - requiredAs).abs() / requiredAs <= .02;
+    final barArea = math.pi * _barDiameter * _barDiameter / 4;
+    final minimumAs = rhoMin * _b * _d;
+    final suggestedBars = requiredAs > 0
+        ? math.max(2, (math.max(requiredAs, minimumAs) / barArea).ceil())
+        : 0;
+    final providedAs = suggestedBars * barArea;
+    final providedRho = _b * _d > 0 ? providedAs / (_b * _d) : 0.0;
+    final providedPass = providedRho >= rhoMin && providedRho <= rhoMax;
     return LabPage(
-      eyebrow: 'المرحلة الثالثة والرابعة',
-      title: 'مساعد التصميم الخرساني وفق ACI 318',
+      eyebrow: 'المرحلة الثالثة',
+      title: 'مصمم المقاطع الخرسانية المسلحة ACI 318',
       description:
-          'تصميم عتبة مستطيلة مسلحة احادية التسليح مع فحص حدود التسليح.',
+          'تصميم أولي لعتبة مستطيلة مسلحة أحادية التسليح وفحص نسب التسليح وحدودها وفق ACI 318.',
       icon: Icons.foundation_rounded,
       child: LabCard(
         child: Column(
@@ -103,8 +116,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                 _field(d, 'العمق الفعال d', 'mm'),
                 _field(fc, 'f′c', 'MPa'),
                 _field(fy, 'fy', 'MPa'),
-                _field(md, 'الحمل الميت MD', 'kN·m'),
-                _field(ml, 'الحمل الحي ML', 'kN·m'),
+                _field(muController, 'العزم المسلط Mu', 'kN·m'),
+                _barSelector(),
               ],
             ),
             const SizedBox(height: 12),
@@ -117,15 +130,14 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                     d.text = '500';
                     fc.text = '28';
                     fy.text = '420';
-                    md.text = '120';
-                    ml.text = '180';
+                    muController.text = '432';
                     checked = false;
                   }),
                   icon: const Icon(Icons.auto_awesome),
                   label: const Text('تحميل مثال جامعي'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _export(mu, rn, rho, as),
+                  onPressed: () => _export(mu, rn, rho, requiredAs),
                   icon: const Icon(Icons.picture_as_pdf_rounded),
                   label: const Text('تصدير تقرير PDF'),
                 ),
@@ -173,16 +185,26 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
             const SizedBox(height: 8),
             _row('معامل المقاومة Rn', rn, 'MPa'),
             _row('نسبة التسليح ρ', rho * 100, '%'),
-            if (!checkMode || checked) _row('مساحة الحديد As', as, 'mm²'),
+            if (!checkMode || checked)
+              _row('مساحة الحديد المطلوبة As', requiredAs, 'mm²'),
             _row('ρmin', rhoMin * 100, '%'),
             _row('ρmax', rhoMax * 100, '%'),
             LtrText(
               suggestedBars > 0
-                  ? 'اقتراح أولي: $suggestedBars أسياخ Ø16 mm'
+                  ? 'اقتراح: $suggestedBars Ø${_barDiameter.toStringAsFixed(0)} mm · As,prov = ${providedAs.toStringAsFixed(1)} mm²'
                   : 'أدخل قيماً موجبة صالحة',
               style: const TextStyle(color: LabColors.amber),
             ),
             const SizedBox(height: 8),
+            if (suggestedBars > 0)
+              Text(
+                providedPass
+                    ? 'التسليح المقترح ضمن حدود النسبة الدنيا والعليا.'
+                    : 'تغيير عدد الأسياخ/قطرها مطلوب للوصول إلى حدود التسليح.',
+                style: TextStyle(
+                  color: providedPass ? LabColors.teal : LabColors.red,
+                ),
+              ),
             Text(
               codeValid
                   ? '✓ نسبة التسليح ضمن الحدود الحسابية'
@@ -196,6 +218,28 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       ),
     );
   }
+
+  Widget _barSelector() => SizedBox(
+    width: 190,
+    child: DropdownButtonFormField<double>(
+      initialValue: _barDiameter,
+      decoration: const InputDecoration(
+        labelText: 'قطر السيخ المقترح',
+        suffixText: 'mm',
+      ),
+      items: const [12, 16, 20, 25, 28, 32]
+          .map(
+            (diameter) => DropdownMenuItem(
+              value: diameter.toDouble(),
+              child: Text('Ø$diameter mm'),
+            ),
+          )
+          .toList(),
+      onChanged: (diameter) {
+        if (diameter != null) setState(() => _barDiameter = diameter);
+      },
+    ),
+  );
 
   Widget _field(TextEditingController c, String label, String unit) => SizedBox(
     width: 190,
