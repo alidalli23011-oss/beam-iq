@@ -42,6 +42,50 @@ void main() {
     );
   });
 
+  testWidgets('2D CAD studio is searchable and usable at 320px width', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('mobile-lab-search')),
+      '2D CAD',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('2D CAD').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('استوديو الأوتوكاد المصغر'), findsOneWidget);
+    expect(find.byKey(const ValueKey('cad-canvas')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cad-osnap')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cad-ortho')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('cad-template-T-Beam')));
+    await tester.tap(find.byKey(const ValueKey('cad-template-T-Beam')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 عنصر'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('cad-tool-line')));
+    await tester.pumpAndSettle();
+    final canvas = tester.getRect(find.byKey(const ValueKey('cad-canvas')));
+    await tester.tapAt(canvas.center - const Offset(45, 0));
+    await tester.tapAt(canvas.center + const Offset(45, 20));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3 عنصر'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('cad-undo')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 عنصر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders the Arabic beam solver and calculates reactions', (
     WidgetTester tester,
   ) async {

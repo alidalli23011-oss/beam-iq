@@ -24,6 +24,7 @@ import 'screens/foundation_design_screen.dart';
 import 'screens/statics_lab_screen.dart';
 import 'screens/soil_mechanics_screen.dart';
 import 'screens/site_engineer_toolkit_screen.dart';
+import 'screens/cad_2d_studio_screen.dart';
 import 'widgets/beam_logo.dart';
 
 void main() => runApp(const CivilLabApp());
@@ -170,6 +171,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       0,
       'متاح دائماً',
     ),
+    (
+      'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)',
+      Icons.draw_rounded,
+      0,
+      'متاح دائماً',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -204,6 +211,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     18 => StaticsLabScreen(),
     19 => FoundationDesignScreen(),
     20 => SiteEngineerToolkitScreen(),
+    21 => Cad2DStudioScreen(),
     _ => AboutPage(),
   };
 

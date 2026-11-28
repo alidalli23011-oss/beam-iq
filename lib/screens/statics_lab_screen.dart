@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../lab_theme.dart';
 import '../painters/statics_painters.dart';
 import '../statics_engine.dart';
+import '../utils/dxf_export.dart';
 
 enum _SectionPreset { rectangle, tee, iBeam, channel, angle, custom }
 
@@ -307,6 +308,33 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
     }
   }
 
+  Future<void> _exportTruss(TrussModel model) async {
+    final entities = <DxfEntity>[];
+    for (final member in model.members) {
+      final start = model.nodes[member.start];
+      final end = model.nodes[member.end];
+      entities.add(DxfLine(DxfPoint(start.x, start.y), DxfPoint(end.x, end.y)));
+      final center = DxfPoint((start.x + end.x) / 2, (start.y + end.y) / 2);
+      entities.add(DxfText(center, member.label, 0.12));
+    }
+    for (var i = 0; i < model.nodes.length; i++) {
+      final node = model.nodes[i];
+      entities.add(DxfCircle(DxfPoint(node.x, node.y), 0.045, layer: 'NODES'));
+      entities.add(
+        DxfText(DxfPoint(node.x + 0.06, node.y + 0.06), 'J${i + 1}', 0.12),
+      );
+    }
+    try {
+      await downloadDxf(entities);
+    } on UnsupportedError catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'التنزيل غير متاح.')),
+        );
+      }
+    }
+  }
+
   @override
   void dispose() {
     for (final controller in _sectionFields.values) {
@@ -376,6 +404,15 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
             }),
             onChanged: () => setState(() {}),
           ),
+          if (trussModel != null && trussResult != null) ...[
+            const SizedBox(height: 10),
+            FilledButton.tonalIcon(
+              key: const ValueKey('truss-dxf-export'),
+              onPressed: () => _exportTruss(trussModel),
+              icon: const Icon(Icons.file_download_outlined),
+              label: const Text('تصدير الجملون إلى AutoCAD (.dxf)'),
+            ),
+          ],
         ],
       ),
     );

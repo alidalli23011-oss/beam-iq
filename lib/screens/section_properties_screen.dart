@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../lab_theme.dart';
+import '../utils/dxf_export.dart';
 
 enum SectionShape { rectangle, circle, tSection, iSection }
 
@@ -193,6 +194,44 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
     );
   }
 
+  Future<void> _exportSection(_SectionResult? result) async {
+    if (result == null) return;
+    final entities = <DxfEntity>[];
+    if (result.isCircle) {
+      entities.add(DxfCircle(DxfPoint(0, 0), result.width / 2 / _factor));
+    } else {
+      for (final part in result.parts) {
+        entities.add(
+          DxfPolyline([
+            DxfPoint(part.x / _factor, part.y / _factor),
+            DxfPoint((part.x + part.width) / _factor, part.y / _factor),
+            DxfPoint(
+              (part.x + part.width) / _factor,
+              (part.y + part.height) / _factor,
+            ),
+            DxfPoint(part.x / _factor, (part.y + part.height) / _factor),
+          ], closed: true),
+        );
+      }
+    }
+    entities.add(
+      DxfText(
+        DxfPoint(result.xBar / _factor, result.yBar / _factor),
+        'CG ${fmtNumber(result.xBar / _factor)} ${fmtNumber(result.yBar / _factor)} $_unit',
+        3,
+      ),
+    );
+    try {
+      await downloadDxf(entities);
+    } on UnsupportedError catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'التنزيل غير متاح.')),
+        );
+      }
+    }
+  }
+
   @override
   void dispose() {
     for (final controller in _fields.values) {
@@ -229,7 +268,16 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
           if (constraints.maxWidth < 850) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [controls, const SizedBox(height: 16), results],
+              children: [
+                controls,
+                const SizedBox(height: 16),
+                results,
+                const SizedBox(height: 10),
+                _SectionDxfButton(
+                  enabled: result != null,
+                  onPressed: () => _exportSection(result),
+                ),
+              ],
             );
           }
           return Row(
@@ -237,13 +285,40 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
             children: [
               SizedBox(width: 350, child: controls),
               const SizedBox(width: 18),
-              Expanded(child: results),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    results,
+                    const SizedBox(height: 10),
+                    _SectionDxfButton(
+                      enabled: result != null,
+                      onPressed: () => _exportSection(result),
+                    ),
+                  ],
+                ),
+              ),
             ],
           );
         },
       ),
     );
   }
+}
+
+class _SectionDxfButton extends StatelessWidget {
+  const _SectionDxfButton({required this.enabled, required this.onPressed});
+
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+    key: const ValueKey('section-dxf-export'),
+    onPressed: enabled ? onPressed : null,
+    icon: const Icon(Icons.file_download_outlined),
+    label: const Text('تصدير المقطع إلى AutoCAD (.dxf)'),
+  );
 }
 
 class _SectionControls extends StatelessWidget {
