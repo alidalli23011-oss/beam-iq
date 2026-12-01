@@ -42,6 +42,57 @@ void main() {
     );
   });
 
+  testWidgets('language toggle switches direction and persists English', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('language-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).locale,
+      const Locale('en'),
+    );
+    expect(find.text('Interactive Beam Solver'), findsOneWidget);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('beam_iq_language'), 'en');
+  });
+
+  testWidgets('standard reinforcement details render all three DXF drawings', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    final detailLink = find.text('تفاصيل التسليح القياسية').last;
+    await tester.ensureVisible(detailLink);
+    await tester.tap(detailLink);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('reinforcement-detail-joint')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('reinforcement-detail-footing')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('reinforcement-detail-openings')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('detail-dxf-joint')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-dxf-footing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-dxf-openings')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('2D CAD studio is searchable and usable at 320px width', (
     WidgetTester tester,
   ) async {
@@ -67,19 +118,24 @@ void main() {
     expect(find.byKey(const ValueKey('cad-osnap')), findsOneWidget);
     expect(find.byKey(const ValueKey('cad-ortho')), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const ValueKey('cad-template-T-Beam')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('cad-template-T-Beam')),
+    );
     await tester.tap(find.byKey(const ValueKey('cad-template-T-Beam')));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 عنصر'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('cad-tool-line')));
     await tester.tap(find.byKey(const ValueKey('cad-tool-line')));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('cad-canvas')));
     final canvas = tester.getRect(find.byKey(const ValueKey('cad-canvas')));
     await tester.tapAt(canvas.center - const Offset(45, 0));
     await tester.tapAt(canvas.center + const Offset(45, 20));
     await tester.pumpAndSettle();
     expect(find.textContaining('3 عنصر'), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('cad-undo')));
     await tester.tap(find.byKey(const ValueKey('cad-undo')));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 عنصر'), findsOneWidget);

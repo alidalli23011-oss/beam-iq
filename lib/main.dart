@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'beam_language.dart';
 import 'lab_theme.dart';
 import 'screens/about_screen.dart';
 import 'screens/beam_solver_screen.dart';
@@ -25,7 +27,62 @@ import 'screens/statics_lab_screen.dart';
 import 'screens/soil_mechanics_screen.dart';
 import 'screens/site_engineer_toolkit_screen.dart';
 import 'screens/cad_2d_studio_screen.dart';
+import 'screens/structural_details_screen.dart';
 import 'widgets/beam_logo.dart';
+import 'utils/workspace_data.dart';
+
+String _sectionLabel(String arabic, bool isArabic) {
+  if (isArabic) return arabic;
+  return const {
+        'محلل العتبات': 'Beam Solver',
+        'استوديو الرسم': 'Isometric Drawing Studio',
+        'خواص المقاطع': 'Section Properties',
+        'مختبر مقاومة المواد ودائرة مور': 'Mechanics of Materials',
+        'مختبر المساحة والتربة': 'Surveying and Soil Lab',
+        'مصمم المقاطع الخرسانية المسلحة ACI 318':
+            'Reinforced Concrete Design · ACI 318',
+        'مختبر الخرسانة 3D': '3D Concrete Lab',
+        'محول الوحدات': 'Unit Converter',
+        'خارطة المناهج': 'Curriculum Map',
+        'بنك الاختبارات': 'Exam Bank',
+        'عن المختبر': 'About BEAM',
+        'مختبر الفحوصات والمواصفة العراقية': 'Materials Testing · IQS',
+        'حاسبة الكميات الميدانية': 'Site Quantity Estimator',
+        'مختبر المنشآت الفولاذية AISC': 'Steel Design · AISC',
+        'مختبر الموائع والهيدروليك': 'Fluids and Hydraulics',
+        'مختبر الطرق والمواصلات': 'Transportation Lab',
+        'مختبر الإدارة الهندسية CPM': 'Engineering Management · CPM',
+        'مصنف التربة ومنحنى الرص': 'Soil Classification and Compaction',
+        'مختبر الميكانيك الهندسي (Statics)': 'Engineering Statics',
+        'هندسة الأسس وقابلية التحمل': 'Foundation Engineering',
+        'حقيبة مهندس الموقع (Site Engineer Toolkit)': 'Site Engineer Toolkit',
+        'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)':
+            '2D CAD and DXF Studio',
+        'تفاصيل التسليح القياسية': 'Standard Structural Details',
+      }[arabic] ??
+      arabic;
+}
+
+String _stageLabel(int stage, bool isArabic) {
+  if (isArabic) {
+    return switch (stage) {
+      1 => 'المرحلة الأولى',
+      2 => 'المرحلة الثانية',
+      3 => 'المرحلة الثالثة',
+      4 => 'المرحلة الرابعة',
+      23 => 'المرحلتان الثانية والثالثة',
+      _ => 'متاح دائماً',
+    };
+  }
+  return switch (stage) {
+    1 => 'Stage 1',
+    2 => 'Stage 2',
+    3 => 'Stage 3',
+    4 => 'Stage 4',
+    23 => 'Stages 2 and 3',
+    _ => 'Always available',
+  };
+}
 
 void main() => runApp(const CivilLabApp());
 
@@ -38,7 +95,9 @@ class CivilLabApp extends StatefulWidget {
 
 class _CivilLabAppState extends State<CivilLabApp> {
   static const _themeKey = 'beam_iq_official_light_mode';
+  static const _languageKey = 'beam_iq_language';
   bool _lightMode = false;
+  bool _isArabic = true;
 
   @override
   void initState() {
@@ -51,6 +110,7 @@ class _CivilLabAppState extends State<CivilLabApp> {
     if (!mounted) return;
     setState(() {
       _lightMode = preferences.getBool(_themeKey) ?? false;
+      _isArabic = preferences.getString(_languageKey) != 'en';
       LabColors.lightMode = _lightMode;
     });
   }
@@ -64,15 +124,34 @@ class _CivilLabAppState extends State<CivilLabApp> {
     await (await SharedPreferences.getInstance()).setBool(_themeKey, nextMode);
   }
 
+  Future<void> _toggleLanguage() async {
+    final nextLanguage = !_isArabic;
+    setState(() => _isArabic = nextLanguage);
+    await (await SharedPreferences.getInstance()).setString(
+      _languageKey,
+      nextLanguage ? 'ar' : 'en',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'بِيم | Beam - مختبر الهندسة المدنية',
+      title: _isArabic
+          ? 'بِيم | Beam - مختبر الهندسة المدنية'
+          : 'BEAM | Civil Engineering Lab',
       debugShowCheckedModeBanner: false,
       theme: labThemeFor(light: _lightMode),
+      locale: Locale(_isArabic ? 'ar' : 'en'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       themeAnimationDuration: const Duration(milliseconds: 300),
       scrollBehavior: const _SmoothScrollBehavior(),
-      home: CivilLabHome(lightMode: _lightMode, onToggleTheme: _toggleTheme),
+      home: CivilLabHome(
+        lightMode: _lightMode,
+        isArabic: _isArabic,
+        onToggleTheme: _toggleTheme,
+        onToggleLanguage: _toggleLanguage,
+      ),
     );
   }
 }
@@ -89,11 +168,15 @@ class CivilLabHome extends StatefulWidget {
   const CivilLabHome({
     super.key,
     required this.lightMode,
+    required this.isArabic,
     required this.onToggleTheme,
+    required this.onToggleLanguage,
   });
 
   final bool lightMode;
+  final bool isArabic;
   final VoidCallback onToggleTheme;
+  final VoidCallback onToggleLanguage;
 
   @override
   State<CivilLabHome> createState() => _CivilLabHomeState();
@@ -103,6 +186,27 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   int _section = 0;
   int _stage = 0;
   static const _savedKey = 'civil_lab_saved_calculations';
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      final project = workspaceFromCurrentUrl();
+      _section = switch (project?['tool']) {
+        'beam_solver' => 0,
+        'site_toolkit' => 20,
+        'site_estimator' => 12,
+        _ => 0,
+      };
+    } on FormatException catch (error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Invalid project link: ${error.message}')),
+        );
+      });
+    }
+  }
 
   static const _sections = <(String, IconData, int, String)>[
     ('محلل العتبات', Icons.show_chart_rounded, 1, 'المرحلة الأولى'),
@@ -177,6 +281,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       0,
       'متاح دائماً',
     ),
+    ('تفاصيل التسليح القياسية', Icons.architecture_rounded, 0, 'متاح دائماً'),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -212,6 +317,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     19 => FoundationDesignScreen(),
     20 => SiteEngineerToolkitScreen(),
     21 => Cad2DStudioScreen(),
+    22 => StructuralDetailsScreen(),
     _ => AboutPage(),
   };
 
@@ -252,6 +358,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
         sections: _sections,
         selectedSection: _section,
         selectedStage: _stage,
+        isArabic: widget.isArabic,
         onSelected: (section, stage) {
           setState(() {
             _section = _sections.indexOf(section);
@@ -265,176 +372,207 @@ class _CivilLabHomeState extends State<CivilLabHome> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        bottomNavigationBar: MediaQuery.sizeOf(context).width < 650
-            ? NavigationBar(
-                key: const ValueKey('mobile-bottom-navigation'),
-                selectedIndex: _mobileDestination,
-                backgroundColor: LabColors.surface,
-                indicatorColor: LabColors.teal.withValues(alpha: .14),
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                height: 68,
-                destinations: const [
-                  NavigationDestination(
-                    key: ValueKey('mobile-destination-labs'),
-                    icon: Icon(Icons.science_outlined),
-                    selectedIcon: Icon(Icons.science_rounded),
-                    label: 'المختبرات',
-                  ),
-                  NavigationDestination(
-                    key: ValueKey('mobile-destination-toolkit'),
-                    icon: Icon(Icons.construction_outlined),
-                    selectedIcon: Icon(Icons.construction_rounded),
-                    label: 'حقيبة الموقع',
-                  ),
-                  NavigationDestination(
-                    key: ValueKey('mobile-destination-units'),
-                    icon: Icon(Icons.swap_horiz_rounded),
-                    label: 'الوحدات',
-                  ),
-                  NavigationDestination(
-                    key: ValueKey('mobile-destination-curriculum'),
-                    icon: Icon(Icons.map_outlined),
-                    label: 'المناهج',
-                  ),
-                  NavigationDestination(
-                    key: ValueKey('mobile-destination-exams'),
-                    icon: Icon(Icons.quiz_outlined),
-                    label: 'الاختبارات',
-                  ),
-                ],
-                onDestinationSelected: (destination) {
-                  if (destination == 0) {
-                    _openMobileLabPicker();
-                  } else {
-                    setState(() {
-                      _section = switch (destination) {
-                        1 => 20,
-                        2 => 7,
-                        3 => 8,
-                        _ => 9,
-                      };
-                    });
-                  }
-                },
-              )
-            : null,
-        floatingActionButton: FloatingActionButton(
-          tooltip: 'ورقة القوانين ودفتر الحسابات',
-          onPressed: _showStudentTools,
-          child: const Icon(Icons.menu_book_rounded),
-        ),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final showSidebar = constraints.maxWidth >= 1180;
-              final isMobile = constraints.maxWidth < 650;
-              return Row(
-                children: [
-                  if (showSidebar)
-                    _SideNavigation(
-                      selectedIndex: _visibleSections.indexOf(
-                        _sections[_section],
-                      ),
-                      sections: _visibleSections,
-                      onSelected: (item) =>
-                          setState(() => _section = _sections.indexOf(item)),
-                      stage: _stage,
-                      onStageChanged: _selectStage,
+    return BeamLanguageScope(
+      isArabic: widget.isArabic,
+      child: Directionality(
+        textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          bottomNavigationBar: MediaQuery.sizeOf(context).width < 650
+              ? NavigationBar(
+                  key: const ValueKey('mobile-bottom-navigation'),
+                  selectedIndex: _mobileDestination,
+                  backgroundColor: LabColors.surface,
+                  indicatorColor: LabColors.teal.withValues(alpha: .14),
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  height: 68,
+                  destinations: [
+                    NavigationDestination(
+                      key: ValueKey('mobile-destination-labs'),
+                      icon: Icon(Icons.science_outlined),
+                      selectedIcon: Icon(Icons.science_rounded),
+                      label: widget.isArabic ? 'المختبرات' : 'Labs',
                     ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        if (isMobile)
-                          _MobileHeader(
-                            stage: _stage,
-                            onOpenLabs: _openMobileLabPicker,
-                            onStageChanged: _selectStage,
-                            lightMode: widget.lightMode,
-                            onToggleTheme: widget.onToggleTheme,
-                          )
-                        else if (!showSidebar)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.fromSTEB(
-                              12,
-                              6,
-                              12,
-                              0,
-                            ),
-                            child: DropdownButtonFormField<int>(
-                              initialValue: _stage,
-                              isExpanded: true,
-                              decoration: const InputDecoration(
-                                labelText: 'فلتر المرحلة',
-                                isDense: true,
-                              ),
-                              items: const [
-                                DropdownMenuItem(value: 0, child: Text('الكل')),
-                                DropdownMenuItem(
-                                  value: 1,
-                                  child: Text('المرحلة الأولى'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 2,
-                                  child: Text('المرحلة الثانية'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 3,
-                                  child: Text('المرحلة الثالثة'),
-                                ),
-                                DropdownMenuItem(
-                                  value: 4,
-                                  child: Text('المرحلة الرابعة'),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                if (value != null) _selectStage(value);
-                              },
-                            ),
-                          ),
-                        if (!isMobile)
-                          _NavigationBar(
-                            selectedIndex: _visibleSections.indexOf(
-                              _sections[_section],
-                            ),
-                            sections: _visibleSections,
-                            showTabs: !showSidebar,
-                            lightMode: widget.lightMode,
-                            onToggleTheme: widget.onToggleTheme,
-                            onSelected: (item) => setState(
-                              () => _section = _sections.indexOf(item),
-                            ),
-                          ),
-                        Expanded(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 260),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            transitionBuilder: (child, animation) =>
-                                FadeTransition(
-                                  opacity: animation,
-                                  child: SlideTransition(
-                                    position: Tween<Offset>(
-                                      begin: const Offset(0, .018),
-                                      end: Offset.zero,
-                                    ).animate(animation),
-                                    child: child,
-                                  ),
-                                ),
-                            child: KeyedSubtree(
-                              key: ValueKey(_section),
-                              child: _body,
-                            ),
-                          ),
+                    NavigationDestination(
+                      key: ValueKey('mobile-destination-toolkit'),
+                      icon: Icon(Icons.construction_outlined),
+                      selectedIcon: Icon(Icons.construction_rounded),
+                      label: widget.isArabic ? 'حقيبة الموقع' : 'Site toolkit',
+                    ),
+                    NavigationDestination(
+                      key: ValueKey('mobile-destination-units'),
+                      icon: Icon(Icons.swap_horiz_rounded),
+                      label: widget.isArabic ? 'الوحدات' : 'Units',
+                    ),
+                    NavigationDestination(
+                      key: ValueKey('mobile-destination-curriculum'),
+                      icon: Icon(Icons.map_outlined),
+                      label: widget.isArabic ? 'المناهج' : 'Curriculum',
+                    ),
+                    NavigationDestination(
+                      key: ValueKey('mobile-destination-exams'),
+                      icon: Icon(Icons.quiz_outlined),
+                      label: widget.isArabic ? 'الاختبارات' : 'Exams',
+                    ),
+                  ],
+                  onDestinationSelected: (destination) {
+                    if (destination == 0) {
+                      _openMobileLabPicker();
+                    } else {
+                      setState(() {
+                        _section = switch (destination) {
+                          1 => 20,
+                          2 => 7,
+                          3 => 8,
+                          _ => 9,
+                        };
+                      });
+                    }
+                  },
+                )
+              : null,
+          floatingActionButton: FloatingActionButton(
+            tooltip: 'ورقة القوانين ودفتر الحسابات',
+            onPressed: _showStudentTools,
+            child: const Icon(Icons.menu_book_rounded),
+          ),
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final showSidebar = constraints.maxWidth >= 1180;
+                final isMobile = constraints.maxWidth < 650;
+                return Row(
+                  children: [
+                    if (showSidebar)
+                      _SideNavigation(
+                        selectedIndex: _visibleSections.indexOf(
+                          _sections[_section],
                         ),
-                      ],
+                        sections: _visibleSections,
+                        onSelected: (item) =>
+                            setState(() => _section = _sections.indexOf(item)),
+                        stage: _stage,
+                        onStageChanged: _selectStage,
+                        isArabic: widget.isArabic,
+                      ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          if (isMobile)
+                            _MobileHeader(
+                              stage: _stage,
+                              onOpenLabs: _openMobileLabPicker,
+                              onStageChanged: _selectStage,
+                              lightMode: widget.lightMode,
+                              onToggleTheme: widget.onToggleTheme,
+                              isArabic: widget.isArabic,
+                              onToggleLanguage: widget.onToggleLanguage,
+                            )
+                          else if (!showSidebar)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                12,
+                                6,
+                                12,
+                                0,
+                              ),
+                              child: DropdownButtonFormField<int>(
+                                initialValue: _stage,
+                                isExpanded: true,
+                                decoration: InputDecoration(
+                                  labelText: widget.isArabic
+                                      ? 'فلتر المرحلة'
+                                      : 'Filter by stage',
+                                  isDense: true,
+                                ),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: 0,
+                                    child: Text(
+                                      widget.isArabic ? 'الكل' : 'All',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 1,
+                                    child: Text(
+                                      widget.isArabic
+                                          ? 'المرحلة الأولى'
+                                          : 'Stage 1',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 2,
+                                    child: Text(
+                                      widget.isArabic
+                                          ? 'المرحلة الثانية'
+                                          : 'Stage 2',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 3,
+                                    child: Text(
+                                      widget.isArabic
+                                          ? 'المرحلة الثالثة'
+                                          : 'Stage 3',
+                                    ),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 4,
+                                    child: Text(
+                                      widget.isArabic
+                                          ? 'المرحلة الرابعة'
+                                          : 'Stage 4',
+                                    ),
+                                  ),
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) _selectStage(value);
+                                },
+                              ),
+                            ),
+                          if (!isMobile)
+                            _NavigationBar(
+                              selectedIndex: _visibleSections.indexOf(
+                                _sections[_section],
+                              ),
+                              sections: _visibleSections,
+                              showTabs: !showSidebar,
+                              lightMode: widget.lightMode,
+                              onToggleTheme: widget.onToggleTheme,
+                              isArabic: widget.isArabic,
+                              onToggleLanguage: widget.onToggleLanguage,
+                              onSelected: (item) => setState(
+                                () => _section = _sections.indexOf(item),
+                              ),
+                            ),
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 260),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0, .018),
+                                        end: Offset.zero,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  ),
+                              child: KeyedSubtree(
+                                key: ValueKey(_section),
+                                child: _body,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -589,6 +727,8 @@ class _MobileHeader extends StatelessWidget {
     required this.onStageChanged,
     required this.lightMode,
     required this.onToggleTheme,
+    required this.isArabic,
+    required this.onToggleLanguage,
   });
 
   final int stage;
@@ -596,6 +736,8 @@ class _MobileHeader extends StatelessWidget {
   final ValueChanged<int> onStageChanged;
   final bool lightMode;
   final VoidCallback onToggleTheme;
+  final bool isArabic;
+  final VoidCallback onToggleLanguage;
 
   @override
   Widget build(BuildContext context) {
@@ -612,17 +754,24 @@ class _MobileHeader extends StatelessWidget {
             children: [
               Icon(Icons.architecture_rounded, color: LabColors.teal),
               const SizedBox(width: 7),
-              Text(
-                compact ? 'بِيم' : 'بِيم | BEAM',
-                maxLines: 1,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
+              Expanded(
+                child: Text(
+                  compact ? 'بِيم' : 'بِيم | BEAM',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 key: const ValueKey('theme-toggle'),
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 44,
+                ),
+                padding: EdgeInsets.zero,
                 tooltip: lightMode
                     ? 'التبديل إلى الوضع الليلي'
                     : 'التبديل إلى الوضع النهاري',
@@ -637,41 +786,66 @@ class _MobileHeader extends StatelessWidget {
                   ),
                 ),
               ),
+              TextButton(
+                key: const ValueKey('language-toggle'),
+                onPressed: onToggleLanguage,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(52, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(isArabic ? 'AR | EN' : 'EN | AR'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
               FilledButton.tonalIcon(
                 key: const ValueKey('open-mobile-labs'),
                 onPressed: onOpenLabs,
                 icon: const Icon(Icons.grid_view_rounded, size: 17),
-                label: const Text('المختبرات'),
+                label: compact
+                    ? const SizedBox.shrink()
+                    : Text(isArabic ? 'المختبرات' : 'Labs'),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(48, 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
                   foregroundColor: LabColors.teal,
                   backgroundColor: LabColors.teal.withValues(alpha: .1),
                   textStyle: const TextStyle(fontSize: 11),
                 ),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  key: const ValueKey('mobile-stage-filter'),
+                  initialValue: stage,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: isArabic
+                        ? 'تصفية حسب المرحلة'
+                        : 'Filter by stage',
+                    prefixIcon: const Icon(Icons.filter_list_rounded),
+                    isDense: true,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: 0,
+                      child: Text(isArabic ? 'الكل' : 'All'),
+                    ),
+                    for (var index = 1; index <= 4; index++)
+                      DropdownMenuItem(
+                        value: index,
+                        child: Text(_stageLabel(index, isArabic)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) onStageChanged(value);
+                  },
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 7),
-          DropdownButtonFormField<int>(
-            key: const ValueKey('mobile-stage-filter'),
-            initialValue: stage,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'تصفية حسب المرحلة',
-              prefixIcon: Icon(Icons.filter_list_rounded),
-              isDense: true,
-            ),
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('الكل')),
-              DropdownMenuItem(value: 1, child: Text('المرحلة الأولى')),
-              DropdownMenuItem(value: 2, child: Text('المرحلة الثانية')),
-              DropdownMenuItem(value: 3, child: Text('المرحلة الثالثة')),
-              DropdownMenuItem(value: 4, child: Text('المرحلة الرابعة')),
-            ],
-            onChanged: (value) {
-              if (value != null) onStageChanged(value);
-            },
           ),
         ],
       ),
@@ -684,12 +858,14 @@ class _MobileLabPicker extends StatefulWidget {
     required this.sections,
     required this.selectedSection,
     required this.selectedStage,
+    required this.isArabic,
     required this.onSelected,
   });
 
   final List<(String, IconData, int, String)> sections;
   final int selectedSection;
   final int selectedStage;
+  final bool isArabic;
   final void Function((String, IconData, int, String), int) onSelected;
 
   @override
@@ -714,10 +890,8 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
   }
 
   String _groupName((String, IconData, int, String) section) => section.$3 == 0
-      ? 'أدوات متاحة دائماً'
-      : section.$3 == 23
-      ? 'المرحلتان الثانية والثالثة'
-      : section.$4;
+      ? (widget.isArabic ? 'أدوات متاحة دائماً' : 'Always available')
+      : _stageLabel(section.$3, widget.isArabic);
 
   @override
   Widget build(BuildContext context) => DraggableScrollableSheet(
@@ -735,8 +909,14 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
             (section.$3 == 23 && (_stage == 2 || _stage == 3));
         return stageMatches &&
             (query.isEmpty ||
-                section.$1.toLowerCase().contains(query) ||
-                section.$4.toLowerCase().contains(query));
+                _sectionLabel(
+                  section.$1,
+                  widget.isArabic,
+                ).toLowerCase().contains(query) ||
+                _stageLabel(
+                  section.$3,
+                  widget.isArabic,
+                ).toLowerCase().contains(query));
       }).toList();
       final children = <Widget>[];
       String? previousGroup;
@@ -782,7 +962,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
                   child: Icon(section.$2, color: LabColors.teal, size: 19),
                 ),
                 title: Text(
-                  section.$1,
+                  _sectionLabel(section.$1, widget.isArabic),
                   softWrap: true,
                   style: TextStyle(
                     fontSize: 13,
@@ -795,7 +975,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
                   ),
                 ),
                 subtitle: Text(
-                  section.$4,
+                  _stageLabel(section.$3, widget.isArabic),
                   style: TextStyle(color: LabColors.muted, fontSize: 10),
                 ),
                 trailing:
@@ -824,14 +1004,14 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
             padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 6),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'المختبرات والأدوات',
+                    widget.isArabic ? 'المختبرات والأدوات' : 'Labs and tools',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'إغلاق',
+                  tooltip: widget.isArabic ? 'إغلاق' : 'Close',
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -845,12 +1025,14 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
               controller: _search,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'ابحث عن مختبر أو أداة...',
+                hintText: widget.isArabic
+                    ? 'ابحث عن مختبر أو أداة...'
+                    : 'Search labs and tools...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'مسح البحث',
+                        tooltip: widget.isArabic ? 'مسح البحث' : 'Clear search',
                         onPressed: _search.clear,
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -863,16 +1045,31 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
               key: const ValueKey('picker-stage-filter'),
               initialValue: _stage,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'المرحلة الدراسية',
+              decoration: InputDecoration(
+                labelText: widget.isArabic ? 'المرحلة الدراسية' : 'Study stage',
                 prefixIcon: Icon(Icons.filter_list_rounded),
               ),
-              items: const [
-                DropdownMenuItem(value: 0, child: Text('كل المراحل')),
-                DropdownMenuItem(value: 1, child: Text('المرحلة الأولى')),
-                DropdownMenuItem(value: 2, child: Text('المرحلة الثانية')),
-                DropdownMenuItem(value: 3, child: Text('المرحلة الثالثة')),
-                DropdownMenuItem(value: 4, child: Text('المرحلة الرابعة')),
+              items: [
+                DropdownMenuItem(
+                  value: 0,
+                  child: Text(widget.isArabic ? 'كل المراحل' : 'All stages'),
+                ),
+                DropdownMenuItem(
+                  value: 1,
+                  child: Text(_stageLabel(1, widget.isArabic)),
+                ),
+                DropdownMenuItem(
+                  value: 2,
+                  child: Text(_stageLabel(2, widget.isArabic)),
+                ),
+                DropdownMenuItem(
+                  value: 3,
+                  child: Text(_stageLabel(3, widget.isArabic)),
+                ),
+                DropdownMenuItem(
+                  value: 4,
+                  child: Text(_stageLabel(4, widget.isArabic)),
+                ),
               ],
               onChanged: (value) {
                 if (value != null) setState(() => _stage = value);
@@ -883,7 +1080,9 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
             child: sections.isEmpty
                 ? Center(
                     child: Text(
-                      'لا توجد نتائج مطابقة.',
+                      widget.isArabic
+                          ? 'لا توجد نتائج مطابقة.'
+                          : 'No matching results.',
                       style: TextStyle(color: LabColors.muted),
                     ),
                   )
@@ -913,6 +1112,7 @@ class _SideNavigation extends StatelessWidget {
     required this.onSelected,
     required this.stage,
     required this.onStageChanged,
+    required this.isArabic,
   });
 
   final int selectedIndex;
@@ -920,6 +1120,7 @@ class _SideNavigation extends StatelessWidget {
   final ValueChanged<(String, IconData, int, String)> onSelected;
   final int stage;
   final ValueChanged<int> onStageChanged;
+  final bool isArabic;
 
   @override
   Widget build(BuildContext context) {
@@ -940,16 +1141,20 @@ class _SideNavigation extends StatelessWidget {
           DropdownButtonFormField<int>(
             initialValue: stage,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'فلتر المرحلة',
+            decoration: InputDecoration(
+              labelText: isArabic ? 'فلتر المرحلة' : 'Filter by stage',
               isDense: true,
             ),
-            items: const [
-              DropdownMenuItem(value: 0, child: Text('الكل')),
-              DropdownMenuItem(value: 1, child: Text('المرحلة الأولى')),
-              DropdownMenuItem(value: 2, child: Text('المرحلة الثانية')),
-              DropdownMenuItem(value: 3, child: Text('المرحلة الثالثة')),
-              DropdownMenuItem(value: 4, child: Text('المرحلة الرابعة')),
+            items: [
+              DropdownMenuItem(
+                value: 0,
+                child: Text(isArabic ? 'الكل' : 'All'),
+              ),
+              for (var stage = 1; stage <= 4; stage++)
+                DropdownMenuItem(
+                  value: stage,
+                  child: Text(_stageLabel(stage, isArabic)),
+                ),
             ],
             onChanged: (v) {
               if (v != null) onStageChanged(v);
@@ -999,7 +1204,10 @@ class _SideNavigation extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      sections[index].$1,
+                                      _sectionLabel(
+                                        sections[index].$1,
+                                        isArabic,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -1014,7 +1222,7 @@ class _SideNavigation extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 1),
                                     Text(
-                                      sections[index].$4,
+                                      _stageLabel(sections[index].$3, isArabic),
                                       style: TextStyle(
                                         color: LabColors.teal,
                                         fontSize: 7,
@@ -1056,6 +1264,8 @@ class _NavigationBar extends StatelessWidget {
     required this.showTabs,
     required this.lightMode,
     required this.onToggleTheme,
+    required this.isArabic,
+    required this.onToggleLanguage,
     required this.onSelected,
   });
 
@@ -1064,6 +1274,8 @@ class _NavigationBar extends StatelessWidget {
   final bool showTabs;
   final bool lightMode;
   final VoidCallback onToggleTheme;
+  final bool isArabic;
+  final VoidCallback onToggleLanguage;
   final ValueChanged<(String, IconData, int, String)> onSelected;
 
   @override
@@ -1102,6 +1314,11 @@ class _NavigationBar extends StatelessWidget {
                   ),
                 ),
               ),
+              TextButton(
+                key: const ValueKey('language-toggle'),
+                onPressed: onToggleLanguage,
+                child: Text(isArabic ? 'AR | EN' : 'EN | AR'),
+              ),
               if (MediaQuery.sizeOf(context).width < 620)
                 Expanded(
                   child: Align(
@@ -1128,7 +1345,7 @@ class _NavigationBar extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    sections[index].$1,
+                                    _sectionLabel(sections[index].$1, isArabic),
                                     softWrap: true,
                                     maxLines: 2,
                                     overflow: TextOverflow.clip,

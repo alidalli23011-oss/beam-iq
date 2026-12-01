@@ -3,7 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
+import '../utils/calculation_pdf.dart';
+import '../utils/workspace_data.dart';
+import '../widgets/workspace_actions.dart';
 
 enum _ToolkitTab { bbs, concrete, masonry, checklists }
 
@@ -67,6 +71,185 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
   final Map<_ChecklistKind, Set<int>> _checked = {
     for (final kind in _ChecklistKind.values) kind: <int>{},
   };
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      final project = workspaceFromCurrentUrl();
+      if (project?['tool'] == 'site_toolkit') {
+        _applyWorkspace(project!['data'] as Map<String, dynamic>);
+      }
+    } on FormatException catch (error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Invalid project link: ${error.message}')),
+          );
+        }
+      });
+    }
+  }
+
+  Map<String, Object?> get _workspace => {
+    'tab': _tab.name,
+    'lapFactor': _lapFactor,
+    'hookFactor': _hookFactor,
+    'bars': [
+      for (final item in _bars)
+        {
+          'element': item.element.text,
+          'diameter': item.diameter,
+          'length': item.length.text,
+          'count': item.count.text,
+        },
+    ],
+    'concreteVolume': _concreteVolume.text,
+    'mixRatio': _mixRatio,
+    'concreteWaste': _concreteWaste,
+    'wallLength': _wallLength.text,
+    'wallHeight': _wallHeight.text,
+    'wallThickness': _wallThickness.text,
+    'openings': _openings.text,
+    'masonryType': _masonryType,
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final tabName = data['tab'];
+    if (tabName is! String ||
+        !_ToolkitTab.values.any((tab) => tab.name == tabName)) {
+      throw const FormatException('Invalid site-toolkit tab.');
+    }
+    final rawBars = data['bars'];
+    if (rawBars is! List || rawBars.isEmpty) {
+      throw const FormatException(
+        'A site project must include a bar schedule.',
+      );
+    }
+    final bars = rawBars.map((value) {
+      if (value is! Map<String, dynamic>) {
+        throw const FormatException('Invalid bar schedule item.');
+      }
+      final diameter = int.tryParse(value['diameter']?.toString() ?? '');
+      if (diameter == null || ![10, 12, 16, 20, 25].contains(diameter)) {
+        throw const FormatException('Invalid bar diameter.');
+      }
+      return _BbsItem(
+        element: value['element']?.toString() ?? '',
+        diameter: diameter,
+        length: value['length']?.toString() ?? '',
+        count: value['count']?.toString() ?? '',
+      );
+    }).toList();
+    final lapFactor = int.tryParse(data['lapFactor']?.toString() ?? '');
+    final hookFactor = int.tryParse(data['hookFactor']?.toString() ?? '');
+    final waste = double.tryParse(data['concreteWaste']?.toString() ?? '');
+    final mixRatio = data['mixRatio']?.toString();
+    final masonryType = data['masonryType']?.toString();
+    if ((lapFactor != null && ![40, 50].contains(lapFactor)) ||
+        (hookFactor != null && ![12, 16].contains(hookFactor)) ||
+        (waste != null && (!waste.isFinite || waste < 0 || waste > 15)) ||
+        (mixRatio != null &&
+            !['1:2:4', '1:1.5:3', '1:3:6'].contains(mixRatio)) ||
+        (masonryType != null &&
+            !['طابوق عراقي', 'بلوك'].contains(masonryType))) {
+      for (final item in bars) {
+        item.dispose();
+      }
+      throw const FormatException('Invalid site quantity settings.');
+    }
+    setState(() {
+      for (final item in _bars) {
+        item.dispose();
+      }
+      _bars
+        ..clear()
+        ..addAll(bars);
+      _tab = _ToolkitTab.values.byName(tabName);
+      _lapFactor = lapFactor ?? 40;
+      _hookFactor = hookFactor ?? 12;
+      _concreteVolume.text = data['concreteVolume']?.toString() ?? '';
+      _mixRatio = mixRatio ?? '1:2:4';
+      _concreteWaste = waste ?? 5;
+      _wallLength.text = data['wallLength']?.toString() ?? '';
+      _wallHeight.text = data['wallHeight']?.toString() ?? '';
+      _wallThickness.text = data['wallThickness']?.toString() ?? '';
+      _openings.text = data['openings']?.toString() ?? '';
+      _masonryType = masonryType ?? 'طابوق عراقي';
+    });
+  }
+
+  Future<void> _exportReport() {
+    final concrete = _concreteQuantities;
+    final masonry = _masonryQuantities;
+    final isArabic = context.isBeamArabic;
+    final report = switch (_tab) {
+      _ToolkitTab.bbs => (
+        isArabic ? 'جدول تفريد حديد التسليح' : 'Bar Bending Schedule',
+        [
+          for (var index = 0; index < _bars.length; index++)
+            '${_bars[index].element.text}: Ø${_bars[index].diameter} mm, ${_bars[index].length.text} m × ${_bars[index].count.text}',
+          'Lap splice: $_lapFactor d',
+          'Hook length: $_hookFactor d',
+        ],
+        [
+          'Bar weight: D² / 162 × total length',
+          'Lap length = $_lapFactor × D; hook length = $_hookFactor × D',
+        ],
+        [
+          'Total weight: ${_totalBarWeight.toStringAsFixed(2)} kg',
+          'Estimated 12 m bars: $_stockBars',
+        ],
+      ),
+      _ToolkitTab.concrete => (
+        isArabic ? 'تقدير مواد الخرسانة' : 'Concrete Quantity Estimate',
+        [
+          'Concrete volume: ${_concreteVolume.text} m3',
+          'Mix ratio: $_mixRatio',
+          'Waste allowance: ${_concreteWaste.toStringAsFixed(0)}%',
+        ],
+        [
+          'Dry volume = wet volume × 1.54 × (1 + waste)',
+          'Distribute by mix ratio',
+        ],
+        [
+          for (final entry in concrete.entries)
+            '${entry.key}: ${entry.value.toStringAsFixed(2)}',
+        ],
+      ),
+      _ToolkitTab.masonry => (
+        isArabic ? 'تقدير مواد المباني' : 'Masonry Quantity Estimate',
+        [
+          'Wall length: ${_wallLength.text} m',
+          'Wall height: ${_wallHeight.text} m',
+          'Wall thickness: ${_wallThickness.text} m',
+          'Openings area: ${_openings.text} m2',
+          'Unit type: $_masonryType',
+        ],
+        ['Net wall area = length × height - openings'],
+        [
+          for (final entry in masonry.entries)
+            '${entry.key}: ${entry.value.toStringAsFixed(2)}',
+        ],
+      ),
+      _ToolkitTab.checklists => (
+        isArabic ? 'قائمة تدقيق الموقع' : 'Site Inspection Checklist',
+        ['Checklist type: ${_tab.name}'],
+        ['Mark each item after on-site inspection.'],
+        [
+          for (final kind in _ChecklistKind.values)
+            '${_tabName(_ToolkitTab.checklists)} ${kind.name}: ${_checked[kind]!.length} / ${_checklistItems[kind]!.length} completed',
+        ],
+      ),
+    };
+    return exportCalculationPdf(
+      title: report.$1,
+      inputs: report.$2,
+      steps: report.$3,
+      results: report.$4,
+      isArabic: isArabic,
+    );
+  }
 
   double? _number(TextEditingController controller) {
     final value = double.tryParse(controller.text);
@@ -174,15 +357,35 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
   Widget build(BuildContext context) {
     final concrete = _concreteQuantities;
     final masonry = _masonryQuantities;
+    final arabic = context.isBeamArabic;
     return LabPage(
-      eyebrow: 'أدوات مهندس الموقع',
-      title: 'حقيبة مهندس الموقع (Site Engineer Toolkit)',
-      description:
-          'أدوات يومية لتفريد الحديد، تقدير مواد الخرسانة والمباني، وقوائم تدقيق الاستلام بالموقع.',
+      eyebrow: context.beamText('أدوات مهندس الموقع', 'Site engineer tools'),
+      title: context.beamText(
+        'حقيبة مهندس الموقع (Site Engineer Toolkit)',
+        'Site Engineer Toolkit',
+      ),
+      description: context.beamText(
+        'أدوات يومية لتفريد الحديد، تقدير مواد الخرسانة والمباني، وقوائم تدقيق الاستلام بالموقع.',
+        'Daily tools for bar schedules, concrete and masonry quantities, and site inspection checklists.',
+      ),
       icon: Icons.construction_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          WorkspaceActions(
+            tool: 'site_toolkit',
+            data: _workspace,
+            onImport: _applyWorkspace,
+            isArabic: arabic,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: _exportReport,
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: Text(arabic ? 'تصدير تقرير PDF' : 'Export PDF report'),
+            ),
+          ),
           Wrap(
             spacing: 7,
             runSpacing: 6,

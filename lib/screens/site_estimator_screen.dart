@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
+import '../utils/calculation_pdf.dart';
+import '../utils/workspace_data.dart';
+import '../widgets/workspace_actions.dart';
 
 class SiteEstimatorScreen extends StatefulWidget {
   const SiteEstimatorScreen({super.key});
@@ -19,6 +23,94 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
   String _mix = '1:2:4';
   String _masonry = 'طابوق عراقي';
   double _n(TextEditingController c) => double.tryParse(c.text) ?? 0;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      final project = workspaceFromCurrentUrl();
+      if (project?['tool'] == 'site_estimator') {
+        _applyWorkspace(project!['data'] as Map<String, dynamic>);
+      }
+    } on FormatException catch (error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Invalid project link: ${error.message}')),
+          );
+        }
+      });
+    }
+  }
+
+  Map<String, Object?> get _workspace => {
+    'volume': _volume.text,
+    'mix': _mix,
+    'length': _length.text,
+    'height': _height.text,
+    'openings': _openings.text,
+    'diameter': _diameter.text,
+    'bars': _bars.text,
+    'barLength': _barLength.text,
+    'masonry': _masonry,
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final mix = data['mix']?.toString();
+    final masonry = data['masonry']?.toString();
+    final diameter = int.tryParse(data['diameter']?.toString() ?? '');
+    if ((mix != null && !['1:2:4', '1:1.5:3'].contains(mix)) ||
+        (masonry != null && !['طابوق عراقي', 'بلوك'].contains(masonry)) ||
+        (diameter != null && ![10, 12, 16, 20, 25].contains(diameter))) {
+      throw const FormatException('Invalid site-estimator settings.');
+    }
+    setState(() {
+      _volume.text = data['volume']?.toString() ?? '';
+      _mix = mix ?? '1:2:4';
+      _length.text = data['length']?.toString() ?? '';
+      _height.text = data['height']?.toString() ?? '';
+      _openings.text = data['openings']?.toString() ?? '';
+      _diameter.text = diameter?.toString() ?? '16';
+      _bars.text = data['bars']?.toString() ?? '';
+      _barLength.text = data['barLength']?.toString() ?? '';
+      _masonry = masonry ?? 'طابوق عراقي';
+    });
+  }
+
+  Future<void> _exportReport({
+    required double cementBags,
+    required double sand,
+    required double gravel,
+    required double wallArea,
+    required double units,
+    required double weight,
+  }) => exportCalculationPdf(
+    title: context.beamText(
+      'تقرير تقدير الكميات الميدانية',
+      'Site Quantity Estimate',
+    ),
+    inputs: [
+      'Concrete volume: ${_volume.text} m3',
+      'Mix ratio: $_mix',
+      'Wall dimensions: ${_length.text} × ${_height.text} m',
+      'Opening area: ${_openings.text} m2',
+      'Rebar: Ø${_diameter.text} mm × ${_bars.text} bars × ${_barLength.text} m',
+    ],
+    steps: [
+      'Dry concrete volume = wet volume × 1.54',
+      'Net wall area = length × height - openings',
+      'Steel weight = D² / 162 × count × length',
+    ],
+    results: [
+      'Cement: ${cementBags.toStringAsFixed(2)} bags',
+      'Sand: ${sand.toStringAsFixed(2)} m3',
+      'Gravel: ${gravel.toStringAsFixed(2)} m3',
+      'Net wall area: ${wallArea.toStringAsFixed(2)} m2',
+      'Masonry units (incl. 5% waste): ${units.toStringAsFixed(0)}',
+      'Rebar weight: ${weight.toStringAsFixed(2)} kg',
+    ],
+    isArabic: context.isBeamArabic,
+  );
 
   @override
   void dispose() {
@@ -50,31 +142,60 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
     final units = wallArea / moduleArea * 1.05;
     final weight =
         math.pow(_n(_diameter), 2) / 162 * _n(_bars) * _n(_barLength);
+    final arabic = context.isBeamArabic;
     return LabPage(
-      eyebrow: 'المرحلة الرابعة · التدريب الصيفي',
-      title: 'حاسبة التخمين والكميات الميدانية',
-      description:
-          'تقدير أولي لمكونات الخلطة، أعمال المباني، وأوزان حديد التسليح.',
+      eyebrow: context.beamText(
+        'المرحلة الرابعة · التدريب الصيفي',
+        'Stage 4 · Field practice',
+      ),
+      title: context.beamText(
+        'حاسبة التخمين والكميات الميدانية',
+        'Site Quantity Estimator',
+      ),
+      description: context.beamText(
+        'تقدير أولي لمكونات الخلطة، أعمال المباني، وأوزان حديد التسليح.',
+        'Estimate concrete mix constituents, masonry quantities, and reinforcement weights.',
+      ),
       icon: Icons.construction_rounded,
       child: Column(
         children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              onPressed: () => setState(() {
-                _volume.text = '10';
-                _mix = '1:2:4';
-                _length.text = '10';
-                _height.text = '3';
-                _openings.text = '2';
-                _masonry = 'طابوق عراقي';
-                _diameter.text = '16';
-                _bars.text = '20';
-                _barLength.text = '6';
-              }),
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('تحميل مثال جامعي'),
-            ),
+          WorkspaceActions(
+            tool: 'site_estimator',
+            data: _workspace,
+            onImport: _applyWorkspace,
+            isArabic: arabic,
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => setState(() {
+                  _volume.text = '10';
+                  _mix = '1:2:4';
+                  _length.text = '10';
+                  _height.text = '3';
+                  _openings.text = '2';
+                  _masonry = 'طابوق عراقي';
+                  _diameter.text = '16';
+                  _bars.text = '20';
+                  _barLength.text = '6';
+                }),
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(arabic ? 'تحميل مثال جامعي' : 'Load sample'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _exportReport(
+                  cementBags: cementBags,
+                  sand: sand,
+                  gravel: gravel,
+                  wallArea: wallArea,
+                  units: units,
+                  weight: weight.toDouble(),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_rounded),
+                label: Text(arabic ? 'تصدير تقرير PDF' : 'Export PDF report'),
+              ),
+            ],
           ),
           LayoutBuilder(
             builder: (context, constraints) {

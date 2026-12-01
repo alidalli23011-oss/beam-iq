@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
 
@@ -52,6 +53,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
           'rho = ${(rho * 100).toStringAsFixed(3)} %',
           'As = ${requiredAs.toStringAsFixed(2)} mm2',
         ],
+        isArabic: context.isBeamArabic,
       );
 
   @override

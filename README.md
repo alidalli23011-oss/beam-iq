@@ -26,11 +26,17 @@ https://beam-iq.pages.dev/
   مكعبات الخرسانة وتصميم خلطة تقديري وفحوصات الإسمنت وفق م.ق.ع 5، وتحليل الركام.
 - **حقيبة مهندس الموقع:** جدول تفريد حديد التسليح مع تقدير أوزان البنود
   والأسياخ التجارية، حاسبات مواد الخرسانة والمباني، وقوائم تدقيق تفاعلية
-  لاستلام الأعمال.
+  لاستلام الأعمال، مع تقارير PDF وحفظ واستيراد ملفات المشاريع ومشاركتها.
+- **تقارير PDF:** تصدير تقارير الحسابات والفحوصات بمدخلات وخطوات ومعادلات
+  ونتائج مؤرخة، مع تضمين خط Amiri المفتوح المصدر لدعم العربية واتجاهها.
+- **تفاصيل التسليح القياسية:** رسومات تخطيطية للعقد الإنشائية والقواعد والفتحات
+  باستخدام CustomPainter، مع تصدير ملفات AutoCAD DXF.
+- **حفظ ومشاركة المشاريع:** مشاركة مدخلات محلل العتبات وحقيبة الموقع وحاسبة
+  الكميات عبر رابط أو ملف JSON.
 - **أدوات هندسية أخرى:** محول وحدات، تقدير كميات الموقع، ومختبرات وموارد
   تعليمية للهندسة المدنية.
-- **واجهة عربية:** تصميم يدعم اتجاه الكتابة من اليمين إلى اليسار ويعمل على
-  الويب والأجهزة المحمولة.
+- **واجهة عربية وإنكليزية:** تبديل فوري للغة واتجاه العرض مع حفظ الاختيار،
+  وتصميم متجاوب للوضع الداكن والنهاري الرسمي.
 - **تجربة هاتف محسّنة:** منتقي مختبرات سفلي قابل للسحب والبحث، تنقل سفلي
   سريع، وتخطيطات مرنة للجداول والحقول مع انتقالات وتمرير سلسين.
 
@@ -78,11 +84,19 @@ interactive calculations.
   checks under IQS 5; plus aggregate grading.
 - **Site Engineer Toolkit:** Rebar bending schedules and stock-bar estimates,
   concrete and masonry material estimators, and interactive site inspection
-  checklists.
+  checklists, with PDF reports and workspace save, import, and sharing.
+- **PDF reports:** Dated calculation and laboratory reports with inputs,
+  equations, steps, and results. The bundled open-source Amiri font supports
+  Arabic text and right-to-left layout.
+- **Standard structural details:** CustomPainter schematics for joints,
+  footings, and openings, with AutoCAD DXF export.
+- **Workspace sharing:** Share beam solver, site toolkit, and site quantity
+  estimator inputs through a URL or JSON project file.
 - **Additional engineering tools:** Unit conversion, site quantity estimates,
   and civil engineering learning resources and labs.
-- **Arabic RTL interface:** Designed for right-to-left Arabic and available on
-  web and mobile devices.
+- **Arabic and English interface:** Switch languages instantly with automatic
+  direction changes and a locally persisted preference; responsive across
+  dark and official light themes.
 - **Mobile-first experience:** Searchable draggable lab picker, quick-access
   bottom navigation, adaptive tables and inputs, and smoother transitions and
   scrolling.

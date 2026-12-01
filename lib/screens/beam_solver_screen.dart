@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../models/beam_models.dart';
 import '../painters/beam_diagram_painters.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/workspace_data.dart';
+import '../widgets/workspace_actions.dart';
 
 class BeamSolverPage extends StatefulWidget {
   const BeamSolverPage({super.key});
@@ -22,6 +25,50 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
   BeamLoadMode _mode = BeamLoadMode.point;
   bool _checkMode = false;
   bool _answerChecked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      final project = workspaceFromCurrentUrl();
+      if (project?['tool'] == 'beam_solver') {
+        _applyWorkspace(project!['data'] as Map<String, dynamic>);
+      }
+    } on FormatException catch (error) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Invalid project link: ${error.message}')),
+          );
+        }
+      });
+    }
+  }
+
+  Map<String, Object?> get _workspace => {
+    'span': _lengthController.text,
+    'pointLoad': _pointLoadController.text,
+    'pointPosition': _positionController.text,
+    'distributedLoad': _distributedLoadController.text,
+    'loadMode': _mode.name,
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final mode = data['loadMode'];
+    if (mode is! String ||
+        !BeamLoadMode.values.any((value) => value.name == mode)) {
+      throw const FormatException('Invalid beam load mode.');
+    }
+    setState(() {
+      _lengthController.text = data['span']?.toString() ?? '';
+      _pointLoadController.text = data['pointLoad']?.toString() ?? '';
+      _positionController.text = data['pointPosition']?.toString() ?? '';
+      _distributedLoadController.text =
+          data['distributedLoad']?.toString() ?? '';
+      _mode = BeamLoadMode.values.byName(mode);
+      _answerChecked = false;
+    });
+  }
 
   double? get _length => double.tryParse(_lengthController.text);
   double? get _pointLoad => double.tryParse(_pointLoadController.text);
@@ -111,19 +158,32 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
       'RA = ${_reactionA.toStringAsFixed(2)} kN',
       'RB = ${_reactionB.toStringAsFixed(2)} kN',
     ],
+    isArabic: context.isBeamArabic,
   );
 
   @override
   Widget build(BuildContext context) {
+    final arabic = context.isBeamArabic;
     return LabPage(
-      eyebrow: 'أداة التحليل الإنشائي',
-      title: 'محلل العتبات التفاعلي',
-      description:
-          'حلّل عتبة بسيطة الارتكاز تحت تأثير حمل مركز أو موزع، وتابع مخططها وردود أفعالها وخطوات الاتزان لحظياً.',
+      eyebrow: context.beamText('أداة التحليل الإنشائي', 'Structural analysis'),
+      title: context.beamText(
+        'محلل العتبات التفاعلي',
+        'Interactive Beam Solver',
+      ),
+      description: context.beamText(
+        'حلّل عتبة بسيطة الارتكاز تحت تأثير حمل مركز أو موزع، وتابع مخططها وردود أفعالها وخطوات الاتزان لحظياً.',
+        'Analyze a simply supported beam under point or uniform loading and inspect its reactions, diagrams, and equilibrium steps.',
+      ),
       icon: Icons.show_chart_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          WorkspaceActions(
+            tool: 'beam_solver',
+            data: _workspace,
+            onImport: _applyWorkspace,
+            isArabic: arabic,
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -142,7 +202,7 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
               OutlinedButton.icon(
                 onPressed: _exportReport,
                 icon: const Icon(Icons.picture_as_pdf_rounded),
-                label: const Text('تصدير تقرير PDF'),
+                label: Text(arabic ? 'تصدير تقرير PDF' : 'Export PDF report'),
               ),
               FilterChip(
                 label: const Text('Check My Work'),

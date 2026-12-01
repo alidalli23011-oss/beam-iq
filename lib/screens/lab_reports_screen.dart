@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
 
@@ -97,23 +98,88 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     super.dispose();
   }
 
-  Future<void> _export() => exportCalculationPdf(
-    title: 'Concrete cube and sieve report',
-    inputs: [
-      'Cube edge: ${_value(_cubeSize)} mm',
-      'Breaking loads (kN): ${_cubeLoads.map((c) => c.text).join(', ')}',
-      'Total sample mass: ${_sieveMass.map((c) => c.text).join(', ')} g',
-    ],
-    steps: [
-      'fcu = breaking load (kN) * 1000 / loaded area (mm2)',
-      'Cumulative passing = 100 * (1 - cumulative retained / total sample)',
-    ],
-    results: [
-      'Cube strengths (MPa): ${_strengths.map((n) => n.toStringAsFixed(2)).join(', ')}',
-      'Average strength: ${(_strengths.reduce((a, b) => a + b) / 3).toStringAsFixed(2)} MPa',
-      'Sieve passing (%): ${_passing.map((n) => n.toStringAsFixed(1)).join(', ')}',
-    ],
-  );
+  Future<void> _export() {
+    final title = switch (_tab) {
+      _ReportTab.brick => 'Brick laboratory report · IQS',
+      _ReportTab.concrete => 'Concrete and aggregate laboratory report · IQS',
+      _ReportTab.cement => 'Cement laboratory report · IQS',
+      _ReportTab.aggregate => 'Aggregate gradation report · IQS',
+    };
+    final inputs = switch (_tab) {
+      _ReportTab.brick => [
+        for (var index = 0; index < _brickSamples.length; index++)
+          'Specimen ${index + 1}: ${_brickSamples[index].length.text} × ${_brickSamples[index].width.text} cm, load ${_brickSamples[index].load.text} kN, dry/wet mass ${_brickSamples[index].dryMass.text}/${_brickSamples[index].wetMass.text} g',
+      ],
+      _ReportTab.concrete => [
+        'Cube edge: ${_value(_cubeSize)} mm',
+        'Target strength: ${_value(_target)} MPa',
+        '7-day loads (kN): ${_sevenDayCubes.map((c) => c.text).join(', ')}',
+        '28-day loads (kN): ${_cubeLoads.map((c) => c.text).join(', ')}',
+      ],
+      _ReportTab.cement => [
+        'Initial setting time: ${_value(_cementInitial)} min',
+        'Final setting time: ${_value(_cementFinal)} min',
+        'Fineness: ${_value(_cementFineness)} m2/kg',
+        'Mix strength/slump: ${_value(_mixStrength)} MPa / ${_value(_mixSlump)} mm',
+      ],
+      _ReportTab.aggregate => [
+        'Aggregate nominal size: $_aggregateType',
+        'Retained sieve masses (g): ${_sieveMass.map((c) => c.text).join(', ')}',
+      ],
+    };
+    final steps = switch (_tab) {
+      _ReportTab.brick => [
+        'Compressive strength = failure load / loaded area',
+        'Water absorption (%) = 100 × (wet mass - dry mass) / dry mass',
+        'Acceptance limits: IQS brick class requirements',
+      ],
+      _ReportTab.concrete => [
+        'fcu = breaking load (kN) × 1000 / loaded area (mm2)',
+        'Mean compressive strength is compared with the specified target and IQS acceptance criteria.',
+      ],
+      _ReportTab.cement => [
+        'Check setting times and fineness against applicable IQS requirements.',
+        'Mix proportions are preliminary estimates based on entered strength and slump.',
+      ],
+      _ReportTab.aggregate => [
+        'Cumulative passing = 100 × (1 - cumulative retained / total sample mass)',
+        'Compare sieve passing with the displayed grading limits.',
+      ],
+    };
+    final results = switch (_tab) {
+      _ReportTab.brick => [
+        for (var index = 0; index < _brickResults.length; index++)
+          _brickResultReport(index),
+      ],
+      _ReportTab.concrete => [
+        '7-day strengths (MPa): ${_cubeStrengths(_sevenDayCubes).map((value) => value.toStringAsFixed(2)).join(', ')}',
+        '28-day strengths (MPa): ${_strengths.map((value) => value.toStringAsFixed(2)).join(', ')}',
+        'Average 28-day strength: ${(_strengths.reduce((a, b) => a + b) / 3).toStringAsFixed(2)} MPa',
+      ],
+      _ReportTab.cement => [
+        'Initial/final setting: ${_value(_cementInitial)} / ${_value(_cementFinal)} min',
+        'Fineness: ${_value(_cementFineness)} m2/kg',
+        'Estimated mix quantities: ${_mixQuantities.entries.map((entry) => '${entry.key} ${entry.value.toStringAsFixed(2)}').join(', ')}',
+      ],
+      _ReportTab.aggregate => [
+        'Sieve passing (%): ${_passing.map((value) => value.toStringAsFixed(1)).join(', ')}',
+        'Grading check: ${_sieveMass.fold<double>(0, (sum, c) => sum + _value(c)) > 0 ? 'calculated against IQS display limits' : 'no sample mass entered'}',
+      ],
+    };
+    return exportCalculationPdf(
+      title: title,
+      inputs: inputs,
+      steps: steps,
+      results: results,
+      isArabic: context.isBeamArabic,
+    );
+  }
+
+  String _brickResultReport(int index) {
+    final result = _brickResults[index];
+    if (result == null) return 'Specimen ${index + 1}: invalid input';
+    return 'Specimen ${index + 1}: ${result.compression.toStringAsFixed(2)} MPa, absorption ${result.absorption.toStringAsFixed(2)}%';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -164,14 +230,32 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
         cementFineness >= 250;
     final mix = _mixQuantities;
     return LabPage(
-      eyebrow: 'مختبر الفحوصات · IQS',
-      title: 'مختبر الفحوصات المختبرية والمواصفة العراقية',
-      description:
-          'فحوصات الطابوق والخرسانة والإسمنت والركام مع نتائج تفاعلية وفق متطلبات المواصفة القياسية العراقية ذات الصلة.',
+      eyebrow: context.beamText(
+        'مختبر الفحوصات · IQS',
+        'Materials testing · IQS',
+      ),
+      title: context.beamText(
+        'مختبر الفحوصات المختبرية والمواصفة العراقية',
+        'Materials Testing Laboratory · IQS',
+      ),
+      description: context.beamText(
+        'فحوصات الطابوق والخرسانة والإسمنت والركام مع نتائج تفاعلية وفق متطلبات المواصفة القياسية العراقية ذات الصلة.',
+        'Interactive brick, concrete, cement, and aggregate tests based on the applicable Iraqi Standard specifications.',
+      ),
       icon: Icons.science_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: _export,
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: Text(
+                context.isBeamArabic ? 'تصدير تقرير PDF' : 'Export PDF report',
+              ),
+            ),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -339,11 +423,15 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     };
   }
 
-  static String _tabTitle(_ReportTab tab) => switch (tab) {
-    _ReportTab.brick => 'فحص الطابوق',
-    _ReportTab.concrete => 'مختبر الخرسانة',
-    _ReportTab.cement => 'فحص الإسمنت',
-    _ReportTab.aggregate => 'فحص الركام',
+  String _tabTitle(_ReportTab tab) => switch ((tab, context.isBeamArabic)) {
+    (_ReportTab.brick, true) => 'فحص الطابوق',
+    (_ReportTab.concrete, true) => 'مختبر الخرسانة',
+    (_ReportTab.cement, true) => 'فحص الإسمنت',
+    (_ReportTab.aggregate, true) => 'فحص الركام',
+    (_ReportTab.brick, false) => 'Brick testing',
+    (_ReportTab.concrete, false) => 'Concrete testing',
+    (_ReportTab.cement, false) => 'Cement testing',
+    (_ReportTab.aggregate, false) => 'Aggregate testing',
   };
 
   Widget _brickTab(
@@ -606,15 +694,6 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton.icon(
-            onPressed: _export,
-            icon: const Icon(Icons.picture_as_pdf_rounded),
-            label: const Text('تصدير ملخص فحص الخرسانة والركام'),
-          ),
-        ),
-        const SizedBox(height: 8),
         LabCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
