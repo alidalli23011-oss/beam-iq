@@ -320,7 +320,9 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                         }
                       }),
                       icon: const Icon(Icons.auto_awesome),
-                      label: const Text('تحميل مثال جامعي'),
+                      label: Text(
+                        context.beamText('تحميل مثال جامعي', 'Load sample'),
+                      ),
                     ),
                   ],
                 ),

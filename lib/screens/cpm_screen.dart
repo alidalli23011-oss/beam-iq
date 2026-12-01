@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class _Activity {
@@ -328,7 +329,9 @@ class _CpmScreenState extends State<CpmScreen> {
                       ]);
                   }),
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('تحميل مثال جامعي'),
+                  label: Text(
+                    context.beamText('تحميل مثال جامعي', 'Load sample'),
+                  ),
                 ),
               ],
             ),

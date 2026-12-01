@@ -45,7 +45,7 @@ void main() {
   testWidgets('language toggle switches direction and persists English', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(320, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
-    expect(find.text('AR / EN'), findsOneWidget);
+    expect(find.text('AR | EN'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('language-toggle')));
     await tester.pumpAndSettle();
 
@@ -62,8 +62,26 @@ void main() {
       tester.widget<MaterialApp>(find.byType(MaterialApp)).locale,
       const Locale('en'),
     );
-    expect(find.text('EN / AR'), findsOneWidget);
+    expect(find.text('EN | AR'), findsOneWidget);
     expect(find.text('Interactive Beam Solver'), findsOneWidget);
+    expect(find.text('Load sample'), findsOneWidget);
+    expect(find.text('Problem inputs'), findsOneWidget);
+    expect(find.text('Load type'), findsOneWidget);
+    expect(find.text('Beam diagram'), findsOneWidget);
+    expect(find.text('Solution steps'), findsOneWidget);
+    expect(find.text('مخطط العتبة'), findsNothing);
+    expect(find.text('تحميل مثال جامعي'), findsNothing);
+    await tester.ensureVisible(find.text('Distributed'));
+    await tester.tap(find.text('Distributed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Uniformly distributed load'), findsOneWidget);
+    expect(
+      find.text(
+        'The uniform load acts over the full span, with a resultant of wL at midspan.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('beam_iq_language'), 'en');
   });

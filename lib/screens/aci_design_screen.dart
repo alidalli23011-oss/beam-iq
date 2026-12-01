@@ -136,7 +136,9 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                     checked = false;
                   }),
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('تحميل مثال جامعي'),
+                  label: Text(
+                    context.beamText('تحميل مثال جامعي', 'Load sample'),
+                  ),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => _export(mu, rn, rho, requiredAs),

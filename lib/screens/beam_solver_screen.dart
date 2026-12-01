@@ -9,6 +9,61 @@ import '../utils/calculation_pdf.dart';
 import '../utils/workspace_data.dart';
 import '../widgets/workspace_actions.dart';
 
+const _beamTranslations = {
+  'تحميل مثال جامعي': 'Load sample',
+  'احسب رد الفعل عند A يدوياً وأدخل الناتج.':
+      'Calculate the reaction at A manually and enter the result.',
+  'Rₐ اليدوي': 'Manual Rₐ',
+  'تحقق من الحل': 'Check answer',
+  'إجابة صحيحة ضمن سماحية 2%.': 'Correct answer within 2% tolerance.',
+  'أدخل قيمة رقمية صالحة.': 'Enter a valid numeric value.',
+  'راجع معادلة العزوم حول B وتأكد من الوحدات.':
+      'Review the moment equation about B and check the units.',
+  'مدخلات المسألة': 'Problem inputs',
+  'اختر نوع الحمل وعدّل قيمه': 'Choose the load type and adjust its values',
+  'طول العتبة': 'Beam span',
+  'نوع الحمل': 'Load type',
+  'مركز': 'Point',
+  'موزع': 'Distributed',
+  'القوة المركزة': 'Point load',
+  'موقع القوة من A': 'Load position from A',
+  'الحمل الموزع المنتظم': 'Uniformly distributed load',
+  'يُطبّق الحمل المنتظم على كامل طول العتبة، ومحصلته wL عند منتصف البحر.':
+      'The uniform load acts over the full span, with a resultant of wL at midspan.',
+  'المساند': 'Supports',
+  'مخطط العتبة': 'Beam diagram',
+  'تمثيل إنشائي يتحدث مع المدخلات': 'Structural view updates with the inputs',
+  'رد الفعل عند A': 'Reaction at A',
+  'رد الفعل عند B': 'Reaction at B',
+  'مخططات القوى الحية': 'Live force diagrams',
+  'مخططات القص والعزم والانحراف التقريبي':
+      'Shear, moment, and approximate deflection diagrams',
+  'أدخل مدخلات صحيحة لإظهار مخطط القص.':
+      'Enter valid inputs to display the shear diagram.',
+  'أدخل مدخلات صحيحة لإظهار مخطط العزم.':
+      'Enter valid inputs to display the moment diagram.',
+  'شكل تقريبي توضيحي — لا يمثّل إزاحة فعلية دون خواص المادة والمقطع.':
+      'Illustrative shape only — actual deflection requires material and section properties.',
+  'خطوات الحل': 'Solution steps',
+  'اتزان العزوم والقوى الرأسية': 'Moment and vertical force equilibrium',
+  'مجموع العزوم حول A يساوي صفراً': 'Sum of moments about A equals zero',
+  'مجموع القوى الرأسية يساوي صفراً':
+      'Sum of vertical forces equals zero',
+  'أدخل قيماً صحيحة لحساب ردود الأفعال.':
+      'Enter valid values to calculate the reactions.',
+  'تحقق من اتزان القوى الرأسية:': 'Check vertical force equilibrium:',
+  'محصلة الحمل المنتظم تقع عند منتصف البحر.':
+      'The uniform-load resultant acts at midspan.',
+  'المسافة بين المسند B والحمل:': 'Distance from support B to the load:',
+  'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.':
+      'Check the values: beam span must be positive, loads must be non-negative, and the point load must lie within the span.',
+  'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.':
+      'Ensure the beam span is positive, the load is non-negative, and the point load lies within the span.',
+};
+
+String _beamText(BuildContext context, String arabic) =>
+    context.beamText(arabic, _beamTranslations[arabic] ?? arabic);
+
 class BeamSolverPage extends StatefulWidget {
   const BeamSolverPage({super.key});
 
@@ -197,7 +252,7 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
                   _answerChecked = false;
                 }),
                 icon: const Icon(Icons.auto_awesome),
-                label: const Text('تحميل مثال جامعي'),
+                label: Text(_beamText(context, 'تحميل مثال جامعي')),
               ),
               OutlinedButton.icon(
                 onPressed: _exportReport,
@@ -222,7 +277,12 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('احسب رد الفعل عند A يدوياً وأدخل الناتج.'),
+                    Text(
+                      _beamText(
+                        context,
+                        'احسب رد الفعل عند A يدوياً وأدخل الناتج.',
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     SizedBox(
                       width: 220,
@@ -236,7 +296,7 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
                               decimal: true,
                             ),
                             decoration: InputDecoration(
-                              labelText: 'Rₐ اليدوي',
+                              labelText: _beamText(context, 'Rₐ اليدوي'),
                               suffixIcon: clearFieldButton(
                                 _manualAnswerController,
                                 () => setState(() => _answerChecked = false),
@@ -253,11 +313,11 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
                     const SizedBox(height: 8),
                     ElevatedButton(
                       onPressed: () => setState(() => _answerChecked = true),
-                      child: const Text('تحقق من الحل'),
+                      child: Text(_beamText(context, 'تحقق من الحل')),
                     ),
                     if (_answerChecked)
                       Text(
-                        _manualReactionFeedback(),
+                        _manualReactionFeedback(context),
                         style: TextStyle(
                           color: _manualReactionCorrect
                               ? LabColors.teal
@@ -324,18 +384,26 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
             .02 * _reactionA.abs().clamp(1, double.infinity);
   }
 
-  String _manualReactionFeedback() {
-    if (_manualReactionCorrect) return 'إجابة صحيحة ضمن سماحية 2%.';
+  String _manualReactionFeedback(BuildContext context) {
+    if (_manualReactionCorrect) {
+      return _beamText(context, 'إجابة صحيحة ضمن سماحية 2%.');
+    }
     final value = double.tryParse(_manualAnswerController.text);
-    if (value == null) return 'أدخل قيمة رقمية صالحة.';
+    if (value == null) return _beamText(context, 'أدخل قيمة رقمية صالحة.');
     final expected = _reactionA;
     if ((value / 1000 - expected).abs() < (value - expected).abs()) {
-      return 'يبدو أن تحويل وحدات القوة لم يكتمل (عامل ×10³).';
+      return context.beamText(
+        'يبدو أن تحويل وحدات القوة لم يكتمل (عامل ×10³).',
+        'The force-unit conversion may be incomplete (factor ×10³).',
+      );
     }
     if ((value - _reactionB).abs() < (value - expected).abs()) {
-      return 'تحقق من موضع الحمل؛ ربما حسبت رد الفعل عند B بدلاً من A.';
+      return context.beamText(
+        'تحقق من موضع الحمل؛ ربما حسبت رد الفعل عند B بدلاً من A.',
+        'Check the load position; you may have calculated the reaction at B instead of A.',
+      );
     }
-    return 'راجع معادلة العزوم حول B وتأكد من الوحدات.';
+    return _beamText(context, 'راجع معادلة العزوم حول B وتأكد من الوحدات.');
   }
 }
 
@@ -370,13 +438,13 @@ class _BeamInputPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const LabSectionTitle(
-            title: 'مدخلات المسألة',
-            subtitle: 'اختر نوع الحمل وعدّل قيمه',
+          LabSectionTitle(
+            title: _beamText(context, 'مدخلات المسألة'),
+            subtitle: _beamText(context, 'اختر نوع الحمل وعدّل قيمه'),
             icon: Icons.tune_rounded,
           ),
           const SizedBox(height: 20),
-          const _BeamFieldLabel('طول العتبة', symbol: 'L'),
+          _BeamFieldLabel('طول العتبة', symbol: 'L'),
           const SizedBox(height: 7),
           _BeamNumberField(
             key: const ValueKey('beam-length'),
@@ -392,18 +460,18 @@ class _BeamInputPanel extends StatelessWidget {
             onChanged: (value) => _updateController(lengthController, value),
           ),
           const SizedBox(height: 18),
-          const _BeamFieldLabel('نوع الحمل'),
+          _BeamFieldLabel('نوع الحمل'),
           const SizedBox(height: 8),
           SegmentedButton<BeamLoadMode>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: BeamLoadMode.point,
-                label: Text('مركز'),
+                label: Text(_beamText(context, 'مركز')),
                 icon: Icon(Icons.vertical_align_bottom_rounded, size: 15),
               ),
               ButtonSegment(
                 value: BeamLoadMode.distributed,
-                label: Text('موزع'),
+                label: Text(_beamText(context, 'موزع')),
                 icon: Icon(Icons.linear_scale_rounded, size: 15),
               ),
             ],
@@ -413,7 +481,7 @@ class _BeamInputPanel extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (mode == BeamLoadMode.point) ...[
-            const _BeamFieldLabel('القوة المركزة', symbol: 'P'),
+            _BeamFieldLabel('القوة المركزة', symbol: 'P'),
             const SizedBox(height: 7),
             _BeamNumberField(
               key: const ValueKey('point-load'),
@@ -474,7 +542,7 @@ class _BeamInputPanel extends StatelessWidget {
               ],
             ),
           ] else ...[
-            const _BeamFieldLabel('الحمل الموزع المنتظم', symbol: 'w'),
+            _BeamFieldLabel('الحمل الموزع المنتظم', symbol: 'w'),
             const SizedBox(height: 7),
             _BeamNumberField(
               key: const ValueKey('distributed-load'),
@@ -500,7 +568,10 @@ class _BeamInputPanel extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                'يُطبّق الحمل المنتظم على كامل طول العتبة، ومحصلته wL عند منتصف البحر.',
+                _beamText(
+                  context,
+                  'يُطبّق الحمل المنتظم على كامل طول العتبة، ومحصلته wL عند منتصف البحر.',
+                ),
                 style: TextStyle(
                   color: LabColors.muted,
                   fontSize: 10,
@@ -512,7 +583,7 @@ class _BeamInputPanel extends StatelessWidget {
           const SizedBox(height: 18),
           Divider(color: LabColors.border),
           const SizedBox(height: 10),
-          const _BeamFieldLabel('المساند'),
+          _BeamFieldLabel('المساند'),
           const SizedBox(height: 9),
           Container(
             padding: const EdgeInsets.all(12),
@@ -584,7 +655,13 @@ class _BeamFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(label, style: const TextStyle(fontSize: 11)),
+        Flexible(
+          child: Text(
+            _beamText(context, label),
+            softWrap: true,
+            style: const TextStyle(fontSize: 11),
+          ),
+        ),
         if (symbol != null) ...[
           const SizedBox(width: 7),
           LtrText(
@@ -673,9 +750,12 @@ class _BeamAnalysisPanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const LabSectionTitle(
-                title: 'مخطط العتبة',
-                subtitle: 'تمثيل إنشائي يتحدث مع المدخلات',
+              LabSectionTitle(
+                title: _beamText(context, 'مخطط العتبة'),
+                subtitle: _beamText(
+                  context,
+                  'تمثيل إنشائي يتحدث مع المدخلات',
+                ),
                 icon: Icons.show_chart_rounded,
               ),
               const SizedBox(height: 12),
@@ -695,7 +775,10 @@ class _BeamAnalysisPanel extends StatelessWidget {
               ),
               if (!isValid)
                 Text(
-                  'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.',
+                  _beamText(
+                    context,
+                    'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.',
+                  ),
                   style: TextStyle(color: LabColors.red, fontSize: 10),
                 ),
             ],
@@ -716,7 +799,7 @@ class _BeamAnalysisPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: _ReactionCard(
-                  label: 'رد الفعل عند A',
+                  label: _beamText(context, 'رد الفعل عند A'),
                   symbol: 'Rₐ',
                   value: isValid ? reactionA : null,
                 ),
@@ -724,7 +807,7 @@ class _BeamAnalysisPanel extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _ReactionCard(
-                  label: 'رد الفعل عند B',
+                  label: _beamText(context, 'رد الفعل عند B'),
                   symbol: 'Rᵦ',
                   value: isValid ? reactionB : null,
                 ),
@@ -777,14 +860,20 @@ class _BeamDiagramBoard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const LabSectionTitle(
-            title: 'مخططات القوى الحية',
-            subtitle: 'مخططات القص والعزم والانحراف التقريبي',
+          LabSectionTitle(
+            title: _beamText(context, 'مخططات القوى الحية'),
+            subtitle: _beamText(
+              context,
+              'مخططات القص والعزم والانحراف التقريبي',
+            ),
             icon: Icons.insights_rounded,
           ),
           const SizedBox(height: 13),
           _DiagramTile(
-            title: 'قوى القص · Shear Force Diagram',
+            title: context.beamText(
+              'قوى القص · Shear Force Diagram',
+              'Shear Force Diagram',
+            ),
             symbol: 'SFD',
             color: LabColors.amber,
             height: 165,
@@ -799,12 +888,17 @@ class _BeamDiagramBoard extends StatelessWidget {
                   )
                 : null,
             annotation: isValid
-                ? 'Vₐ = ${reactionA.toStringAsFixed(2)} kN    •    V عند نهاية البحر = ${shearEnd.toStringAsFixed(2)} kN'
-                : 'أدخل مدخلات صحيحة لإظهار مخطط القص.',
+                ? (context.isBeamArabic
+                      ? 'Vₐ = ${reactionA.toStringAsFixed(2)} kN    •    V عند نهاية البحر = ${shearEnd.toStringAsFixed(2)} kN'
+                      : 'Vₐ = ${reactionA.toStringAsFixed(2)} kN    •    V at the end of the span = ${shearEnd.toStringAsFixed(2)} kN')
+                : _beamText(context, 'أدخل مدخلات صحيحة لإظهار مخطط القص.'),
           ),
           const SizedBox(height: 10),
           _DiagramTile(
-            title: 'عزم الانحناء · Bending Moment Diagram',
+            title: context.beamText(
+              'عزم الانحناء · Bending Moment Diagram',
+              'Bending Moment Diagram',
+            ),
             symbol: 'BMD',
             color: LabColors.teal,
             height: 165,
@@ -820,11 +914,14 @@ class _BeamDiagramBoard extends StatelessWidget {
                 : null,
             annotation: isValid
                 ? 'M_max = ${maxMoment.toStringAsFixed(2)} kN·m'
-                : 'أدخل مدخلات صحيحة لإظهار مخطط العزم.',
+                : _beamText(context, 'أدخل مدخلات صحيحة لإظهار مخطط العزم.'),
           ),
           const SizedBox(height: 10),
           _DiagramTile(
-            title: 'منحني الهطول · Deflection (تقريبي)',
+            title: context.beamText(
+              'منحني الهطول · Deflection (تقريبي)',
+              'Deflection (approximate)',
+            ),
             symbol: 'δ',
             color: LabColors.teal,
             height: 90,
@@ -836,7 +933,10 @@ class _BeamDiagramBoard extends StatelessWidget {
                   )
                 : null,
             annotation:
-                'شكل تقريبي توضيحي — لا يمثّل إزاحة فعلية دون خواص المادة والمقطع.',
+                _beamText(
+                  context,
+                  'شكل تقريبي توضيحي — لا يمثّل إزاحة فعلية دون خواص المادة والمقطع.',
+                ),
           ),
         ],
       ),
@@ -1007,28 +1107,34 @@ class _BeamSteps extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const LabSectionTitle(
-            title: 'خطوات الحل',
-            subtitle: 'اتزان العزوم والقوى الرأسية',
+          LabSectionTitle(
+            title: _beamText(context, 'خطوات الحل'),
+            subtitle: _beamText(context, 'اتزان العزوم والقوى الرأسية'),
             icon: Icons.functions_rounded,
           ),
           const SizedBox(height: 17),
           _SolutionStep(
-            number: '١',
-            title: 'مجموع العزوم حول A يساوي صفراً',
+            number: context.isBeamArabic ? '١' : '1',
+            title: _beamText(context, 'مجموع العزوم حول A يساوي صفراً'),
             equation: isValid ? momentEquation : 'ΣMₐ = 0',
             result: isValid
                 ? momentResult
-                : 'أدخل قيماً صحيحة لحساب ردود الأفعال.',
+                : _beamText(
+                    context,
+                    'أدخل قيماً صحيحة لحساب ردود الأفعال.',
+                  ),
           ),
           const SizedBox(height: 14),
           _SolutionStep(
-            number: '٢',
-            title: 'مجموع القوى الرأسية يساوي صفراً',
+            number: context.isBeamArabic ? '٢' : '2',
+            title: _beamText(context, 'مجموع القوى الرأسية يساوي صفراً'),
             equation: isValid ? forceEquation : 'ΣFᵧ = 0',
             result: isValid
                 ? 'Rₐ = ${resultant.toStringAsFixed(2)} − ${reactionB.toStringAsFixed(2)} = ${reactionA.toStringAsFixed(2)} kN'
-                : 'أدخل قيماً صحيحة لحساب ردود الأفعال.',
+                : _beamText(
+                    context,
+                    'أدخل قيماً صحيحة لحساب ردود الأفعال.',
+                  ),
           ),
           const SizedBox(height: 13),
           Container(
@@ -1042,7 +1148,7 @@ class _BeamSteps extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'تحقق من اتزان القوى الرأسية:',
+                        _beamText(context, 'تحقق من اتزان القوى الرأسية:'),
                         style: TextStyle(
                           color: LabColors.muted,
                           fontSize: 10,
@@ -1060,7 +1166,10 @@ class _BeamSteps extends StatelessWidget {
                       ),
                       if (distributed)
                         Text(
-                          'محصلة الحمل المنتظم تقع عند منتصف البحر.',
+                          _beamText(
+                            context,
+                            'محصلة الحمل المنتظم تقع عند منتصف البحر.',
+                          ),
                           style: TextStyle(
                             color: LabColors.muted,
                             fontSize: 10,
@@ -1069,7 +1178,10 @@ class _BeamSteps extends StatelessWidget {
                         )
                       else ...[
                         Text(
-                          'المسافة بين المسند B والحمل:',
+                          _beamText(
+                            context,
+                            'المسافة بين المسند B والحمل:',
+                          ),
                           style: TextStyle(
                             color: LabColors.muted,
                             fontSize: 10,
@@ -1088,7 +1200,10 @@ class _BeamSteps extends StatelessWidget {
                     ],
                   )
                 : Text(
-                    'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.',
+                    _beamText(
+                      context,
+                      'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.',
+                    ),
                     style: TextStyle(
                       color: LabColors.muted,
                       fontSize: 10,

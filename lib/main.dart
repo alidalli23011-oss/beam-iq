@@ -806,7 +806,7 @@ class _MobileHeader extends StatelessWidget {
                 ),
                 child: Directionality(
                   textDirection: TextDirection.ltr,
-                  child: Text(isArabic ? 'AR / EN' : 'EN / AR'),
+                  child: Text(isArabic ? 'AR | EN' : 'EN | AR'),
                 ),
               ),
             ],
