@@ -32,7 +32,12 @@ import 'widgets/beam_logo.dart';
 import 'utils/workspace_data.dart';
 
 String _sectionLabel(String arabic, bool isArabic) {
-  if (isArabic) return arabic;
+  if (isArabic) {
+    return arabic.replaceAllMapped(
+      RegExp(r'\([A-Za-z0-9][A-Za-z0-9 &.,/-]*\)'),
+      (match) => '\u200E${match[0]}\u200E',
+    );
+  }
   return const {
         'محلل العتبات': 'Beam Solver',
         'استوديو الرسم': 'Isometric Drawing Studio',
@@ -790,11 +795,19 @@ class _MobileHeader extends StatelessWidget {
                 key: const ValueKey('language-toggle'),
                 onPressed: onToggleLanguage,
                 style: TextButton.styleFrom(
-                  minimumSize: const Size(52, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  minimumSize: const Size(68, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: LabColors.teal,
+                  backgroundColor: LabColors.teal.withValues(alpha: .1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: Text(isArabic ? 'AR | EN' : 'EN | AR'),
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(isArabic ? 'AR / EN' : 'EN / AR'),
+                ),
               ),
             ],
           ),

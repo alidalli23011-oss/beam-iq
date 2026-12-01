@@ -45,9 +45,16 @@ void main() {
   testWidgets('language toggle switches direction and persists English', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const CivilLabApp());
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey('theme-toggle')), findsOneWidget);
+    expect(find.text('AR / EN'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('language-toggle')));
     await tester.pumpAndSettle();
 
@@ -55,6 +62,7 @@ void main() {
       tester.widget<MaterialApp>(find.byType(MaterialApp)).locale,
       const Locale('en'),
     );
+    expect(find.text('EN / AR'), findsOneWidget);
     expect(find.text('Interactive Beam Solver'), findsOneWidget);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('beam_iq_language'), 'en');
@@ -299,7 +307,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('المرحلة الأولى').last);
       await tester.pumpAndSettle();
-      final labNavigation = find.text('مختبر الميكانيك الهندسي (Statics)').last;
+      final labNavigation = find
+          .text('مختبر الميكانيك الهندسي \u200E(Statics)\u200E')
+          .last;
       await tester.ensureVisible(labNavigation);
       await tester.tap(labNavigation);
       await tester.pumpAndSettle();
@@ -606,7 +616,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(const CivilLabApp());
-      final toolkit = find.text('حقيبة مهندس الموقع (Site Engineer Toolkit)');
+      final toolkit = find.text(
+        'حقيبة مهندس الموقع \u200E(Site Engineer Toolkit)\u200E',
+      );
       await tester.ensureVisible(toolkit);
       await tester.tap(toolkit);
       await tester.pumpAndSettle();

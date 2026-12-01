@@ -700,6 +700,7 @@ class _Cad2DStudioScreenState extends State<Cad2DStudioScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 85),
             ],
           ),
         ),
