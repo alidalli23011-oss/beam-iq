@@ -40,7 +40,7 @@ String _sectionLabel(String arabic, bool isArabic) {
   }
   return const {
         'محلل العتبات': 'Beam Solver',
-        'استوديو الرسم': 'Isometric Drawing Studio',
+        'استوديو الرسم': 'Comprehensive Engineering Drawing Lab',
         'خواص المقاطع': 'Section Properties',
         'مختبر مقاومة المواد ودائرة مور': 'Mechanics of Materials',
         'مختبر المساحة والتربة': 'Surveying and Soil Lab',
@@ -292,6 +292,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   List<(String, IconData, int, String)> get _visibleSections {
     if (_stage == 0) return _sections;
     return _sections.where((s) {
+      if (s.$1 == 'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)' &&
+          _stage == 1) {
+        return true;
+      }
       if (s.$3 == 0) return true;
       if (s.$3 == 23) return _stage == 2 || _stage == 3;
       if (_stage == 3) return s.$3 == 3;

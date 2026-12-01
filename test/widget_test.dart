@@ -243,7 +243,7 @@ void main() {
 
     await tester.tap(find.text('استوديو الرسم').last);
     await tester.pumpAndSettle();
-    expect(find.text('استوديو الأيزومتريك والمساقط'), findsOneWidget);
+    expect(find.text('مختبر الرسم الهندسي الشامل'), findsOneWidget);
     expect(find.text('مرجع أوامر AutoCAD'), findsOneWidget);
     expect(find.text('LINE'), findsOneWidget);
 
@@ -256,6 +256,134 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('علي محمد ثامر'), findsOneWidget);
     expect(find.text('Ali Mohammed Thamer'), findsOneWidget);
+  });
+
+  testWidgets(
+    'engineering drawing lab tabs work on a narrow light-theme screen',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues({
+        'beam_iq_official_light_mode': true,
+      });
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('mobile-lab-search')),
+        'استوديو الرسم',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('استوديو الرسم').last);
+      await tester.pumpAndSettle();
+      expect(find.text('مختبر الرسم الهندسي الشامل'), findsOneWidget);
+      expect(find.byKey(const ValueKey('drawing-lab-tabs')), findsOneWidget);
+      expect(find.byKey(const ValueKey('studio-0-0')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final constructionTab = find.text('العمليات الهندسية').last;
+      await tester.ensureVisible(constructionTab);
+      await tester.tap(constructionTab);
+      await tester.pumpAndSettle();
+      final stepSlider = tester.widget<Slider>(
+        find.byKey(const ValueKey('construction-step-slider')),
+      );
+      stepSlider.onChanged!(5);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('الخطوة 5:'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final tabCases = [
+        ('العمليات الهندسية', 'construction-canvas'),
+        ('القطاعات والتهشير', 'section-canvas'),
+        ('تحدي المسقط المفقود', 'missing-view-canvas'),
+        ('الخطوط والرموز', 'title-block-canvas'),
+      ];
+      for (final (tab, canvasKey) in tabCases) {
+        final tabFinder = find.text(tab).last;
+        await tester.ensureVisible(tabFinder);
+        await tester.tap(tabFinder);
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey(canvasKey)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+
+      final sectionTab = find.text('القطاعات والتهشير').last;
+      await tester.ensureVisible(sectionTab);
+      await tester.tap(sectionTab);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('cutting-plane-toggle')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('section-canvas')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final trainerTab = find.text('تحدي المسقط المفقود').last;
+      await tester.ensureVisible(trainerTab);
+      await tester.tap(trainerTab);
+      await tester.pumpAndSettle();
+      final revealButton = find.byKey(const ValueKey('reveal-missing-view'));
+      await tester.ensureVisible(revealButton);
+      await tester.tap(revealButton);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('missing-view-explanation')),
+        findsOneWidget,
+      );
+      for (var index = 0; index < 2; index++) {
+        final nextStep = find.text('الخطوة التالية');
+        await tester.ensureVisible(nextStep);
+        await tester.tap(nextStep);
+        await tester.pumpAndSettle();
+      }
+      expect(find.byKey(const ValueKey('studio-0-3')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!.brightness,
+        Brightness.light,
+      );
+      await tester.tap(find.byKey(const ValueKey('theme-toggle')));
+      await tester.pumpAndSettle();
+      for (final (tab, canvasKey) in [
+        ('العمليات الهندسية', 'construction-canvas'),
+        ('القطاعات والتهشير', 'section-canvas'),
+        ('الخطوط والرموز', 'civil-symbols-canvas'),
+      ]) {
+        final tabFinder = find.text(tab).last;
+        await tester.ensureVisible(tabFinder);
+        await tester.tap(tabFinder);
+        await tester.pumpAndSettle();
+        expect(find.byKey(ValueKey(canvasKey)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets('2D CAD remains available when filtering stage one', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mobile-stage-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الأولى').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('mobile-lab-search')),
+      '2D CAD',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2D CAD'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('all tools remain usable on a narrow mobile viewport', (

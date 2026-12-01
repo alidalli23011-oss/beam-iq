@@ -12,7 +12,10 @@ https://beam-iq.pages.dev/
   (SFD وBMD) مع تصور تقريبي للهبوط.
 - **مختبر الخرسانة والتسليح ثلاثي الأبعاد:** استكشاف نماذج الأعمدة والقواعد
   والعتبات وتفاصيل حديد التسليح، مع تقدير كميات الخرسانة ووزن الحديد.
-- **استوديو الأيزومتريك:** تدوير المجسمات الهندسية وعرض المساقط والخطوط المخفية.
+- **مختبر الرسم الهندسي الشامل للمرحلة الأولى:** عارض أيزومتريك ومساقط
+  متعامدة، إنشاءات هندسية متدرجة، قطاعات وتهشير، تحدي استنتاج المسقط المفقود،
+  ودليل مرئي لأنواع الخطوط وتخطيط اللوحات والرموز المدنية. يتضمن كذلك مرجع
+  أوامر AutoCAD، ويرتبط استوديو CAD بفلتر المرحلة الأولى.
 - **خواص المقاطع:** حساب المساحة ومركز الثقل وعزوم القصور الذاتي لمقاطع هندسية
   شائعة.
 - **مختبر الميكانيك الهندسي (Statics):** تحليل مركز الثقل وعزوم القصور لمقاطع
@@ -67,8 +70,11 @@ interactive calculations.
 - **Concrete and 3D reinforcement lab:** Explore column, footing, and beam
   models with 3D reinforcement, plus concrete-volume and rebar-weight
   estimates.
-- **Isometric studio:** Rotate geometric solids and inspect orthographic views
-  and hidden lines.
+- **Comprehensive first-year engineering drawing lab:** Interactive isometric
+  and orthographic views, guided geometric constructions, sectioning and
+  hatching, a missing-view challenge, and visual references for line conventions,
+  title-block layout, and civil symbols. Includes an AutoCAD command reference;
+  the CAD studio is also discoverable in the Stage 1 filter.
 - **Section properties:** Calculate area, centroid, and moments of inertia for
   common section shapes.
 - **Engineering statics lab:** Analyze centroids and moments of inertia for
