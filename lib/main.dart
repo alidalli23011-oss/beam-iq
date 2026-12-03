@@ -28,6 +28,7 @@ import 'screens/soil_mechanics_screen.dart';
 import 'screens/site_engineer_toolkit_screen.dart';
 import 'screens/cad_2d_studio_screen.dart';
 import 'screens/structural_details_screen.dart';
+import 'screens/construction_materials_lab_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/workspace_data.dart';
 
@@ -52,6 +53,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'بنك الاختبارات': 'Exam Bank',
         'عن المختبر': 'About BEAM',
         'مختبر الفحوصات والمواصفة العراقية': 'Materials Testing · IQS',
+        'مختبر مواد البناء العملي (Construction Materials Lab)':
+            'Construction Materials Lab',
         'حاسبة الكميات الميدانية': 'Site Quantity Estimator',
         'مختبر المنشآت الفولاذية AISC': 'Steel Design · AISC',
         'مختبر الموائع والهيدروليك': 'Fluids and Hydraulics',
@@ -199,8 +202,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       final project = workspaceFromCurrentUrl();
       _section = switch (project?['tool']) {
         'beam_solver' => 0,
-        'site_toolkit' => 20,
-        'site_estimator' => 12,
+        'site_toolkit' => 21,
+        'site_estimator' => 13,
         _ => 0,
       };
     } on FormatException catch (error) {
@@ -217,6 +220,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ('محلل العتبات', Icons.show_chart_rounded, 1, 'المرحلة الأولى'),
     ('استوديو الرسم', Icons.draw_rounded, 1, 'المرحلة الأولى'),
     ('خواص المقاطع', Icons.category_rounded, 1, 'المرحلة الأولى'),
+    (
+      'مختبر مواد البناء العملي (Construction Materials Lab)',
+      Icons.science_rounded,
+      1,
+      'المرحلة الأولى',
+    ),
     (
       'مختبر مقاومة المواد ودائرة مور',
       Icons.scatter_plot_rounded,
@@ -308,33 +317,34 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     0 => BeamSolverPage(),
     1 => IsometricStudioScreen(),
     2 => SectionPropertiesPage(),
-    3 => MechanicsOfMaterialsScreen(),
-    4 => SurveySoilScreen(),
-    5 => AciDesignScreen(),
-    6 => StructuralLabScreen(),
-    7 => UnitConverterPage(),
-    8 => CurriculumScreen(),
-    9 => ExamsScreen(),
-    11 => LabReportsScreen(),
-    12 => SiteEstimatorScreen(),
-    13 => SteelDesignScreen(),
-    14 => FluidsHydraulicsScreen(),
-    15 => TransportationScreen(),
-    16 => CpmScreen(),
-    17 => SoilMechanicsScreen(),
-    18 => StaticsLabScreen(),
-    19 => FoundationDesignScreen(),
-    20 => SiteEngineerToolkitScreen(),
-    21 => Cad2DStudioScreen(),
-    22 => StructuralDetailsScreen(),
+    3 => ConstructionMaterialsLabScreen(),
+    4 => MechanicsOfMaterialsScreen(),
+    5 => SurveySoilScreen(),
+    6 => AciDesignScreen(),
+    7 => StructuralLabScreen(),
+    8 => UnitConverterPage(),
+    9 => CurriculumScreen(),
+    10 => ExamsScreen(),
+    12 => LabReportsScreen(),
+    13 => SiteEstimatorScreen(),
+    14 => SteelDesignScreen(),
+    15 => FluidsHydraulicsScreen(),
+    16 => TransportationScreen(),
+    17 => CpmScreen(),
+    18 => SoilMechanicsScreen(),
+    19 => StaticsLabScreen(),
+    20 => FoundationDesignScreen(),
+    21 => SiteEngineerToolkitScreen(),
+    22 => Cad2DStudioScreen(),
+    23 => StructuralDetailsScreen(),
     _ => AboutPage(),
   };
 
   int get _mobileDestination => switch (_section) {
-    20 => 1,
-    7 => 2,
-    8 => 3,
-    9 => 4,
+    21 => 1,
+    8 => 2,
+    9 => 3,
+    10 => 4,
     _ => 0,
   };
 
@@ -429,10 +439,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                     } else {
                       setState(() {
                         _section = switch (destination) {
-                          1 => 20,
-                          2 => 7,
-                          3 => 8,
-                          _ => 9,
+                          1 => 21,
+                          2 => 8,
+                          3 => 9,
+                          _ => 10,
                         };
                       });
                     }
