@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'beam_language.dart';
 import 'lab_theme.dart';
 import 'screens/about_screen.dart';
-import 'screens/beam_solver_screen.dart';
 import 'screens/structural_lab_screen.dart';
 import 'screens/isometric_studio_screen.dart';
 import 'screens/section_properties_screen.dart';
@@ -29,6 +28,7 @@ import 'screens/site_engineer_toolkit_screen.dart';
 import 'screens/cad_2d_studio_screen.dart';
 import 'screens/structural_details_screen.dart';
 import 'screens/construction_materials_lab_screen.dart';
+import 'screens/direct_stiffness_beam_solver_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/workspace_data.dart';
 
@@ -314,7 +314,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   }
 
   Widget get _body => switch (_section) {
-    0 => BeamSolverPage(),
+    0 => DirectStiffnessBeamSolverPage(),
     1 => IsometricStudioScreen(),
     2 => SectionPropertiesPage(),
     3 => ConstructionMaterialsLabScreen(),

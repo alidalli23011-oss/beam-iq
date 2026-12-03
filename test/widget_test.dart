@@ -64,23 +64,15 @@ void main() {
     );
     expect(find.text('EN | AR'), findsOneWidget);
     expect(find.text('Interactive Beam Solver'), findsOneWidget);
-    expect(find.text('Load sample'), findsOneWidget);
-    expect(find.text('Problem inputs'), findsOneWidget);
-    expect(find.text('Load type'), findsOneWidget);
-    expect(find.text('Beam diagram'), findsOneWidget);
-    expect(find.text('Solution steps'), findsOneWidget);
+    expect(find.text('System inputs'), findsOneWidget);
+    expect(find.text('Beam system'), findsOneWidget);
+    expect(find.text('Cantilever sample'), findsOneWidget);
+    expect(find.text('Continuous beam sample'), findsOneWidget);
+    expect(find.text('Numerical solution steps'), findsOneWidget);
     expect(find.text('مخطط العتبة'), findsNothing);
     expect(find.text('تحميل مثال جامعي'), findsNothing);
-    await tester.ensureVisible(find.text('Distributed'));
-    await tester.tap(find.text('Distributed'));
-    await tester.pumpAndSettle();
-    expect(find.text('Uniformly distributed load'), findsOneWidget);
-    expect(
-      find.text(
-        'The uniform load acts over the full span, with a resultant of wL at midspan.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Shear force diagram'), findsOneWidget);
+    expect(find.text('Bending moment diagram'), findsOneWidget);
     expect(tester.takeException(), isNull);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('beam_iq_language'), 'en');
@@ -131,6 +123,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
     await tester.pumpAndSettle();
+    expect(find.textContaining('مختبر مواد البناء العملي'), findsOneWidget);
+    await tester.tap(find.textContaining('مختبر مواد البناء العملي').last);
+    await tester.pumpAndSettle();
+    expect(find.text('مختبر مواد البناء العملي'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('mobile-lab-search')), '');
     await tester.enterText(
       find.byKey(const ValueKey('mobile-lab-search')),
       '2D CAD',
@@ -168,47 +167,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders the Arabic beam solver and calculates reactions', (
+  testWidgets(
+    'renders the Arabic stiffness beam solver and solves a cantilever',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('بِيم'), findsWidgets);
+      expect(find.text('BEAM'), findsWidgets);
+      expect(find.text('محلل العتبات التفاعلي'), findsOneWidget);
+      expect(find.text('مخطط النظام الإنشائي'), findsOneWidget);
+      expect(find.textContaining('A: R=26.40 kN'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('مثال كابولي'));
+      await tester.tap(find.text('مثال كابولي'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('A: R=12.00 kN'), findsOneWidget);
+      expect(find.textContaining('M=48.00 kN·m'), findsOneWidget);
+      expect(find.textContaining('منحنى الترخيم المرن'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('shows validation guidance when a load is outside the beam', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const CivilLabApp());
-    await tester.pumpAndSettle();
-
-    expect(find.text('بِيم'), findsWidgets);
-    expect(find.text('BEAM'), findsWidgets);
-    expect(find.text('مخطط العتبة'), findsOneWidget);
-    expect(find.text('14.40 kN'), findsOneWidget);
-    expect(find.text('9.60 kN'), findsOneWidget);
-
-    await tester.enterText(find.byKey(const ValueKey('point-load')), '30');
-    await tester.pumpAndSettle();
-
-    expect(find.text('18.00 kN'), findsOneWidget);
-    expect(find.text('12.00 kN'), findsOneWidget);
-    expect(find.text('مخططات القوى الحية'), findsOneWidget);
-    expect(find.textContaining('Shear Force Diagram'), findsOneWidget);
-    expect(find.textContaining('Bending Moment Diagram'), findsOneWidget);
-    expect(find.textContaining('M_max'), findsOneWidget);
-    expect(find.textContaining('Deflection'), findsOneWidget);
-  });
-
-  testWidgets('shows validation guidance when the load is outside the beam', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const CivilLabApp());
-    await tester.enterText(find.byKey(const ValueKey('load-position')), '8');
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text(
-        'تحقق من القيم: يجب أن يكون طول العتبة موجباً، والأحمال غير سالبة، وموقع الحمل المركز ضمن البحر.',
-      ),
-      findsOneWidget,
+    await tester.enterText(
+      find.byKey(const ValueKey('beam-point-position-0')),
+      '8',
     );
-    expect(find.text('— kN'), findsNWidgets(2));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تعذر حل النظام'), findsOneWidget);
   });
 
-  testWidgets('distributed load calculates equal support reactions', (
+  testWidgets('continuous beam sample returns intermediate support reaction', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 1000);
@@ -217,13 +212,32 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const CivilLabApp());
-    await tester.tap(find.text('موزع'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('distributed-load')), '4');
+    await tester.ensureVisible(find.text('مثال عتبة مستمرة'));
+    await tester.tap(find.text('مثال عتبة مستمرة'));
     await tester.pumpAndSettle();
 
-    expect(find.text('12.00 kN'), findsNWidgets(2));
-    expect(find.textContaining('wL ÷ 2'), findsOneWidget);
+    expect(find.textContaining('A: R=15.00 kN'), findsOneWidget);
+    expect(find.textContaining('B: R=50.00 kN'), findsOneWidget);
+    expect(find.textContaining('C: R=15.00 kN'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stiffness beam solver remains usable at 320px width', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    expect(find.text('محلل العتبات التفاعلي'), findsOneWidget);
+    await tester.ensureVisible(find.text('مثال كابولي'));
+    await tester.tap(find.text('مثال كابولي'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('A: R=12.00 kN'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('navigation opens all engineering laboratories and about', (
@@ -377,6 +391,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
     await tester.pumpAndSettle();
+    expect(find.textContaining('مختبر مواد البناء العملي'), findsOneWidget);
+    await tester.tap(find.textContaining('مختبر مواد البناء العملي').last);
+    await tester.pumpAndSettle();
+    expect(find.text('مختبر مواد البناء العملي'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('mobile-lab-search')),
       '2D CAD',
@@ -396,7 +416,7 @@ void main() {
 
     await tester.pumpWidget(const CivilLabApp());
     await tester.pumpAndSettle();
-    expect(find.text('مخطط العتبة'), findsOneWidget);
+    expect(find.text('مخطط النظام الإنشائي'), findsOneWidget);
 
     for (final section in [
       'استوديو الرسم',
