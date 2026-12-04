@@ -171,9 +171,15 @@ class _ExamsScreenState extends State<ExamsScreen> {
               style: TextStyle(color: LabColors.amber, fontSize: 11),
             ),
             const SizedBox(height: 8),
-            Text(
-              q.title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                q.title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             for (final o in opts)

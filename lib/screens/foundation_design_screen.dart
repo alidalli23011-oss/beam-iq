@@ -302,9 +302,9 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
 
   DataRow _row(String label, String value, String equation) => DataRow(
     cells: [
-      DataCell(Text(label)),
-      DataCell(Text(value, style: TextStyle(color: LabColors.teal))),
-      DataCell(Text(equation)),
+      DataCell(LtrText(label)),
+      DataCell(LtrText(value, style: TextStyle(color: LabColors.teal))),
+      DataCell(LtrText(equation)),
     ],
   );
 

@@ -515,22 +515,25 @@ class _MetricCard extends StatelessWidget {
             style: TextStyle(color: LabColors.muted, fontSize: 9),
           ),
           const SizedBox(height: 5),
-          Row(
-            children: [
-              Expanded(
-                child: LtrText(
-                  value ?? '—',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    value ?? '—',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-              LtrText(
-                unit,
-                style: TextStyle(color: LabColors.teal, fontSize: 9),
-              ),
-            ],
+                Text(
+                  unit,
+                  style: TextStyle(color: LabColors.teal, fontSize: 9),
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -436,10 +436,15 @@ class LabSectionTitle extends StatelessWidget {
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 3),
-                Text(
-                  subtitle!,
-                  style: TextStyle(fontSize: 10, color: LabColors.muted),
-                ),
+                _isMathematicalNotation(subtitle!)
+                    ? LtrText(
+                        subtitle!,
+                        style: TextStyle(fontSize: 10, color: LabColors.muted),
+                      )
+                    : Text(
+                        subtitle!,
+                        style: TextStyle(fontSize: 10, color: LabColors.muted),
+                      ),
               ],
             ],
           ),
@@ -448,6 +453,9 @@ class LabSectionTitle extends StatelessWidget {
     );
   }
 }
+
+bool _isMathematicalNotation(String text) =>
+    RegExp(r'[=Σσθτγμνφπ√≤≥±∑→×/]').hasMatch(text);
 
 class LtrText extends StatelessWidget {
   const LtrText(

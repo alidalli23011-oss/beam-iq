@@ -96,6 +96,13 @@ String _stageLabel(int stage, bool isArabic) {
   };
 }
 
+bool _isAvailableAtStage(int toolStage, int selectedStage) {
+  if (selectedStage == 0 || toolStage == 0) return true;
+  if (toolStage == 23) return selectedStage == 2 || selectedStage == 3;
+  if (toolStage == 34) return selectedStage == 3 || selectedStage == 4;
+  return toolStage == selectedStage;
+}
+
 void main() => runApp(const CivilLabApp());
 
 class CivilLabApp extends StatefulWidget {
@@ -312,19 +319,9 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
-    if (_stage == 0) return _sections;
-    return _sections.where((s) {
-      if (s.$1 == 'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)' &&
-          _stage == 1) {
-        return true;
-      }
-      if (s.$3 == 0) return true;
-      if (s.$3 == 23) return _stage == 2 || _stage == 3;
-      if (s.$3 == 34) return _stage == 3 || _stage == 4;
-      if (_stage == 3) return s.$3 == 3;
-      if (_stage == 4) return s.$3 == 4;
-      return s.$3 == _stage;
-    }).toList();
+    return _sections
+        .where((section) => _isAvailableAtStage(section.$3, _stage))
+        .toList();
   }
 
   Widget get _body => switch (_section) {
@@ -960,13 +957,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
     builder: (context, scrollController) {
       final query = _search.text.trim().toLowerCase();
       final sections = widget.sections.where((section) {
-        final stageMatches =
-            _stage == 0 ||
-            section.$3 == 0 ||
-            section.$3 == _stage ||
-            (section.$3 == 23 && (_stage == 2 || _stage == 3)) ||
-            (section.$3 == 34 && (_stage == 3 || _stage == 4));
-        return stageMatches &&
+        return _isAvailableAtStage(section.$3, _stage) &&
             (query.isEmpty ||
                 _sectionLabel(
                   section.$1,
@@ -1443,13 +1434,18 @@ class _NavigationBar extends StatelessWidget {
                 )
               else
                 Expanded(
-                  child: LtrText(
-                    'BEAM CIVIL LAB',
-                    style: TextStyle(
-                      color: LabColors.teal,
-                      fontSize: 9,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: LtrText(
+                      'BEAM CIVIL LAB',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: LabColors.teal,
+                        fontSize: 9,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

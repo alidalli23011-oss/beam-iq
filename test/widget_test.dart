@@ -78,6 +78,83 @@ void main() {
     expect(preferences.getString('beam_iq_language'), 'en');
   });
 
+  testWidgets('English stage filters keep always-available tools accessible', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-toggle')));
+    await tester.pumpAndSettle();
+    tester
+        .widget<DropdownButtonFormField<int>>(
+          find.byType(DropdownButtonFormField<int>).first,
+        )
+        .onChanged!
+        .call(2);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unit Converter'), findsOneWidget);
+    expect(find.text('Curriculum Map'), findsOneWidget);
+    expect(find.text('BEAM CIVIL LAB'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Unit Converter'));
+    await tester.tap(find.text('Unit Converter'));
+    await tester.pumpAndSettle();
+    expect(find.text('محول الوحدات الهندسي'), findsOneWidget);
+    await tester.ensureVisible(find.text('Curriculum Map'));
+    await tester.tap(find.text('Curriculum Map'));
+    await tester.pumpAndSettle();
+    expect(find.text('خارطة مناهج الهندسة المدنية في العراق'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('3D concrete result cards match their values and LTR units', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    tester
+        .widget<DropdownButtonFormField<int>>(
+          find.byType(DropdownButtonFormField<int>).first,
+        )
+        .onChanged!
+        .call(4);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('مختبر الخرسانة 3D').last);
+    await tester.tap(find.text('مختبر الخرسانة 3D').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('حجم الخرسانة'), findsOneWidget);
+    expect(find.text('وزن الحديد التقريبي'), findsOneWidget);
+    expect(find.text('0.480'), findsOneWidget);
+    expect(find.text('m³'), findsOneWidget);
+    expect(find.text('kg'), findsOneWidget);
+    expect(
+      tester
+          .widget<Directionality>(
+            find
+                .ancestor(
+                  of: find.text('0.480'),
+                  matching: find.byType(Directionality),
+                )
+                .first,
+          )
+          .textDirection,
+      TextDirection.ltr,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('standard reinforcement details render all three DXF drawings', (
     WidgetTester tester,
   ) async {
@@ -630,6 +707,19 @@ void main() {
       expect(
         find.text('زاوية المستوى الرئيسي θp = ½ atan2(2τxy, σx−σy)'),
         findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Directionality>(
+              find
+                  .ancestor(
+                    of: find.text('θp'),
+                    matching: find.byType(Directionality),
+                  )
+                  .first,
+            )
+            .textDirection,
+        TextDirection.ltr,
       );
       expect(find.textContaining('σ₁'), findsNWidgets(2));
       expect(find.byKey(const ValueKey('mohr-angle-slider')), findsOneWidget);

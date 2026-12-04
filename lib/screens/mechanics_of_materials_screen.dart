@@ -198,65 +198,65 @@ class _MechanicsOfMaterialsScreenState
             rows: [
               DataRow(
                 cells: [
-                  const DataCell(Text('σavg')),
+                  const DataCell(LtrText('σavg')),
                   DataCell(
-                    Text(
+                    LtrText(
                       '(${sx.toStringAsFixed(2)} + ${sy.toStringAsFixed(2)}) / 2',
                     ),
                   ),
-                  DataCell(Text('${avg.toStringAsFixed(2)} MPa')),
+                  DataCell(LtrText('${avg.toStringAsFixed(2)} MPa')),
                 ],
               ),
               DataRow(
                 cells: [
-                  const DataCell(Text('R')),
+                  const DataCell(LtrText('R')),
                   DataCell(
-                    Text(
+                    LtrText(
                       '√[(${((sx - sy) / 2).toStringAsFixed(2)})² + ${t.toStringAsFixed(2)}²]',
                     ),
                   ),
-                  DataCell(Text('${radius.toStringAsFixed(2)} MPa')),
+                  DataCell(LtrText('${radius.toStringAsFixed(2)} MPa')),
                 ],
               ),
               DataRow(
                 cells: [
-                  const DataCell(Text('σ₁ = σavg + R')),
+                  const DataCell(LtrText('σ₁ = σavg + R')),
                   DataCell(
-                    Text(
+                    LtrText(
                       '${avg.toStringAsFixed(2)} + ${radius.toStringAsFixed(2)}',
                     ),
                   ),
-                  DataCell(Text('${s1.toStringAsFixed(2)} MPa')),
+                  DataCell(LtrText('${s1.toStringAsFixed(2)} MPa')),
                 ],
               ),
               DataRow(
                 cells: [
-                  const DataCell(Text('σ₂ = σavg − R')),
+                  const DataCell(LtrText('σ₂ = σavg − R')),
                   DataCell(
-                    Text(
+                    LtrText(
                       '${avg.toStringAsFixed(2)} − ${radius.toStringAsFixed(2)}',
                     ),
                   ),
-                  DataCell(Text('${s2.toStringAsFixed(2)} MPa')),
+                  DataCell(LtrText('${s2.toStringAsFixed(2)} MPa')),
                 ],
               ),
               DataRow(
                 cells: [
-                  const DataCell(Text('τmax = R')),
-                  DataCell(Text(radius.toStringAsFixed(2))),
-                  DataCell(Text('${tmax.toStringAsFixed(2)} MPa')),
+                  const DataCell(LtrText('τmax = R')),
+                  DataCell(LtrText(radius.toStringAsFixed(2))),
+                  DataCell(LtrText('${tmax.toStringAsFixed(2)} MPa')),
                 ],
               ),
               DataRow(
                 cells: [
-                  const DataCell(Text('θp')),
+                  const DataCell(LtrText('θp')),
                   DataCell(
-                    Text(
+                    LtrText(
                       '½ atan2(${(2 * t).toStringAsFixed(2)}, ${(sx - sy).toStringAsFixed(2)})',
                     ),
                   ),
                   DataCell(
-                    Text(
+                    LtrText(
                       '${(.5 * math.atan2(2 * t, sx - sy) * 180 / math.pi).toStringAsFixed(2)}°',
                     ),
                   ),
@@ -320,7 +320,7 @@ class _MechanicsOfMaterialsScreenState
     padding: const EdgeInsets.only(top: 7),
     child: Row(
       children: [
-        Expanded(child: Text(label)),
+        Expanded(child: LtrText(label)),
         LtrText(
           '${value.toStringAsFixed(2)} $unit',
           style: TextStyle(color: LabColors.teal, fontWeight: FontWeight.w700),

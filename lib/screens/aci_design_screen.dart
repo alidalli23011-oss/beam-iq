@@ -943,7 +943,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
           .map(
             (diameter) => DropdownMenuItem<T>(
               value: diameter,
-              child: Text('Ø${diameter.toString()} mm'),
+              child: LtrText('Ø${diameter.toString()} mm'),
             ),
           )
           .toList(),
