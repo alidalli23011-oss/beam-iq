@@ -4,11 +4,19 @@ import 'package:flutter/services.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/navigation_history_controller.dart';
 
 enum _ReportTab { brick, concrete, cement, aggregate }
 
 class LabReportsScreen extends StatefulWidget {
-  const LabReportsScreen({super.key});
+  const LabReportsScreen({
+    super.key,
+    this.initialTabIndex = 1,
+    this.onNavigation,
+  });
+
+  final int initialTabIndex;
+  final NavigationStepCallback? onNavigation;
   @override
   State<LabReportsScreen> createState() => _LabReportsScreenState();
 }
@@ -29,6 +37,13 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     TextEditingController(text: '276'),
     TextEditingController(text: '180'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = _ReportTab.values[widget.initialTabIndex.clamp(0, 3).toInt()];
+  }
+
   final List<_BrickSample> _brickSamples = List.generate(
     5,
     (index) => _BrickSample(
@@ -266,7 +281,16 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                     child: ChoiceChip(
                       label: Text(_tabTitle(tab)),
                       selected: _tab == tab,
-                      onSelected: (_) => setState(() => _tab = tab),
+                      onSelected: (_) {
+                        if (_tab == tab) return;
+                        widget.onNavigation?.call(
+                          _tabTitleFor(tab, true),
+                          _tabTitleFor(tab, false),
+                          tab.index,
+                          () => setState(() => _tab = tab),
+                        );
+                        setState(() => _tab = tab);
+                      },
                     ),
                   ),
               ],
@@ -435,6 +459,18 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
     (_ReportTab.cement, false) => 'Cement testing',
     (_ReportTab.aggregate, false) => 'Aggregate testing',
   };
+
+  String _tabTitleFor(_ReportTab tab, bool isArabic) =>
+      switch ((tab, isArabic)) {
+        (_ReportTab.brick, true) => 'فحص الطابوق',
+        (_ReportTab.concrete, true) => 'مختبر الخرسانة',
+        (_ReportTab.cement, true) => 'فحص الإسمنت',
+        (_ReportTab.aggregate, true) => 'فحص الركام',
+        (_ReportTab.brick, false) => 'Brick testing',
+        (_ReportTab.concrete, false) => 'Concrete testing',
+        (_ReportTab.cement, false) => 'Cement testing',
+        (_ReportTab.aggregate, false) => 'Aggregate testing',
+      };
 
   Widget _brickTab(
     List<double> dimensions,

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/navigation_history_controller.dart';
 import '../widgets/workspace_actions.dart';
 
 enum _MaterialsTab { field, hardened, cement, brick, sieve }
@@ -22,9 +23,16 @@ enum _HammerAngle { horizontal, downward, upward }
 enum _Efflorescence { nil, slight, moderate, heavy }
 
 class ConstructionMaterialsLabScreen extends StatefulWidget {
-  const ConstructionMaterialsLabScreen({super.key, this.initialWorkspace});
+  const ConstructionMaterialsLabScreen({
+    super.key,
+    this.initialWorkspace,
+    this.initialTabIndex,
+    this.onNavigation,
+  });
 
   final Map<String, dynamic>? initialWorkspace;
+  final int? initialTabIndex;
+  final NavigationStepCallback? onNavigation;
 
   @override
   State<ConstructionMaterialsLabScreen> createState() =>
@@ -125,11 +133,14 @@ class _ConstructionMaterialsLabScreenState
     final parsedTestAge = _TestAge.values.byName(testAge);
     final parsedHammerAngle = _HammerAngle.values.byName(hammerAngle);
     final parsedEfflorescence = _Efflorescence.values.byName(efflorescence);
+    final selectedTab = widget.initialTabIndex == null
+        ? parsedTab
+        : _MaterialsTab.values[widget.initialTabIndex!.clamp(0, 4).toInt()];
     setState(() {
       for (var index = 0; index < controllers.length; index++) {
         controllers[index].text = data['input$index'] as String;
       }
-      _tab = parsedTab;
+      _tab = selectedTab;
       _slumpShape = parsedSlumpShape;
       _specimenShape = parsedSpecimenShape;
       _testAge = parsedTestAge;
@@ -142,6 +153,9 @@ class _ConstructionMaterialsLabScreenState
   @override
   void initState() {
     super.initState();
+    if (widget.initialTabIndex case final index?) {
+      _tab = _MaterialsTab.values[index.clamp(0, 4).toInt()];
+    }
     if (widget.initialWorkspace case final data?) _applyWorkspace(data);
   }
 
@@ -353,7 +367,38 @@ class _ConstructionMaterialsLabScreenState
                   child: ChoiceChip(
                     label: Text(_tabName(tab)),
                     selected: _tab == tab,
-                    onSelected: (_) => setState(() => _tab = tab),
+                    onSelected: (_) {
+                      if (_tab == tab) return;
+                      final (arabic, english) = switch (tab) {
+                        _MaterialsTab.field => (
+                          'فحوصات الخرسانة الطرية (الهطول والحرارة)',
+                          'Fresh Concrete · Slump & Temperature',
+                        ),
+                        _MaterialsTab.hardened => (
+                          'الخرسانة المتصلدة',
+                          'Hardened Concrete Tests',
+                        ),
+                        _MaterialsTab.cement => (
+                          'فحوصات الإسمنت',
+                          'Cement Tests',
+                        ),
+                        _MaterialsTab.brick => (
+                          'فحوصات الطابوق',
+                          'Brick Tests',
+                        ),
+                        _MaterialsTab.sieve => (
+                          'التحليل المنخلي',
+                          'Sieve Analysis',
+                        ),
+                      };
+                      widget.onNavigation?.call(
+                        arabic,
+                        english,
+                        tab.index,
+                        () => setState(() => _tab = tab),
+                      );
+                      setState(() => _tab = tab);
+                    },
                   ),
                 ),
             ],

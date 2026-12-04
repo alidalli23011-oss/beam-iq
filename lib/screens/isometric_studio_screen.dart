@@ -6,6 +6,7 @@ import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../models/mesh_model.dart';
 import '../painters/mesh_projection_painter.dart';
+import '../utils/navigation_history_controller.dart';
 import '../widgets/interactive_3d_viewer.dart';
 import 'cad_helper_screen.dart';
 
@@ -13,7 +14,14 @@ String _drawingText(BuildContext context, String arabic, String english) =>
     context.beamText(arabic, english);
 
 class IsometricStudioScreen extends StatefulWidget {
-  const IsometricStudioScreen({super.key});
+  const IsometricStudioScreen({
+    super.key,
+    this.initialTabIndex = 0,
+    this.onNavigation,
+  });
+
+  final int initialTabIndex;
+  final NavigationStepCallback? onNavigation;
 
   @override
   State<IsometricStudioScreen> createState() => _IsometricStudioScreenState();
@@ -34,6 +42,12 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
   int _trainerStep = 0;
   double _yaw = -.65;
   double _pitch = -.42;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabIndex = widget.initialTabIndex.clamp(0, 4).toInt();
+  }
 
   static const _shapeNames = [
     ('كتلة مصمتة', 'Solid block'),
@@ -64,6 +78,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
     ];
     return DefaultTabController(
       length: tabs.length,
+      initialIndex: _tabIndex,
       child: Builder(
         builder: (context) => LabPage(
           eyebrow: _drawingText(
@@ -92,7 +107,21 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
                 labelColor: LabColors.teal,
                 unselectedLabelColor: LabColors.muted,
                 indicatorColor: LabColors.teal,
-                onTap: (index) => setState(() => _tabIndex = index),
+                onTap: (index) {
+                  if (_tabIndex == index) return;
+                  final label = switch (index) {
+                    0 => ('المساقط والأيزومتريك', 'Views & Isometric'),
+                    1 => ('العمليات الهندسية', 'Geometric Constructions'),
+                    2 => ('القطاعات والتهشير', 'Sections & Hatching'),
+                    3 => ('تحدي المسقط المفقود', 'Missing-View Challenge'),
+                    _ => ('الخطوط والرموز', 'Lines & Civil Symbols'),
+                  };
+                  widget.onNavigation?.call(label.$1, label.$2, index + 2, () {
+                    setState(() => _tabIndex = index);
+                    DefaultTabController.of(context).animateTo(index);
+                  });
+                  setState(() => _tabIndex = index);
+                },
                 tabs: [for (final label in tabs) Tab(text: label)],
               ),
               const SizedBox(height: 14),

@@ -2,18 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../beam_language.dart';
 import '../lab_theme.dart';
+import '../utils/navigation_history_controller.dart';
 import 'survey_soil_screen.dart';
 import 'surveying_geomatics_screen.dart';
 
 class SurveyWorkspaceScreen extends StatelessWidget {
-  const SurveyWorkspaceScreen({super.key, this.initialLevelingWorkspace});
+  const SurveyWorkspaceScreen({
+    super.key,
+    this.initialLevelingWorkspace,
+    this.initialTabIndex,
+    this.onNavigation,
+  });
 
   final Map<String, dynamic>? initialLevelingWorkspace;
+  final int? initialTabIndex;
+  final NavigationStepCallback? onNavigation;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
     length: 2,
-    initialIndex: initialLevelingWorkspace == null ? 1 : 0,
+    initialIndex: initialTabIndex ?? (initialLevelingWorkspace == null ? 1 : 0),
     child: Builder(
       builder: (context) => LabPage(
         eyebrow: context.beamText(
@@ -34,6 +42,15 @@ class SurveyWorkspaceScreen extends StatelessWidget {
           children: [
             TabBar(
               isScrollable: true,
+              onTap: (index) {
+                final tabs = DefaultTabController.of(context);
+                onNavigation?.call(
+                  index == 0 ? 'التسوية والتربة' : 'الجيوماتكس والحفر والردم',
+                  index == 0 ? 'Leveling & Soil' : 'Geomatics & Earthwork',
+                  index,
+                  () => tabs.animateTo(index),
+                );
+              },
               tabs: [
                 Tab(
                   text: context.beamText('التسوية والتربة', 'Leveling & Soil'),

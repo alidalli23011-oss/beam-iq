@@ -33,6 +33,7 @@ import 'screens/engineering_dashboard.dart';
 import 'screens/drawing_workspace_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/local_projects.dart';
+import 'utils/navigation_history_controller.dart';
 import 'utils/workspace_data.dart';
 
 String _sectionLabel(String arabic, bool isArabic) {
@@ -211,10 +212,20 @@ class CivilLabHome extends StatefulWidget {
 class _CivilLabHomeState extends State<CivilLabHome> {
   int _section = -1;
   int _stage = 0;
+  int _routeRevision = 0;
   SavedProject? _pendingProject;
+  final Map<int, int> _subpageSelections = {};
+  Map<String, Object?>? _aciRestoreWorkspace;
+  int _aciRestoreTab = 0;
   double? _designPositiveMoment;
   double? _designNegativeMoment;
   double? _designShear;
+  late final NavigationHistoryController _navigationHistory =
+      NavigationHistoryController(
+        arabicHomeLabel: 'الرئيسية',
+        englishHomeLabel: 'Home',
+        restoreHome: _restoreDashboard,
+      );
   static const _savedKey = 'civil_lab_saved_calculations';
 
   @override
@@ -223,7 +234,17 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     try {
       final project = workspaceFromCurrentUrl();
       final projectTool = project?['tool'];
-      if (projectTool is String) _section = _sectionForProject(projectTool);
+      if (projectTool is String) {
+        _section = _sectionForProject(projectTool);
+        if (_section >= 0) {
+          final section = _section;
+          _navigationHistory.push(
+            arabicLabel: _sections[section].$1,
+            englishLabel: _sectionLabel(_sections[section].$1, false),
+            restore: () => _restoreSection(section),
+          );
+        }
+      }
     } on FormatException catch (error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -233,6 +254,102 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       });
     }
   }
+
+  void _restoreDashboard() {
+    setState(() {
+      _section = -1;
+      _pendingProject = null;
+      _subpageSelections.clear();
+      _routeRevision++;
+    });
+  }
+
+  void _restoreSection(
+    int section, {
+    SavedProject? project,
+    int? subpageSelection,
+  }) {
+    setState(() {
+      _section = section;
+      _pendingProject = project;
+      if (subpageSelection == null) {
+        _subpageSelections.remove(section);
+        if (section == 6) _aciRestoreTab = 0;
+      } else {
+        _subpageSelections[section] = subpageSelection;
+        if (section == 6) _aciRestoreTab = subpageSelection;
+      }
+      _routeRevision++;
+    });
+  }
+
+  void _navigateToSection(int section, {SavedProject? project}) {
+    if (section < 0 || section >= _sections.length) return;
+    if (_section == section && _pendingProject?.id == project?.id) return;
+    if (section == 6 && _section != 6) {
+      _aciRestoreWorkspace = null;
+      _aciRestoreTab = 0;
+    }
+    _subpageSelections.remove(section);
+    final title = _sections[section].$1;
+    _navigationHistory.push(
+      arabicLabel: title,
+      englishLabel: _sectionLabel(title, false),
+      restore: () => _restoreSection(section, project: project),
+    );
+    setState(() {
+      _section = section;
+      _pendingProject = project;
+      _routeRevision++;
+    });
+  }
+
+  void _openAci3d(Map<String, Object?> workspace, int tabIndex) {
+    _aciRestoreWorkspace = workspace;
+    _aciRestoreTab = tabIndex;
+    _navigateToSection(7);
+  }
+
+  void _recordSubpage(
+    String arabicLabel,
+    String englishLabel,
+    int selection,
+    NavigationRestoreCallback restore,
+  ) {
+    final section = _section;
+    final project = _pendingProject;
+    final current = _navigationHistory.entries.last;
+    if (current.arabicLabel == arabicLabel &&
+        current.englishLabel == englishLabel &&
+        _subpageSelections[section] == selection) {
+      return;
+    }
+    final routeRevision = _routeRevision;
+    _subpageSelections[section] = selection;
+    _navigationHistory.push(
+      arabicLabel: arabicLabel,
+      englishLabel: englishLabel,
+      restore: () {
+        if (_routeRevision != routeRevision || _section != section) {
+          _restoreSection(
+            section,
+            project: project,
+            subpageSelection: selection,
+          );
+        } else {
+          _subpageSelections[section] = selection;
+          restore();
+        }
+      },
+    );
+    setState(() {});
+  }
+
+  void _stepBack() {
+    if (_navigationHistory.canGoBack) _navigationHistory.stepBack();
+  }
+
+  void _goHome() => _navigationHistory.goTo(0);
 
   static const _sections = <(String, IconData, int, String)>[
     ('محلل العتبات', Icons.show_chart_rounded, 1, 'المرحلة الأولى'),
@@ -347,10 +464,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
         _stage = stage;
         _section = -1;
       }),
-      onSelectTool: (index) => setState(() {
-        _section = index;
-        _pendingProject = null;
-      }),
+      onSelectTool: _navigateToSection,
       onOpenProject: _openSavedProject,
       onShowStandards: _showStandards,
     ),
@@ -364,17 +478,22 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           _designPositiveMoment = positive;
           _designNegativeMoment = negative;
           _designShear = shear;
-          _section = 6;
         });
+        _navigateToSection(6);
       },
     ),
-    1 => DrawingWorkspaceScreen(),
+    1 => DrawingWorkspaceScreen(
+      initialSelection: _subpageSelections[1] ?? 0,
+      onNavigation: _recordSubpage,
+    ),
     2 => SectionPropertiesPage(),
     3 => ConstructionMaterialsLabScreen(
       key: ValueKey('materials-workspace-${_pendingProject?.id ?? 'new'}'),
       initialWorkspace: _pendingProject?.tool == 'construction_materials'
           ? _pendingProject!.data
           : null,
+      initialTabIndex: _subpageSelections[3],
+      onNavigation: _recordSubpage,
     ),
     4 => MechanicsOfMaterialsScreen(),
     5 => SurveySoilScreen(
@@ -388,25 +507,31 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       initialLevelingWorkspace: _pendingProject?.tool == 'survey_soil'
           ? _pendingProject!.data
           : null,
+      initialTabIndex: _subpageSelections[24],
+      onNavigation: _recordSubpage,
     ),
     6 => AciDesignScreen(
       key: ValueKey('aci-workspace-${_pendingProject?.id ?? 'new'}'),
-      initialWorkspace: _pendingProject?.tool == 'aci_design'
-          ? _pendingProject!.data
-          : null,
+      initialWorkspace:
+          _aciRestoreWorkspace ??
+          (_pendingProject?.tool == 'aci_design'
+              ? _pendingProject!.data
+              : null),
+      initialTabIndex: _subpageSelections[6] ?? _aciRestoreTab,
       initialPositiveMoment: _designPositiveMoment,
       initialNegativeMoment: _designNegativeMoment,
       initialShear: _designShear,
-      onOpen3d: () => setState(() {
-        _pendingProject = null;
-        _section = 7;
-      }),
+      onOpen3d: _openAci3d,
+      onNavigation: _recordSubpage,
     ),
     7 => StructuralLabScreen(),
     8 => UnitConverterPage(),
     9 => CurriculumScreen(),
     10 => ExamsScreen(),
-    12 => LabReportsScreen(),
+    12 => LabReportsScreen(
+      initialTabIndex: _subpageSelections[12] ?? 1,
+      onNavigation: _recordSubpage,
+    ),
     13 => SiteEstimatorScreen(),
     14 => SteelDesignScreen(),
     15 => FluidsHydraulicsScreen(),
@@ -415,7 +540,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     18 => SoilMechanicsScreen(),
     19 => StaticsLabScreen(),
     20 => FoundationDesignScreen(),
-    21 => SiteEngineerToolkitScreen(),
+    21 => SiteEngineerToolkitScreen(
+      initialTabIndex: _subpageSelections[21] ?? 0,
+      onNavigation: _recordSubpage,
+    ),
     22 => Cad2DStudioScreen(),
     23 => StructuralDetailsScreen(),
     _ => AboutPage(),
@@ -453,13 +581,11 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       );
       return;
     }
-    setState(() {
-      _pendingProject = project;
-      _section = section;
-    });
+    _navigateToSection(section, project: project);
   }
 
   void _selectStage(int stage) {
+    _navigationHistory.goTo(0);
     setState(() {
       _stage = stage;
       _section = -1;
@@ -544,10 +670,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
         selectedStage: _stage,
         isArabic: widget.isArabic,
         onSelected: (section, stage) {
-          setState(() {
-            _section = _sections.indexOf(section);
-            _stage = stage;
-          });
+          _selectStage(stage);
+          _navigateToSection(_sections.indexOf(section));
           Navigator.pop(context);
         },
       ),
@@ -602,14 +726,11 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                     if (destination == 0) {
                       _openMobileLabPicker();
                     } else {
-                      setState(() {
-                        _pendingProject = null;
-                        _section = switch (destination) {
-                          1 => 21,
-                          2 => 8,
-                          3 => 9,
-                          _ => 10,
-                        };
+                      _navigateToSection(switch (destination) {
+                        1 => 21,
+                        2 => 8,
+                        3 => 9,
+                        _ => 10,
                       });
                     }
                   },
@@ -633,10 +754,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                             ? -1
                             : _visibleSections.indexOf(_sections[_section]),
                         sections: _visibleSections,
-                        onSelected: (item) => setState(() {
-                          _section = _sections.indexOf(item);
-                          _pendingProject = null;
-                        }),
+                        onSelected: (item) =>
+                            _navigateToSection(_sections.indexOf(item)),
                         stage: _stage,
                         onStageChanged: _selectStage,
                         isArabic: widget.isArabic,
@@ -653,10 +772,9 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                               onToggleTheme: widget.onToggleTheme,
                               isArabic: widget.isArabic,
                               onToggleLanguage: widget.onToggleLanguage,
-                              onHome: () => setState(() {
-                                _section = -1;
-                                _pendingProject = null;
-                              }),
+                              onHome: _goHome,
+                              onBack: _stepBack,
+                              canGoBack: _navigationHistory.canGoBack,
                               onStandards: _showStandards,
                             )
                           else if (!showSidebar)
@@ -742,35 +860,44 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                               onToggleTheme: widget.onToggleTheme,
                               isArabic: widget.isArabic,
                               onToggleLanguage: widget.onToggleLanguage,
-                              onHome: () => setState(() {
-                                _section = -1;
-                                _pendingProject = null;
-                              }),
+                              onHome: _goHome,
+                              onBack: _stepBack,
+                              canGoBack: _navigationHistory.canGoBack,
                               onStandards: _showStandards,
-                              onSelected: (item) => setState(() {
-                                _section = _sections.indexOf(item);
-                                _pendingProject = null;
-                              }),
+                              onSelected: (item) =>
+                                  _navigateToSection(_sections.indexOf(item)),
+                            ),
+                          if (_navigationHistory.canGoBack)
+                            _BreadcrumbBar(
+                              entries: _navigationHistory.entries,
+                              isArabic: widget.isArabic,
+                              onSelected: _navigationHistory.goTo,
                             ),
                           Expanded(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 260),
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeInCubic,
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(
-                                    opacity: animation,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0, .018),
-                                        end: Offset.zero,
-                                      ).animate(animation),
-                                      child: child,
+                            child: PopScope<Object?>(
+                              canPop: false,
+                              onPopInvokedWithResult: (didPop, result) {
+                                if (!didPop) _stepBack();
+                              },
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 260),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, .018),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
                                     ),
-                                  ),
-                              child: KeyedSubtree(
-                                key: ValueKey(_section),
-                                child: _body,
+                                child: KeyedSubtree(
+                                  key: ValueKey((_section, _routeRevision)),
+                                  child: _body,
+                                ),
                               ),
                             ),
                           ),
@@ -935,6 +1062,70 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   }
 }
 
+class _BreadcrumbBar extends StatelessWidget {
+  const _BreadcrumbBar({
+    required this.entries,
+    required this.isArabic,
+    required this.onSelected,
+  });
+
+  final List<NavigationHistoryEntry> entries;
+  final bool isArabic;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: LabColors.surface,
+      border: Border(bottom: BorderSide(color: LabColors.border)),
+    ),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 16, 5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < entries.length; index++) ...[
+            if (index > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(
+                  isArabic
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: 18,
+                  color: LabColors.muted,
+                ),
+              ),
+            TextButton(
+              key: ValueKey('breadcrumb-$index'),
+              onPressed: () => onSelected(index),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 30),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: index == entries.length - 1
+                    ? LabColors.teal
+                    : LabColors.muted,
+              ),
+              child: Text(
+                entries[index].labelFor(isArabic),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: index == entries.length - 1
+                      ? FontWeight.w800
+                      : FontWeight.normal,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
 class _MobileHeader extends StatelessWidget {
   const _MobileHeader({
     required this.stage,
@@ -944,6 +1135,8 @@ class _MobileHeader extends StatelessWidget {
     required this.onToggleTheme,
     required this.isArabic,
     required this.onToggleLanguage,
+    required this.onBack,
+    required this.canGoBack,
     required this.onHome,
     required this.onStandards,
   });
@@ -955,6 +1148,8 @@ class _MobileHeader extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isArabic;
   final VoidCallback onToggleLanguage;
+  final VoidCallback onBack;
+  final bool canGoBack;
   final VoidCallback onHome;
   final VoidCallback onStandards;
 
@@ -1003,6 +1198,16 @@ class _MobileHeader extends StatelessWidget {
                         : Icons.light_mode_rounded,
                     key: ValueKey(lightMode),
                   ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('step-back'),
+                tooltip: isArabic ? 'رجوع خطوة' : 'Back',
+                onPressed: canGoBack ? onBack : null,
+                icon: Icon(
+                  isArabic
+                      ? Icons.arrow_forward_rounded
+                      : Icons.arrow_back_rounded,
                 ),
               ),
               IconButton(
@@ -1504,6 +1709,8 @@ class _NavigationBar extends StatelessWidget {
     required this.onToggleTheme,
     required this.isArabic,
     required this.onToggleLanguage,
+    required this.onBack,
+    required this.canGoBack,
     required this.onSelected,
     required this.onHome,
     required this.onStandards,
@@ -1516,6 +1723,8 @@ class _NavigationBar extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isArabic;
   final VoidCallback onToggleLanguage;
+  final VoidCallback onBack;
+  final bool canGoBack;
   final ValueChanged<(String, IconData, int, String)> onSelected;
   final VoidCallback onHome;
   final VoidCallback onStandards;
@@ -1540,6 +1749,16 @@ class _NavigationBar extends StatelessWidget {
                 showTagline: false,
               ),
               const SizedBox(width: 20),
+              IconButton(
+                key: const ValueKey('step-back'),
+                tooltip: isArabic ? 'رجوع خطوة' : 'Back',
+                onPressed: canGoBack ? onBack : null,
+                icon: Icon(
+                  isArabic
+                      ? Icons.arrow_forward_rounded
+                      : Icons.arrow_back_rounded,
+                ),
+              ),
               IconButton(
                 key: const ValueKey('home-dashboard'),
                 tooltip: isArabic ? 'الرئيسية' : 'Dashboard',

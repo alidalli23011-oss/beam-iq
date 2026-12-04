@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/navigation_history_controller.dart';
 import '../utils/workspace_data.dart';
 import '../widgets/workspace_actions.dart';
 
@@ -14,7 +15,14 @@ enum _ToolkitTab { bbs, concrete, masonry, checklists }
 enum _ChecklistKind { foundations, slabs, masonry }
 
 class SiteEngineerToolkitScreen extends StatefulWidget {
-  const SiteEngineerToolkitScreen({super.key});
+  const SiteEngineerToolkitScreen({
+    super.key,
+    this.initialTabIndex,
+    this.onNavigation,
+  });
+
+  final int? initialTabIndex;
+  final NavigationStepCallback? onNavigation;
 
   @override
   State<SiteEngineerToolkitScreen> createState() =>
@@ -75,6 +83,9 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialTabIndex case final index?) {
+      _tab = _ToolkitTab.values[index.clamp(0, 3).toInt()];
+    }
     try {
       final project = workspaceFromCurrentUrl();
       if (project?['tool'] == 'site_toolkit') {
@@ -394,7 +405,31 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
                 ChoiceChip(
                   label: Text(_tabName(tab)),
                   selected: _tab == tab,
-                  onSelected: (_) => setState(() => _tab = tab),
+                  onSelected: (_) {
+                    if (_tab == tab) return;
+                    final (arabic, english) = switch (tab) {
+                      _ToolkitTab.bbs => (
+                        'تفريد حديد التسليح',
+                        'Bar Bending Schedule',
+                      ),
+                      _ToolkitTab.concrete => (
+                        'مواد الخرسانة',
+                        'Concrete Materials',
+                      ),
+                      _ToolkitTab.masonry => (
+                        'الطابوق والبلوك',
+                        'Brick & Block',
+                      ),
+                      _ToolkitTab.checklists => ('قوائم التدقيق', 'Checklists'),
+                    };
+                    widget.onNavigation?.call(
+                      arabic,
+                      english,
+                      tab.index,
+                      () => setState(() => _tab = tab),
+                    );
+                    setState(() => _tab = tab);
+                  },
                   visualDensity: VisualDensity.compact,
                 ),
             ],

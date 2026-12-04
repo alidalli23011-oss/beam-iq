@@ -517,6 +517,139 @@ void main() {
     expect(find.text('Ali Mohammed Thamer'), findsOneWidget);
   });
 
+  testWidgets('breadcrumbs and step-back restore the previous lab tab', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    final materialsLab = find.textContaining('مختبر مواد البناء العملي').first;
+    await tester.ensureVisible(materialsLab);
+    await tester.tap(materialsLab);
+    await tester.pumpAndSettle();
+
+    expect(find.text('الرئيسية'), findsOneWidget);
+    expect(find.text('فحوصات الصبة بالموقع'), findsWidgets);
+    await tester.tap(find.text('الخرسانة المتصلدة').first);
+    await tester.pumpAndSettle();
+    expect(find.text('الخرسانة المتصلدة').last, findsOneWidget);
+    expect(
+      find.text('مختبر مواد البناء العملي (Construction Materials Lab)'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('step-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('فحوصات الصبة بالموقع').last, findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('step-back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const ValueKey('step-back')))
+          .onPressed,
+      isNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('back restores a selected tab after visiting another tool', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    final materialsLab = find.textContaining('مختبر مواد البناء العملي').first;
+    await tester.ensureVisible(materialsLab);
+    await tester.tap(materialsLab);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الخرسانة المتصلدة').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('محول الوحدات').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('step-back')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('مختبر مواد البناء العملي (Construction Materials Lab)'),
+      findsOneWidget,
+    );
+    expect(find.text('الخرسانة المتصلدة').last, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('system back follows the in-app navigation history', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('خواص المقاطع').first);
+    await tester.pumpAndSettle();
+    expect(
+      (tester.widget<IconButton>(find.byKey(const ValueKey('step-back'))).icon
+              as Icon)
+          .icon,
+      Icons.arrow_forward_rounded,
+    );
+    await tester.tap(find.byKey(const ValueKey('language-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Section Properties'), findsWidgets);
+    expect(
+      (tester.widget<IconButton>(find.byKey(const ValueKey('step-back'))).icon
+              as Icon)
+          .icon,
+      Icons.arrow_back_rounded,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('3D viewer back restores the previous ACI design tab', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('مصمم الخرسانة المسلحة').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الأعمدة القصيرة').first);
+    await tester.pumpAndSettle();
+    expect(find.text('مدخلات العمود القصير المقيد'), findsOneWidget);
+
+    await tester.tap(find.text('عرض التسليح ثلاثي الأبعاد'));
+    await tester.pumpAndSettle();
+    expect(find.text('مختبر الخرسانة 3D'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey('step-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('مدخلات العمود القصير المقيد'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'engineering drawing lab tabs work on a narrow light-theme screen',
     (WidgetTester tester) async {
@@ -950,7 +1083,9 @@ void main() {
     expect(find.text('مؤشر اللدونة PI = LL − PL'), findsOneWidget);
     expect(find.textContaining('منحنى الرص بروكتر'), findsOneWidget);
     expect(find.textContaining('الكثافة الجافة العظمى MDD'), findsOneWidget);
-    await tester.tap(find.text('إضافة نقطة فحص'));
+    final addTestPoint = find.text('إضافة نقطة فحص');
+    await tester.ensureVisible(addTestPoint);
+    await tester.tap(addTestPoint);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('w-5')), findsOneWidget);
 

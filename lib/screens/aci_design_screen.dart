@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/navigation_history_controller.dart';
 import '../utils/rc_design_calculations.dart';
 import '../widgets/workspace_actions.dart';
 
@@ -12,17 +13,21 @@ class AciDesignScreen extends StatefulWidget {
   const AciDesignScreen({
     super.key,
     this.initialWorkspace,
+    this.initialTabIndex = 0,
     this.initialPositiveMoment,
     this.initialNegativeMoment,
     this.initialShear,
     this.onOpen3d,
+    this.onNavigation,
   });
 
   final Map<String, dynamic>? initialWorkspace;
+  final int initialTabIndex;
   final double? initialPositiveMoment;
   final double? initialNegativeMoment;
   final double? initialShear;
-  final VoidCallback? onOpen3d;
+  final void Function(Map<String, Object?> workspace, int tabIndex)? onOpen3d;
+  final NavigationStepCallback? onNavigation;
 
   @override
   State<AciDesignScreen> createState() => _AciDesignScreenState();
@@ -455,6 +460,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   @override
   Widget build(BuildContext context) => DefaultTabController(
     length: 3,
+    initialIndex: widget.initialTabIndex.clamp(0, 2),
     child: Builder(
       builder: (context) => LabPage(
         eyebrow: _t(context, 'المرحلتان الثالثة والرابعة', 'Stages 3 and 4'),
@@ -485,7 +491,10 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                   ),
                   if (widget.onOpen3d != null)
                     OutlinedButton.icon(
-                      onPressed: widget.onOpen3d,
+                      onPressed: () => widget.onOpen3d?.call(
+                        _workspace,
+                        DefaultTabController.of(context).index,
+                      ),
                       icon: const Icon(Icons.view_in_ar_rounded),
                       label: Text(
                         _t(
@@ -501,6 +510,25 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
             const SizedBox(height: 8),
             TabBar(
               isScrollable: true,
+              onTap: (index) {
+                final tabs = DefaultTabController.of(context);
+                final arabic = switch (index) {
+                  0 => 'تصميم العتبات',
+                  1 => 'تصميم الأعمدة القصيرة',
+                  _ => 'تصميم البلاطات باتجاه واحد',
+                };
+                final english = switch (index) {
+                  0 => 'Beam Design',
+                  1 => 'Short Column Design',
+                  _ => 'One-Way Slab Design',
+                };
+                widget.onNavigation?.call(
+                  arabic,
+                  english,
+                  index,
+                  () => tabs.animateTo(index),
+                );
+              },
               tabs: [
                 Tab(
                   text: _t(
