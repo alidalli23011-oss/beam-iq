@@ -325,6 +325,7 @@ void main() {
         find.byKey(const ValueKey('mobile-lab-search')),
         'استوديو الرسم',
       );
+
       await tester.pumpAndSettle();
       await tester.tap(find.text('استوديو الرسم').last);
       await tester.pumpAndSettle();
@@ -408,6 +409,75 @@ void main() {
       }
     },
   );
+
+  testWidgets('surveying geomatics lab tabs render and switch on stage two', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الكل'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الثانية').last);
+    await tester.pumpAndSettle();
+
+    final surveying = find.textContaining('مختبر المساحة الهندسية').last;
+    await tester.ensureVisible(surveying);
+    await tester.tap(surveying);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('survey-level-profile')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('leveling-arithmetic-check')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('الحفر والردم').last);
+    await tester.pumpAndSettle();
+    expect(find.text('طريقة الشبكية · خلية مربعة/مستطيلة'), findsOneWidget);
+    expect(find.text('سمبسون المنشوري'), findsOneWidget);
+    await tester.tap(find.text('المضلعات والإحداثيات').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('survey-traverse-polygon')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('المساحة المصححة'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('language-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.text('Surveying & Geomatics Lab'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('surveying geomatics lab is usable on a mobile viewport', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mobile-stage-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المرحلة الثانية').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('mobile-lab-search')),
+      'Surveying & Geomatics',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Surveying & Geomatics Lab').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('survey-level-profile')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('2D CAD remains available when filtering stage one', (
     WidgetTester tester,

@@ -29,6 +29,7 @@ import 'screens/cad_2d_studio_screen.dart';
 import 'screens/structural_details_screen.dart';
 import 'screens/construction_materials_lab_screen.dart';
 import 'screens/direct_stiffness_beam_solver_screen.dart';
+import 'screens/surveying_geomatics_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/workspace_data.dart';
 
@@ -45,6 +46,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'خواص المقاطع': 'Section Properties',
         'مختبر مقاومة المواد ودائرة مور': 'Mechanics of Materials',
         'مختبر المساحة والتربة': 'Surveying and Soil Lab',
+        'مختبر المساحة الهندسية (Surveying & Geomatics Lab)':
+            'Surveying & Geomatics Lab',
         'مصمم الخرسانة المسلحة (RC Design — ACI 318M)': 'RC Design · ACI 318M',
         'مختبر الخرسانة 3D': '3D Concrete Lab',
         'محول الوحدات': 'Unit Converter',
@@ -300,6 +303,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       'متاح دائماً',
     ),
     ('تفاصيل التسليح القياسية', Icons.architecture_rounded, 0, 'متاح دائماً'),
+    (
+      'مختبر المساحة الهندسية (Surveying & Geomatics Lab)',
+      Icons.map_rounded,
+      2,
+      'المرحلة الثانية',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -334,6 +343,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     3 => ConstructionMaterialsLabScreen(),
     4 => MechanicsOfMaterialsScreen(),
     5 => SurveySoilScreen(),
+    24 => SurveyingGeomaticsScreen(),
     6 => AciDesignScreen(
       initialPositiveMoment: _designPositiveMoment,
       initialNegativeMoment: _designNegativeMoment,
