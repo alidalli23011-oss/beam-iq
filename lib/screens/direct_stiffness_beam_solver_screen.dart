@@ -13,7 +13,14 @@ import '../widgets/workspace_actions.dart';
 enum _BeamSystem { simplySupported, cantilever, overhanging, continuous }
 
 class DirectStiffnessBeamSolverPage extends StatefulWidget {
-  const DirectStiffnessBeamSolverPage({super.key});
+  const DirectStiffnessBeamSolverPage({super.key, this.onDesign});
+
+  final void Function(
+    double positiveMoment,
+    double negativeMoment,
+    double shear,
+  )?
+  onDesign;
 
   @override
   State<DirectStiffnessBeamSolverPage> createState() =>
@@ -496,6 +503,7 @@ class _DirectStiffnessBeamSolverPageState
       );
       return;
     }
+
     await exportCalculationPdf(
       title: _t(
         'تقرير تحليل العتبات · طريقة الصلابة المباشرة',
@@ -572,6 +580,32 @@ class _DirectStiffnessBeamSolverPageState
     );
   }
 
+  void _startConcreteDesign() {
+    final result = _result;
+    if (result == null || result.responses.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _t(
+              'أدخل بيانات صحيحة واحسب نتائج العتبة أولاً.',
+              'Enter valid beam data and calculate the analysis first.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    var positiveMoment = 0.0;
+    var negativeMoment = 0.0;
+    var maximumShear = 0.0;
+    for (final response in result.responses) {
+      positiveMoment = math.max(positiveMoment, response.momentKnM);
+      negativeMoment = math.min(negativeMoment, response.momentKnM);
+      maximumShear = math.max(maximumShear, response.shearKn.abs());
+    }
+    widget.onDesign?.call(positiveMoment, negativeMoment, maximumShear);
+  }
+
   String _stationReport(BeamResponse response) => _t(
     'المقطع x=${response.position.toStringAsFixed(3)} m: V=${response.shearKn.toStringAsFixed(3)} kN؛ M=${response.momentKnM.toStringAsFixed(3)} kN·m؛ δ=${response.deflectionMm.toStringAsFixed(3)} mm',
     'Station x=${response.position.toStringAsFixed(3)} m: V=${response.shearKn.toStringAsFixed(3)} kN; M=${response.momentKnM.toStringAsFixed(3)} kN·m; δ=${response.deflectionMm.toStringAsFixed(3)} mm',
@@ -627,6 +661,17 @@ class _DirectStiffnessBeamSolverPageState
               onPressed: _exportReport,
               icon: const Icon(Icons.picture_as_pdf_rounded),
               label: Text(_t('تصدير تقرير PDF', 'Export PDF report')),
+            ),
+            FilledButton.icon(
+              key: const ValueKey('beam-design-in-aci'),
+              onPressed: _startConcreteDesign,
+              icon: const Icon(Icons.foundation_rounded),
+              label: Text(
+                _t(
+                  'تصميم المقطع الخرساني (Design in ACI 318)',
+                  'Design concrete section (ACI 318)',
+                ),
+              ),
             ),
           ],
         ),

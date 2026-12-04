@@ -203,6 +203,40 @@ void main() {
     expect(find.textContaining('تعذر حل النظام'), findsOneWidget);
   });
 
+  testWidgets('beam extrema populate the ACI design workflow', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('beam-design-in-aci')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('مصمم الخرسانة المسلحة (RC Design — ACI 318M)'),
+      findsWidgets,
+    );
+    final positiveMoment = double.parse(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('aci-mu-positive')))
+          .controller!
+          .text,
+    );
+    final shear = double.parse(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('aci-vu')))
+          .controller!
+          .text,
+    );
+    expect(positiveMoment, greaterThan(0));
+    expect(shear, greaterThan(0));
+    expect(find.byKey(const ValueKey('rc-beam-cross-section')), findsOneWidget);
+  });
+
   testWidgets('continuous beam sample returns intermediate support reaction', (
     WidgetTester tester,
   ) async {
@@ -588,15 +622,24 @@ void main() {
     await tester.pumpAndSettle();
 
     final concreteDesign = find
-        .text('مصمم المقاطع الخرسانية المسلحة ACI 318')
+        .text('مصمم الخرسانة المسلحة (RC Design — ACI 318M)')
         .last;
     await tester.ensureVisible(concreteDesign);
     await tester.tap(concreteDesign);
     await tester.pumpAndSettle();
-    expect(find.text('العزم المسلط Mu'), findsOneWidget);
-    expect(find.textContaining('As,prov'), findsOneWidget);
-    expect(find.text('ρmin'), findsOneWidget);
-    expect(find.text('ρmax'), findsOneWidget);
+    expect(find.text('العزم الموجب Mu+'), findsOneWidget);
+    expect(find.textContaining('As,provided'), findsOneWidget);
+    expect(find.textContaining('εt ≥ 0.005'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rc-beam-cross-section')), findsOneWidget);
+
+    await tester.tap(find.text('الأعمدة القصيرة').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('φPn,max'), findsWidgets);
+    expect(find.textContaining('القضبان الطولية'), findsOneWidget);
+    await tester.tap(find.text('البلاطات باتجاه واحد').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ACI Table 7.3.1.1'), findsOneWidget);
+    expect(find.textContaining('wu = 1.2wD + 1.6wL'), findsOneWidget);
 
     final soilLab = find.text('مصنف التربة ومنحنى الرص').last;
     await tester.ensureVisible(soilLab);
@@ -617,7 +660,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('المرحلة الرابعة').last);
     await tester.pumpAndSettle();
-    expect(find.text('مصمم المقاطع الخرسانية المسلحة ACI 318'), findsNothing);
+    expect(
+      find.text('مصمم الخرسانة المسلحة (RC Design — ACI 318M)'),
+      findsWidgets,
+    );
     final foundations = find.text('هندسة الأسس وقابلية التحمل').last;
     await tester.ensureVisible(foundations);
     await tester.tap(foundations);

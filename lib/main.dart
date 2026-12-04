@@ -45,8 +45,7 @@ String _sectionLabel(String arabic, bool isArabic) {
         'خواص المقاطع': 'Section Properties',
         'مختبر مقاومة المواد ودائرة مور': 'Mechanics of Materials',
         'مختبر المساحة والتربة': 'Surveying and Soil Lab',
-        'مصمم المقاطع الخرسانية المسلحة ACI 318':
-            'Reinforced Concrete Design · ACI 318',
+        'مصمم الخرسانة المسلحة (RC Design — ACI 318M)': 'RC Design · ACI 318M',
         'مختبر الخرسانة 3D': '3D Concrete Lab',
         'محول الوحدات': 'Unit Converter',
         'خارطة المناهج': 'Curriculum Map',
@@ -79,6 +78,7 @@ String _stageLabel(int stage, bool isArabic) {
       3 => 'المرحلة الثالثة',
       4 => 'المرحلة الرابعة',
       23 => 'المرحلتان الثانية والثالثة',
+      34 => 'المرحلتان الثالثة والرابعة',
       _ => 'متاح دائماً',
     };
   }
@@ -88,6 +88,7 @@ String _stageLabel(int stage, bool isArabic) {
     3 => 'Stage 3',
     4 => 'Stage 4',
     23 => 'Stages 2 and 3',
+    34 => 'Stages 3 and 4',
     _ => 'Always available',
   };
 }
@@ -193,6 +194,9 @@ class CivilLabHome extends StatefulWidget {
 class _CivilLabHomeState extends State<CivilLabHome> {
   int _section = 0;
   int _stage = 0;
+  double? _designPositiveMoment;
+  double? _designNegativeMoment;
+  double? _designShear;
   static const _savedKey = 'civil_lab_saved_calculations';
 
   @override
@@ -234,10 +238,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     ('مختبر المساحة والتربة', Icons.terrain_rounded, 2, 'المرحلة الثانية'),
     (
-      'مصمم المقاطع الخرسانية المسلحة ACI 318',
+      'مصمم الخرسانة المسلحة (RC Design — ACI 318M)',
       Icons.foundation_rounded,
-      3,
-      'المرحلة الثالثة',
+      34,
+      'المرحلتان الثالثة والرابعة',
     ),
     ('مختبر الخرسانة 3D', Icons.view_in_ar_rounded, 4, 'المرحلة الرابعة'),
     ('محول الوحدات', Icons.swap_horiz_rounded, 0, 'متاح دائماً'),
@@ -307,6 +311,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       }
       if (s.$3 == 0) return true;
       if (s.$3 == 23) return _stage == 2 || _stage == 3;
+      if (s.$3 == 34) return _stage == 3 || _stage == 4;
       if (_stage == 3) return s.$3 == 3;
       if (_stage == 4) return s.$3 == 4;
       return s.$3 == _stage;
@@ -314,13 +319,26 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   }
 
   Widget get _body => switch (_section) {
-    0 => DirectStiffnessBeamSolverPage(),
+    0 => DirectStiffnessBeamSolverPage(
+      onDesign: (positive, negative, shear) {
+        setState(() {
+          _designPositiveMoment = positive;
+          _designNegativeMoment = negative;
+          _designShear = shear;
+          _section = 6;
+        });
+      },
+    ),
     1 => IsometricStudioScreen(),
     2 => SectionPropertiesPage(),
     3 => ConstructionMaterialsLabScreen(),
     4 => MechanicsOfMaterialsScreen(),
     5 => SurveySoilScreen(),
-    6 => AciDesignScreen(),
+    6 => AciDesignScreen(
+      initialPositiveMoment: _designPositiveMoment,
+      initialNegativeMoment: _designNegativeMoment,
+      initialShear: _designShear,
+    ),
     7 => StructuralLabScreen(),
     8 => UnitConverterPage(),
     9 => CurriculumScreen(),
@@ -356,7 +374,10 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           ? 0
           : _sections.indexOf(
               visible.firstWhere(
-                (item) => item.$3 == stage || (stage == 3 && item.$3 == 23),
+                (item) =>
+                    item.$3 == stage ||
+                    (stage == 3 && (item.$3 == 23 || item.$3 == 34)) ||
+                    (stage == 4 && item.$3 == 34),
               ),
             );
     });
@@ -933,7 +954,8 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
             _stage == 0 ||
             section.$3 == 0 ||
             section.$3 == _stage ||
-            (section.$3 == 23 && (_stage == 2 || _stage == 3));
+            (section.$3 == 23 && (_stage == 2 || _stage == 3)) ||
+            (section.$3 == 34 && (_stage == 3 || _stage == 4));
         return stageMatches &&
             (query.isEmpty ||
                 _sectionLabel(
