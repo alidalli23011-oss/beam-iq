@@ -7,6 +7,106 @@ import 'package:civil_lab/main.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('dashboard is the home screen and searches engineering tools', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
+    expect(find.text('مساحة العمل الهندسية المتكاملة'), findsOneWidget);
+    expect(find.text('مشاريعي والحسابات الأخيرة'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('dashboard-global-search')),
+      'ACI 318M',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('مصمم الخرسانة المسلحة ACI 318M'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('نتائج البحث'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('dashboard-global-search')),
+      '',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('dashboard-stage-2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
+    expect(find.textContaining('المساحة والجيوماتكس'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('standards dialog lists the supported engineering references', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المواصفات والمراجع').last);
+    await tester.pumpAndSettle();
+    for (final reference in [
+      'IQS No. 5',
+      'IQS No. 25',
+      'IQS No. 45',
+      'ACI 318M',
+      'ACI 305R',
+      'ASTM',
+    ]) {
+      expect(find.text(reference), findsWidgets);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('beam projects save locally and reopen with their input values', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _pumpBeamSolver(tester);
+    await tester.enterText(find.byKey(const ValueKey('beam-length')), '9.5');
+    await tester.tap(find.text('حفظ / مشاركة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ في مشاريعي'));
+    await tester.pumpAndSettle();
+    final nameField = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(nameField, 'First-floor roof');
+    await tester.tap(find.text('حفظ').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('home-dashboard')));
+    await tester.pumpAndSettle();
+    expect(find.text('First-floor roof'), findsOneWidget);
+    await tester.ensureVisible(find.text('First-floor roof'));
+    await tester.tap(find.text('First-floor roof'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('beam-length')))
+          .controller!
+          .text,
+      '9.5',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('theme toggle applies and persists the official light palette', (
     WidgetTester tester,
   ) async {
@@ -63,16 +163,13 @@ void main() {
       const Locale('en'),
     );
     expect(find.text('EN | AR'), findsOneWidget);
-    expect(find.text('Interactive Beam Solver'), findsOneWidget);
-    expect(find.text('System inputs'), findsOneWidget);
-    expect(find.text('Beam system'), findsOneWidget);
-    expect(find.text('Cantilever sample'), findsOneWidget);
-    expect(find.text('Continuous beam sample'), findsOneWidget);
-    expect(find.text('Numerical solution steps'), findsOneWidget);
+    expect(
+      find.text('Your complete civil engineering workspace'),
+      findsOneWidget,
+    );
+    expect(find.text('Search tools, standards, or equations…'), findsOneWidget);
     expect(find.text('مخطط العتبة'), findsNothing);
     expect(find.text('تحميل مثال جامعي'), findsNothing);
-    expect(find.text('Shear force diagram'), findsOneWidget);
-    expect(find.text('Bending moment diagram'), findsOneWidget);
     expect(tester.takeException(), isNull);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('beam_iq_language'), 'en');
@@ -200,7 +297,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('مختبر مواد البناء العملي'), findsOneWidget);
+    expect(
+      find.textContaining('مختبر مواد البناء العملي').last,
+      findsOneWidget,
+    );
     await tester.tap(find.textContaining('مختبر مواد البناء العملي').last);
     await tester.pumpAndSettle();
     expect(find.text('مختبر مواد البناء العملي'), findsOneWidget);
@@ -209,10 +309,13 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('mobile-lab-search')), '');
     await tester.enterText(
       find.byKey(const ValueKey('mobile-lab-search')),
-      '2D CAD',
+      'AutoCAD',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('2D CAD').last);
+    await tester.tap(find.textContaining('AutoCAD').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('AutoCAD 2D · DXF').last);
+    await tester.tap(find.text('AutoCAD 2D · DXF').last);
     await tester.pumpAndSettle();
 
     expect(find.text('استوديو الأوتوكاد المصغر'), findsOneWidget);
@@ -247,7 +350,7 @@ void main() {
   testWidgets(
     'renders the Arabic stiffness beam solver and solves a cantilever',
     (WidgetTester tester) async {
-      await tester.pumpWidget(const CivilLabApp());
+      await _pumpBeamSolver(tester);
       await tester.pumpAndSettle();
 
       expect(find.text('بِيم'), findsWidgets);
@@ -270,7 +373,7 @@ void main() {
   testWidgets('shows validation guidance when a load is outside the beam', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CivilLabApp());
+    await _pumpBeamSolver(tester);
     await tester.enterText(
       find.byKey(const ValueKey('beam-point-position-0')),
       '8',
@@ -288,7 +391,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const CivilLabApp());
+    await _pumpBeamSolver(tester);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('beam-design-in-aci')));
     await tester.pumpAndSettle();
@@ -322,7 +425,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const CivilLabApp());
+    await _pumpBeamSolver(tester);
     await tester.ensureVisible(find.text('مثال عتبة مستمرة'));
     await tester.tap(find.text('مثال عتبة مستمرة'));
     await tester.pumpAndSettle();
@@ -341,7 +444,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const CivilLabApp());
+    await _pumpBeamSolver(tester);
     await tester.pumpAndSettle();
     expect(find.text('محلل العتبات التفاعلي'), findsOneWidget);
     await tester.ensureVisible(find.text('مثال كابولي'));
@@ -361,16 +464,19 @@ void main() {
 
     await tester.pumpWidget(const CivilLabApp());
 
-    await tester.tap(find.text('خواص المقاطع').last);
+    await tester.tap(find.text('خواص المقاطع').first);
     await tester.pumpAndSettle();
     expect(find.text('الرسم الهندسي ومركز الثقل'), findsOneWidget);
     expect(find.text('عزم Ix'), findsOneWidget);
 
-    await tester.tap(find.text('استوديو الرسم').last);
+    await tester.tap(find.textContaining('مختبر الرسم الهندسي الشامل').last);
     await tester.pumpAndSettle();
-    expect(find.text('مختبر الرسم الهندسي الشامل'), findsOneWidget);
-    expect(find.text('مرجع أوامر AutoCAD'), findsOneWidget);
-    expect(find.text('LINE'), findsOneWidget);
+    expect(find.text('مختبر الرسم الهندسي الشامل'), findsWidgets);
+    await tester.ensureVisible(find.text('AutoCAD 2D · DXF').last);
+    await tester.tap(find.text('AutoCAD 2D · DXF').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('cad-canvas')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cad-osnap')), findsOneWidget);
 
     await tester.tap(find.text('محول الوحدات').last);
     await tester.pumpAndSettle();
@@ -400,13 +506,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('mobile-lab-search')),
-        'استوديو الرسم',
+        'مختبر الرسم الهندسي الشامل',
       );
 
       await tester.pumpAndSettle();
-      await tester.tap(find.text('استوديو الرسم').last);
+      await tester.tap(find.textContaining('مختبر الرسم الهندسي الشامل').last);
       await tester.pumpAndSettle();
-      expect(find.text('مختبر الرسم الهندسي الشامل'), findsOneWidget);
+      expect(find.text('مختبر الرسم الهندسي الشامل'), findsWidgets);
       expect(find.byKey(const ValueKey('drawing-lab-tabs')), findsOneWidget);
       expect(find.byKey(const ValueKey('studio-0-0')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -572,7 +678,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-mobile-labs')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('مختبر مواد البناء العملي'), findsOneWidget);
+    expect(
+      find.textContaining('مختبر مواد البناء العملي').last,
+      findsOneWidget,
+    );
     await tester.tap(find.textContaining('مختبر مواد البناء العملي').last);
     await tester.pumpAndSettle();
     expect(find.text('مختبر مواد البناء العملي'), findsOneWidget);
@@ -580,10 +689,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('mobile-lab-search')),
-      '2D CAD',
+      'AutoCAD',
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('2D CAD'), findsWidgets);
+    expect(find.textContaining('AutoCAD'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -597,10 +706,10 @@ void main() {
 
     await tester.pumpWidget(const CivilLabApp());
     await tester.pumpAndSettle();
-    expect(find.text('مخطط النظام الإنشائي'), findsOneWidget);
+    expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
 
     for (final section in [
-      'استوديو الرسم',
+      'مختبر الرسم الهندسي الشامل',
       'خواص المقاطع',
       'مختبر الخرسانة 3D',
       'محول الوحدات',
@@ -613,7 +722,7 @@ void main() {
         section,
       );
       await tester.pumpAndSettle();
-      final item = find.text(section).last;
+      final item = find.textContaining(section).last;
       await tester.ensureVisible(item);
       await tester.tap(item);
       await tester.pumpAndSettle();
@@ -631,7 +740,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const CivilLabApp());
-    await tester.tap(find.text('خواص المقاطع').last);
+    await tester.tap(find.text('خواص المقاطع').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('cm'));
     await tester.pumpAndSettle();
@@ -741,8 +850,11 @@ void main() {
         isNot(initialAngle),
       );
 
-      await tester.ensureVisible(find.text('مختبر المساحة والتربة').last);
-      await tester.tap(find.text('مختبر المساحة والتربة').last);
+      final surveying = find.textContaining('مختبر المساحة الهندسية').last;
+      await tester.ensureVisible(surveying);
+      await tester.tap(surveying);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('التسوية والتربة').last);
       await tester.pumpAndSettle();
       expect(find.text('جدول التسوية الهندسية الآلي'), findsOneWidget);
       expect(find.text('متوازن ✓'), findsOneWidget);
@@ -1032,4 +1144,15 @@ void main() {
       expect(find.text('0%'), findsOneWidget);
     },
   );
+}
+
+Future<void> _pumpBeamSolver(WidgetTester tester) async {
+  await tester.pumpWidget(const CivilLabApp());
+  await tester.pumpAndSettle();
+  final start = find.text('ابدأ التحليل الإنشائي');
+  if (start.evaluate().isNotEmpty) {
+    await tester.ensureVisible(start);
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+  }
 }

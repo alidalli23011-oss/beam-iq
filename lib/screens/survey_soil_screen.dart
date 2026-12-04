@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../lab_theme.dart';
+import '../widgets/workspace_actions.dart';
 
 class SurveySoilScreen extends StatefulWidget {
-  const SurveySoilScreen({super.key});
+  const SurveySoilScreen({super.key, this.initialWorkspace});
+
+  final Map<String, dynamic>? initialWorkspace;
   @override
   State<SurveySoilScreen> createState() => _SurveySoilScreenState();
 }
@@ -21,6 +24,81 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
       qu = TextEditingController(text: '450'),
       fsf = TextEditingController(text: '3');
   double n(TextEditingController c) => double.tryParse(c.text) ?? 0;
+  Map<String, Object?> get _workspace => {
+    'bm': bm.text,
+    'wet': wet.text,
+    'dry': dry.text,
+    'gamma': gamma.text,
+    'qu': qu.text,
+    'fsf': fsf.text,
+    'observations': [
+      for (final item in _observations)
+        {
+          'bs': item.bs.text,
+          'intermediate': item.intermediate.text,
+          'fs': item.fs.text,
+        },
+    ],
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final inputs = <String, TextEditingController>{
+      'bm': bm,
+      'wet': wet,
+      'dry': dry,
+      'gamma': gamma,
+      'qu': qu,
+      'fsf': fsf,
+    };
+    for (final entry in inputs.entries) {
+      if (data[entry.key] is! String) {
+        throw FormatException(
+          'Invalid surveying workspace field: ${entry.key}.',
+        );
+      }
+    }
+    final source = data['observations'];
+    if (source is! List || source.isEmpty) {
+      throw const FormatException('Invalid surveying observations.');
+    }
+    final readings = <_LevelObservation>[];
+    for (final item in source) {
+      if (item is! Map<String, dynamic> ||
+          item['bs'] is! String ||
+          item['intermediate'] is! String ||
+          item['fs'] is! String) {
+        for (final reading in readings) {
+          reading.dispose();
+        }
+        throw const FormatException('Invalid surveying observation row.');
+      }
+      readings.add(
+        _LevelObservation(
+          bs: item['bs'] as String,
+          intermediate: item['intermediate'] as String,
+          fs: item['fs'] as String,
+        ),
+      );
+    }
+    setState(() {
+      for (final entry in inputs.entries) {
+        entry.value.text = data[entry.key] as String;
+      }
+      for (final observation in _observations) {
+        observation.dispose();
+      }
+      _observations
+        ..clear()
+        ..addAll(readings);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialWorkspace case final data?) _applyWorkspace(data);
+  }
+
   List<_LevelRow?> get _levelRows {
     final benchmark = double.tryParse(bm.text);
     if (benchmark == null || !benchmark.isFinite) return const [];
@@ -174,6 +252,13 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        WorkspaceActions(
+          tool: 'survey_soil',
+          data: _workspace,
+          onImport: _applyWorkspace,
+          isArabic: true,
+        ),
+        const SizedBox(height: 8),
         const LabSectionTitle(
           title: 'جدول التسوية الهندسية الآلي',
           subtitle: 'Leveling Table · HI method',

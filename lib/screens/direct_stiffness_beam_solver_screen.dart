@@ -13,7 +13,11 @@ import '../widgets/workspace_actions.dart';
 enum _BeamSystem { simplySupported, cantilever, overhanging, continuous }
 
 class DirectStiffnessBeamSolverPage extends StatefulWidget {
-  const DirectStiffnessBeamSolverPage({super.key, this.onDesign});
+  const DirectStiffnessBeamSolverPage({
+    super.key,
+    this.onDesign,
+    this.initialWorkspace,
+  });
 
   final void Function(
     double positiveMoment,
@@ -21,6 +25,7 @@ class DirectStiffnessBeamSolverPage extends StatefulWidget {
     double shear,
   )?
   onDesign;
+  final Map<String, dynamic>? initialWorkspace;
 
   @override
   State<DirectStiffnessBeamSolverPage> createState() =>
@@ -272,9 +277,13 @@ class _DirectStiffnessBeamSolverPageState
   void initState() {
     super.initState();
     try {
-      final project = workspaceFromCurrentUrl();
-      if (project?['tool'] == 'beam_solver') {
-        _applyWorkspace(project!['data'] as Map<String, dynamic>);
+      if (widget.initialWorkspace case final workspace?) {
+        _applyWorkspace(workspace);
+      } else {
+        final project = workspaceFromCurrentUrl();
+        if (project?['tool'] == 'beam_solver') {
+          _applyWorkspace(project!['data'] as Map<String, dynamic>);
+        }
       }
     } on FormatException catch (error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -785,13 +794,19 @@ class _DirectStiffnessBeamSolverPageState
             _mainLength,
             _t('المسافة بين المساند', 'Distance between supports'),
             'm',
+            key: const ValueKey('beam-length'),
           ),
           const SizedBox(height: 8),
           _field(_overhangLeft, _t('البروز الأيسر', 'Left overhang'), 'm'),
           const SizedBox(height: 8),
           _field(_overhangRight, _t('البروز الأيمن', 'Right overhang'), 'm'),
         ] else
-          _field(_mainLength, _t('طول العتبة', 'Beam length'), 'm'),
+          _field(
+            _mainLength,
+            _t('طول العتبة', 'Beam length'),
+            'm',
+            key: const ValueKey('beam-length'),
+          ),
         const SizedBox(height: 10),
         Row(
           children: [

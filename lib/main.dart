@@ -7,7 +7,6 @@ import 'beam_language.dart';
 import 'lab_theme.dart';
 import 'screens/about_screen.dart';
 import 'screens/structural_lab_screen.dart';
-import 'screens/isometric_studio_screen.dart';
 import 'screens/section_properties_screen.dart';
 import 'screens/unit_converter_screen.dart';
 import 'screens/mechanics_of_materials_screen.dart';
@@ -29,8 +28,11 @@ import 'screens/cad_2d_studio_screen.dart';
 import 'screens/structural_details_screen.dart';
 import 'screens/construction_materials_lab_screen.dart';
 import 'screens/direct_stiffness_beam_solver_screen.dart';
-import 'screens/surveying_geomatics_screen.dart';
+import 'screens/survey_workspace_screen.dart';
+import 'screens/engineering_dashboard.dart';
+import 'screens/drawing_workspace_screen.dart';
 import 'widgets/beam_logo.dart';
+import 'utils/local_projects.dart';
 import 'utils/workspace_data.dart';
 
 String _sectionLabel(String arabic, bool isArabic) {
@@ -43,6 +45,8 @@ String _sectionLabel(String arabic, bool isArabic) {
   return const {
         'محلل العتبات': 'Beam Solver',
         'استوديو الرسم': 'Comprehensive Engineering Drawing Lab',
+        'مختبر الرسم الهندسي الشامل (5 تبويبات + AutoCAD DXF)':
+            'Comprehensive Engineering Drawing Lab · AutoCAD DXF',
         'خواص المقاطع': 'Section Properties',
         'مختبر مقاومة المواد ودائرة مور': 'Mechanics of Materials',
         'مختبر المساحة والتربة': 'Surveying and Soil Lab',
@@ -82,6 +86,7 @@ String _stageLabel(int stage, bool isArabic) {
       4 => 'المرحلة الرابعة',
       23 => 'المرحلتان الثانية والثالثة',
       34 => 'المرحلتان الثالثة والرابعة',
+      5 => 'المهندس الميداني',
       _ => 'متاح دائماً',
     };
   }
@@ -92,12 +97,14 @@ String _stageLabel(int stage, bool isArabic) {
     4 => 'Stage 4',
     23 => 'Stages 2 and 3',
     34 => 'Stages 3 and 4',
+    5 => 'Field engineer',
     _ => 'Always available',
   };
 }
 
 bool _isAvailableAtStage(int toolStage, int selectedStage) {
   if (selectedStage == 0 || toolStage == 0) return true;
+  if (selectedStage == 5) return false;
   if (toolStage == 23) return selectedStage == 2 || selectedStage == 3;
   if (toolStage == 34) return selectedStage == 3 || selectedStage == 4;
   return toolStage == selectedStage;
@@ -202,8 +209,9 @@ class CivilLabHome extends StatefulWidget {
 }
 
 class _CivilLabHomeState extends State<CivilLabHome> {
-  int _section = 0;
+  int _section = -1;
   int _stage = 0;
+  SavedProject? _pendingProject;
   double? _designPositiveMoment;
   double? _designNegativeMoment;
   double? _designShear;
@@ -214,12 +222,8 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     super.initState();
     try {
       final project = workspaceFromCurrentUrl();
-      _section = switch (project?['tool']) {
-        'beam_solver' => 0,
-        'site_toolkit' => 21,
-        'site_estimator' => 13,
-        _ => 0,
-      };
+      final projectTool = project?['tool'];
+      if (projectTool is String) _section = _sectionForProject(projectTool);
     } on FormatException catch (error) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -232,7 +236,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
 
   static const _sections = <(String, IconData, int, String)>[
     ('محلل العتبات', Icons.show_chart_rounded, 1, 'المرحلة الأولى'),
-    ('استوديو الرسم', Icons.draw_rounded, 1, 'المرحلة الأولى'),
+    (
+      'مختبر الرسم الهندسي الشامل (5 تبويبات + AutoCAD DXF)',
+      Icons.draw_rounded,
+      1,
+      'المرحلة الأولى',
+    ),
     ('خواص المقاطع', Icons.category_rounded, 1, 'المرحلة الأولى'),
     (
       'مختبر مواد البناء العملي (Construction Materials Lab)',
@@ -319,13 +328,37 @@ class _CivilLabHomeState extends State<CivilLabHome> {
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
-    return _sections
-        .where((section) => _isAvailableAtStage(section.$3, _stage))
-        .toList();
+    return _sections.where((section) {
+      final index = _sections.indexOf(section);
+      if (index == 5 || index == 22) return false;
+      if (_stage == 5) {
+        return const {12, 13, 15, 16, 18, 21, 24}.contains(index);
+      }
+      return _isAvailableAtStage(section.$3, _stage);
+    }).toList();
   }
 
   Widget get _body => switch (_section) {
+    -1 => EngineeringDashboard(
+      key: const ValueKey('engineering-dashboard'),
+      isArabic: widget.isArabic,
+      selectedStage: _stage,
+      onStageChanged: (stage) => setState(() {
+        _stage = stage;
+        _section = -1;
+      }),
+      onSelectTool: (index) => setState(() {
+        _section = index;
+        _pendingProject = null;
+      }),
+      onOpenProject: _openSavedProject,
+      onShowStandards: _showStandards,
+    ),
     0 => DirectStiffnessBeamSolverPage(
+      key: ValueKey('beam-workspace-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'beam_solver'
+          ? _pendingProject!.data
+          : null,
       onDesign: (positive, negative, shear) {
         setState(() {
           _designPositiveMoment = positive;
@@ -335,16 +368,39 @@ class _CivilLabHomeState extends State<CivilLabHome> {
         });
       },
     ),
-    1 => IsometricStudioScreen(),
+    1 => DrawingWorkspaceScreen(),
     2 => SectionPropertiesPage(),
-    3 => ConstructionMaterialsLabScreen(),
+    3 => ConstructionMaterialsLabScreen(
+      key: ValueKey('materials-workspace-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'construction_materials'
+          ? _pendingProject!.data
+          : null,
+    ),
     4 => MechanicsOfMaterialsScreen(),
-    5 => SurveySoilScreen(),
-    24 => SurveyingGeomaticsScreen(),
+    5 => SurveySoilScreen(
+      key: ValueKey('survey-workspace-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'survey_soil'
+          ? _pendingProject!.data
+          : null,
+    ),
+    24 => SurveyWorkspaceScreen(
+      key: ValueKey('survey-geomatics-${_pendingProject?.id ?? 'new'}'),
+      initialLevelingWorkspace: _pendingProject?.tool == 'survey_soil'
+          ? _pendingProject!.data
+          : null,
+    ),
     6 => AciDesignScreen(
+      key: ValueKey('aci-workspace-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'aci_design'
+          ? _pendingProject!.data
+          : null,
       initialPositiveMoment: _designPositiveMoment,
       initialNegativeMoment: _designNegativeMoment,
       initialShear: _designShear,
+      onOpen3d: () => setState(() {
+        _pendingProject = null;
+        _section = 7;
+      }),
     ),
     7 => StructuralLabScreen(),
     8 => UnitConverterPage(),
@@ -373,22 +429,103 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     _ => 0,
   };
 
+  static int _sectionForProject(String tool) => switch (tool) {
+    'beam_solver' => 0,
+    'aci_design' => 6,
+    'survey_soil' => 24,
+    'construction_materials' => 3,
+    'site_toolkit' => 21,
+    'site_estimator' => 13,
+    _ => -1,
+  };
+
+  void _openSavedProject(SavedProject project) {
+    final section = _sectionForProject(project.tool);
+    if (section < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.isArabic
+                ? 'هذا المشروع مرتبط بأداة غير مدعومة حالياً.'
+                : 'This project belongs to an unsupported tool.',
+          ),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _pendingProject = project;
+      _section = section;
+    });
+  }
+
   void _selectStage(int stage) {
     setState(() {
       _stage = stage;
-      final visible = _visibleSections;
-      _section = stage == 0
-          ? 0
-          : _sections.indexOf(
-              visible.firstWhere(
-                (item) =>
-                    item.$3 == stage ||
-                    (stage == 3 && (item.$3 == 23 || item.$3 == 34)) ||
-                    (stage == 4 && item.$3 == 34),
-              ),
-            );
+      _section = -1;
+      _pendingProject = null;
     });
   }
+
+  Future<void> _showStandards() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: Icon(Icons.verified_rounded, color: LabColors.teal),
+      title: Text(
+        widget.isArabic
+            ? 'المراجع والمواصفات المعتمدة'
+            : 'Standards & References',
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _StandardReference(
+              'IQS No. 5',
+              widget.isArabic ? 'الإسمنت البورتلاندي' : 'Portland cement',
+            ),
+            _StandardReference(
+              'IQS No. 25',
+              widget.isArabic
+                  ? 'الماء المستخدم في الخرسانة'
+                  : 'Water for concrete',
+            ),
+            _StandardReference(
+              'IQS No. 45',
+              widget.isArabic
+                  ? 'الركام المستخدم في الخرسانة'
+                  : 'Aggregate for concrete',
+            ),
+            _StandardReference(
+              'ACI 318M',
+              widget.isArabic
+                  ? 'متطلبات كود الخرسانة الإنشائية'
+                  : 'Structural concrete code requirements',
+            ),
+            _StandardReference(
+              'ACI 305R',
+              widget.isArabic
+                  ? 'صب الخرسانة في الطقس الحار'
+                  : 'Hot weather concreting guide',
+            ),
+            _StandardReference(
+              'ASTM',
+              widget.isArabic
+                  ? 'طرق الاختبار القياسية ذات الصلة'
+                  : 'Applicable standard test methods',
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.isArabic ? 'إغلاق' : 'Close'),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _openMobileLabPicker() async {
     await showModalBottomSheet<void>(
@@ -466,6 +603,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                       _openMobileLabPicker();
                     } else {
                       setState(() {
+                        _pendingProject = null;
                         _section = switch (destination) {
                           1 => 21,
                           2 => 8,
@@ -491,12 +629,14 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                   children: [
                     if (showSidebar)
                       _SideNavigation(
-                        selectedIndex: _visibleSections.indexOf(
-                          _sections[_section],
-                        ),
+                        selectedIndex: _section < 0
+                            ? -1
+                            : _visibleSections.indexOf(_sections[_section]),
                         sections: _visibleSections,
-                        onSelected: (item) =>
-                            setState(() => _section = _sections.indexOf(item)),
+                        onSelected: (item) => setState(() {
+                          _section = _sections.indexOf(item);
+                          _pendingProject = null;
+                        }),
                         stage: _stage,
                         onStageChanged: _selectStage,
                         isArabic: widget.isArabic,
@@ -513,6 +653,11 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                               onToggleTheme: widget.onToggleTheme,
                               isArabic: widget.isArabic,
                               onToggleLanguage: widget.onToggleLanguage,
+                              onHome: () => setState(() {
+                                _section = -1;
+                                _pendingProject = null;
+                              }),
+                              onStandards: _showStandards,
                             )
                           else if (!showSidebar)
                             Padding(
@@ -570,6 +715,14 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                                           : 'Stage 4',
                                     ),
                                   ),
+                                  DropdownMenuItem(
+                                    value: 5,
+                                    child: Text(
+                                      widget.isArabic
+                                          ? 'المهندس الميداني'
+                                          : 'Field engineer',
+                                    ),
+                                  ),
                                 ],
                                 onChanged: (value) {
                                   if (value != null) _selectStage(value);
@@ -578,18 +731,26 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                             ),
                           if (!isMobile)
                             _NavigationBar(
-                              selectedIndex: _visibleSections.indexOf(
-                                _sections[_section],
-                              ),
+                              selectedIndex: _section < 0
+                                  ? -1
+                                  : _visibleSections.indexOf(
+                                      _sections[_section],
+                                    ),
                               sections: _visibleSections,
                               showTabs: !showSidebar,
                               lightMode: widget.lightMode,
                               onToggleTheme: widget.onToggleTheme,
                               isArabic: widget.isArabic,
                               onToggleLanguage: widget.onToggleLanguage,
-                              onSelected: (item) => setState(
-                                () => _section = _sections.indexOf(item),
-                              ),
+                              onHome: () => setState(() {
+                                _section = -1;
+                                _pendingProject = null;
+                              }),
+                              onStandards: _showStandards,
+                              onSelected: (item) => setState(() {
+                                _section = _sections.indexOf(item);
+                                _pendingProject = null;
+                              }),
                             ),
                           Expanded(
                             child: AnimatedSwitcher(
@@ -673,10 +834,13 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                     if (nameController.text.trim().isEmpty) return;
                     final prefs = await SharedPreferences.getInstance();
                     final items = prefs.getStringList(_savedKey) ?? <String>[];
+                    final toolName = _section < 0
+                        ? (widget.isArabic ? 'لوحة القيادة' : 'Dashboard')
+                        : _sections[_section].$1;
                     items.add(
                       jsonEncode({
                         'name': nameController.text.trim(),
-                        'tool': _sections[_section].$1,
+                        'tool': toolName,
                         'savedAt': DateTime.now().toIso8601String(),
                       }),
                     );
@@ -776,6 +940,8 @@ class _MobileHeader extends StatelessWidget {
     required this.onToggleTheme,
     required this.isArabic,
     required this.onToggleLanguage,
+    required this.onHome,
+    required this.onStandards,
   });
 
   final int stage;
@@ -785,6 +951,8 @@ class _MobileHeader extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isArabic;
   final VoidCallback onToggleLanguage;
+  final VoidCallback onHome;
+  final VoidCallback onStandards;
 
   @override
   Widget build(BuildContext context) {
@@ -832,6 +1000,12 @@ class _MobileHeader extends StatelessWidget {
                     key: ValueKey(lightMode),
                   ),
                 ),
+              ),
+              IconButton(
+                key: const ValueKey('home-dashboard'),
+                tooltip: isArabic ? 'الرئيسية' : 'Dashboard',
+                onPressed: onHome,
+                icon: const Icon(Icons.home_rounded),
               ),
               TextButton(
                 key: const ValueKey('language-toggle'),
@@ -894,6 +1068,10 @@ class _MobileHeader extends StatelessWidget {
                         value: index,
                         child: Text(_stageLabel(index, isArabic)),
                       ),
+                    DropdownMenuItem(
+                      value: 5,
+                      child: Text(_stageLabel(5, isArabic)),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) onStageChanged(value);
@@ -957,7 +1135,12 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
     builder: (context, scrollController) {
       final query = _search.text.trim().toLowerCase();
       final sections = widget.sections.where((section) {
-        return _isAvailableAtStage(section.$3, _stage) &&
+        final toolIndex = widget.sections.indexOf(section);
+        if (toolIndex == 5 || toolIndex == 22) return false;
+        final stageMatches = _stage == 5
+            ? const {0, 12, 13, 15, 16, 18, 21, 24}.contains(toolIndex)
+            : _isAvailableAtStage(section.$3, _stage);
+        return stageMatches &&
             (query.isEmpty ||
                 _sectionLabel(
                   section.$1,
@@ -1205,6 +1388,7 @@ class _SideNavigation extends StatelessWidget {
                   value: stage,
                   child: Text(_stageLabel(stage, isArabic)),
                 ),
+              DropdownMenuItem(value: 5, child: Text(_stageLabel(5, isArabic))),
             ],
             onChanged: (v) {
               if (v != null) onStageChanged(v);
@@ -1317,6 +1501,8 @@ class _NavigationBar extends StatelessWidget {
     required this.isArabic,
     required this.onToggleLanguage,
     required this.onSelected,
+    required this.onHome,
+    required this.onStandards,
   });
 
   final int selectedIndex;
@@ -1327,6 +1513,8 @@ class _NavigationBar extends StatelessWidget {
   final bool isArabic;
   final VoidCallback onToggleLanguage;
   final ValueChanged<(String, IconData, int, String)> onSelected;
+  final VoidCallback onHome;
+  final VoidCallback onStandards;
 
   @override
   Widget build(BuildContext context) {
@@ -1348,6 +1536,19 @@ class _NavigationBar extends StatelessWidget {
                 showTagline: false,
               ),
               const SizedBox(width: 20),
+              IconButton(
+                key: const ValueKey('home-dashboard'),
+                tooltip: isArabic ? 'الرئيسية' : 'Dashboard',
+                onPressed: onHome,
+                icon: const Icon(Icons.home_rounded),
+              ),
+              IconButton(
+                tooltip: isArabic
+                    ? 'المراجع والمواصفات'
+                    : 'Standards & references',
+                onPressed: onStandards,
+                icon: const Icon(Icons.verified_outlined),
+              ),
               IconButton(
                 key: const ValueKey('theme-toggle'),
                 tooltip: lightMode
@@ -1474,6 +1675,23 @@ class _NavigationBar extends StatelessWidget {
                     ],
                   ),
                 ),
+              if (MediaQuery.sizeOf(context).width > 1100)
+                Container(
+                  margin: const EdgeInsetsDirectional.only(start: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LabColors.surfaceRaised,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: LabColors.border),
+                  ),
+                  child: const LtrText(
+                    'SI · kN · m · MPa',
+                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1514,4 +1732,19 @@ class _NavButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StandardReference extends StatelessWidget {
+  const _StandardReference(this.code, this.title);
+
+  final String code;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(Icons.verified_outlined, color: LabColors.teal),
+    title: LtrText(code, style: const TextStyle(fontWeight: FontWeight.w800)),
+    subtitle: Text(title),
+  );
 }

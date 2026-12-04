@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../utils/download_text.dart';
+import '../utils/local_projects.dart';
 import '../utils/workspace_data.dart';
 import '../utils/workspace_io.dart';
 
@@ -36,6 +37,10 @@ class WorkspaceActions extends StatelessWidget {
       onSelected: (action) => _run(context, action),
       itemBuilder: (context) => [
         PopupMenuItem(
+          value: 'local',
+          child: Text(isArabic ? 'حفظ في مشاريعي' : 'Save to My Projects'),
+        ),
+        PopupMenuItem(
           value: 'share',
           child: Text(isArabic ? 'نسخ رابط المشاركة' : 'Copy share link'),
         ),
@@ -59,6 +64,24 @@ class WorkspaceActions extends StatelessWidget {
   Future<void> _run(BuildContext context, String action) async {
     try {
       switch (action) {
+        case 'local':
+          final name = await showDialog<String>(
+            context: context,
+            builder: (_) => _SaveProjectDialog(isArabic: isArabic),
+          );
+          if (name == null) return;
+          if (name.trim().isEmpty) {
+            throw const FormatException('Project name cannot be empty.');
+          }
+          await saveLocalProject(name: name.trim(), tool: tool, data: data);
+          if (context.mounted) {
+            _showMessage(
+              context,
+              isArabic
+                  ? 'حُفظ المشروع على هذا الجهاز'
+                  : 'Project saved locally',
+            );
+          }
         case 'share':
           final uri = Uri.base.replace(
             queryParameters: {
@@ -112,4 +135,50 @@ class WorkspaceActions extends StatelessWidget {
       SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
+}
+
+class _SaveProjectDialog extends StatefulWidget {
+  const _SaveProjectDialog({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  State<_SaveProjectDialog> createState() => _SaveProjectDialogState();
+}
+
+class _SaveProjectDialogState extends State<_SaveProjectDialog> {
+  final _nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.isArabic ? 'حفظ في مشاريعي' : 'Save to My Projects'),
+    content: TextField(
+      controller: _nameController,
+      autofocus: true,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        labelText: widget.isArabic ? 'اسم المشروع' : 'Project name',
+        hintText: widget.isArabic
+            ? 'مثال: تصميم سقف الطابق الأول'
+            : 'e.g. First-floor slab design',
+      ),
+      onSubmitted: (value) => Navigator.pop(context, value),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.isArabic ? 'إلغاء' : 'Cancel'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _nameController.text),
+        child: Text(widget.isArabic ? 'حفظ' : 'Save'),
+      ),
+    ],
+  );
 }

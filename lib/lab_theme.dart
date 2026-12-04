@@ -480,7 +480,9 @@ class LtrText extends StatelessWidget {
         textAlign: textAlign,
         maxLines: maxLines,
         overflow: maxLines == null ? null : TextOverflow.ellipsis,
-        style: style,
+        style: _isMathematicalNotation(text)
+            ? const TextStyle(fontFamily: 'monospace').merge(style)
+            : style,
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../widgets/workspace_actions.dart';
 
 enum _MaterialsTab { field, hardened, cement, brick, sieve }
 
@@ -21,7 +22,9 @@ enum _HammerAngle { horizontal, downward, upward }
 enum _Efflorescence { nil, slight, moderate, heavy }
 
 class ConstructionMaterialsLabScreen extends StatefulWidget {
-  const ConstructionMaterialsLabScreen({super.key});
+  const ConstructionMaterialsLabScreen({super.key, this.initialWorkspace});
+
+  final Map<String, dynamic>? initialWorkspace;
 
   @override
   State<ConstructionMaterialsLabScreen> createState() =>
@@ -76,6 +79,71 @@ class _ConstructionMaterialsLabScreenState
   _HammerAngle _hammerAngle = _HammerAngle.horizontal;
   _Efflorescence _efflorescence = _Efflorescence.nil;
   int _element = 0;
+
+  Map<String, Object?> get _workspace => {
+    for (var index = 0; index < _allControllers.length; index++)
+      'input$index': _allControllers[index].text,
+    'tab': _tab.name,
+    'slumpShape': _slumpShape.name,
+    'specimenShape': _specimenShape.name,
+    'testAge': _testAge.name,
+    'hammerAngle': _hammerAngle.name,
+    'efflorescence': _efflorescence.name,
+    'element': _element,
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final controllers = _allControllers;
+    for (var index = 0; index < controllers.length; index++) {
+      if (data['input$index'] is! String) {
+        throw FormatException(
+          'Invalid materials workspace field: input$index.',
+        );
+      }
+    }
+    final tab = data['tab'];
+    final slumpShape = data['slumpShape'];
+    final specimenShape = data['specimenShape'];
+    final testAge = data['testAge'];
+    final hammerAngle = data['hammerAngle'];
+    final efflorescence = data['efflorescence'];
+    final element = data['element'];
+    if (tab is! String ||
+        slumpShape is! String ||
+        specimenShape is! String ||
+        testAge is! String ||
+        hammerAngle is! String ||
+        efflorescence is! String ||
+        element is! int ||
+        element < 0 ||
+        element > 3) {
+      throw const FormatException('Invalid materials workspace options.');
+    }
+    final parsedTab = _MaterialsTab.values.byName(tab);
+    final parsedSlumpShape = _SlumpShape.values.byName(slumpShape);
+    final parsedSpecimenShape = _SpecimenShape.values.byName(specimenShape);
+    final parsedTestAge = _TestAge.values.byName(testAge);
+    final parsedHammerAngle = _HammerAngle.values.byName(hammerAngle);
+    final parsedEfflorescence = _Efflorescence.values.byName(efflorescence);
+    setState(() {
+      for (var index = 0; index < controllers.length; index++) {
+        controllers[index].text = data['input$index'] as String;
+      }
+      _tab = parsedTab;
+      _slumpShape = parsedSlumpShape;
+      _specimenShape = parsedSpecimenShape;
+      _testAge = parsedTestAge;
+      _hammerAngle = parsedHammerAngle;
+      _efflorescence = parsedEfflorescence;
+      _element = element;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialWorkspace case final data?) _applyWorkspace(data);
+  }
 
   List<TextEditingController> get _allControllers => [
     _slump,
@@ -258,6 +326,12 @@ class _ConstructionMaterialsLabScreenState
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        WorkspaceActions(
+          tool: 'construction_materials',
+          data: _workspace,
+          onImport: _applyWorkspace,
+          isArabic: context.isBeamArabic,
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.icon(

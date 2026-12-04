@@ -6,18 +6,23 @@ import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
 import '../utils/rc_design_calculations.dart';
+import '../widgets/workspace_actions.dart';
 
 class AciDesignScreen extends StatefulWidget {
   const AciDesignScreen({
     super.key,
+    this.initialWorkspace,
     this.initialPositiveMoment,
     this.initialNegativeMoment,
     this.initialShear,
+    this.onOpen3d,
   });
 
+  final Map<String, dynamic>? initialWorkspace;
   final double? initialPositiveMoment;
   final double? initialNegativeMoment;
   final double? initialShear;
+  final VoidCallback? onOpen3d;
 
   @override
   State<AciDesignScreen> createState() => _AciDesignScreenState();
@@ -60,9 +65,99 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   double _value(TextEditingController c, [double fallback = 0]) =>
       double.tryParse(c.text.trim()) ?? fallback;
 
+  Map<String, Object?> get _workspace => {
+    'beamWidth': _beamWidth.text,
+    'beamDepth': _beamDepth.text,
+    'beamCover': _beamCover.text,
+    'beamFc': _beamFc.text,
+    'beamFy': _beamFy.text,
+    'beamMuPositive': _beamMuPositive.text,
+    'beamMuNegative': _beamMuNegative.text,
+    'beamVu': _beamVu.text,
+    'columnWidth': _columnWidth.text,
+    'columnDepth': _columnDepth.text,
+    'columnPu': _columnPu.text,
+    'columnFc': _columnFc.text,
+    'columnFy': _columnFy.text,
+    'slabSpan': _slabSpan.text,
+    'slabThickness': _slabThickness.text,
+    'slabDead': _slabDead.text,
+    'slabLive': _slabLive.text,
+    'slabFc': _slabFc.text,
+    'slabFy': _slabFy.text,
+    'slabCover': _slabCover.text,
+    'mainDiameter': _mainDiameter,
+    'stirrupDiameter': _stirrupDiameter,
+    'columnBarDiameter': _columnBarDiameter,
+    'columnTieDiameter': _columnTieDiameter,
+    'slabMainDiameter': _slabMainDiameter,
+    'slabDistributionDiameter': _slabDistributionDiameter,
+    'slabSupport': _slabSupport,
+    'circularColumn': _circularColumn,
+  };
+
+  Future<void> _applyWorkspace(Map<String, dynamic> data) async {
+    final controllerEntries = <String, TextEditingController>{
+      'beamWidth': _beamWidth,
+      'beamDepth': _beamDepth,
+      'beamCover': _beamCover,
+      'beamFc': _beamFc,
+      'beamFy': _beamFy,
+      'beamMuPositive': _beamMuPositive,
+      'beamMuNegative': _beamMuNegative,
+      'beamVu': _beamVu,
+      'columnWidth': _columnWidth,
+      'columnDepth': _columnDepth,
+      'columnPu': _columnPu,
+      'columnFc': _columnFc,
+      'columnFy': _columnFy,
+      'slabSpan': _slabSpan,
+      'slabThickness': _slabThickness,
+      'slabDead': _slabDead,
+      'slabLive': _slabLive,
+      'slabFc': _slabFc,
+      'slabFy': _slabFy,
+      'slabCover': _slabCover,
+    };
+    for (final entry in controllerEntries.entries) {
+      if (data[entry.key] is! String) {
+        throw FormatException('Invalid ACI workspace field: ${entry.key}.');
+      }
+    }
+    double readNumber(String key) {
+      final value = data[key];
+      if (value is! num || !value.isFinite) {
+        throw FormatException('Invalid ACI workspace field: $key.');
+      }
+      return value.toDouble();
+    }
+
+    final support = data['slabSupport'];
+    final circular = data['circularColumn'];
+    if (support is! int || support < 0 || support > 3 || circular is! bool) {
+      throw const FormatException('Invalid ACI workspace options.');
+    }
+    setState(() {
+      for (final entry in controllerEntries.entries) {
+        entry.value.text = data[entry.key] as String;
+      }
+      _mainDiameter = readNumber('mainDiameter');
+      _stirrupDiameter = readNumber('stirrupDiameter');
+      _columnBarDiameter = readNumber('columnBarDiameter');
+      _columnTieDiameter = readNumber('columnTieDiameter');
+      _slabMainDiameter = readNumber('slabMainDiameter');
+      _slabDistributionDiameter = readNumber('slabDistributionDiameter');
+      _slabSupport = support;
+      _circularColumn = circular;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    if (widget.initialWorkspace case final data?) {
+      _applyWorkspace(data);
+    }
     if (widget.initialPositiveMoment?.isFinite == true) {
       _beamMuPositive.text = widget.initialPositiveMoment!
           .abs()
@@ -376,6 +471,33 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         icon: Icons.foundation_rounded,
         child: Column(
           children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  WorkspaceActions(
+                    tool: 'aci_design',
+                    data: _workspace,
+                    onImport: _applyWorkspace,
+                    isArabic: context.isBeamArabic,
+                  ),
+                  if (widget.onOpen3d != null)
+                    OutlinedButton.icon(
+                      onPressed: widget.onOpen3d,
+                      icon: const Icon(Icons.view_in_ar_rounded),
+                      label: Text(
+                        _t(
+                          context,
+                          'عرض التسليح ثلاثي الأبعاد',
+                          'Open 3D rebar viewer',
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: 8),
             TabBar(
               isScrollable: true,
