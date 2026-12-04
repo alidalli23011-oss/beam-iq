@@ -69,6 +69,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('engineering text and math typography use local font families', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<MaterialApp>(find.byType(MaterialApp))
+          .theme!
+          .textTheme
+          .bodyMedium!
+          .fontFamily,
+      'Cairo',
+    );
+    await tester.tap(find.byTooltip('ورقة القوانين ودفتر الحسابات'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data?.startsWith('ΣF = 0') == true &&
+            widget.style?.fontFamily == 'JetBrainsMono',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('beam projects save locally and reopen with their input values', (
     WidgetTester tester,
   ) async {

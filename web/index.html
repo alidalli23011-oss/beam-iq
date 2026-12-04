@@ -63,6 +63,35 @@
       line-height: 1.8;
       text-align: right;
     }
+    .beam-pwa-notice {
+      position: fixed;
+      z-index: 2147483647;
+      inset-inline: 12px;
+      width: fit-content;
+      max-width: min(520px, calc(100vw - 24px));
+      margin-inline: auto;
+      padding: 11px 16px;
+      border: 1px solid rgba(53, 216, 242, .38);
+      border-radius: 14px;
+      color: #e7f2fc;
+      background: #0b1a2b;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .28);
+      font: 600 13px/1.6 system-ui, sans-serif;
+      text-align: center;
+    }
+    #beam-offline-notice { top: max(12px, env(safe-area-inset-top)); }
+    #beam-update-notice { bottom: max(16px, env(safe-area-inset-bottom)); }
+    .beam-pwa-notice[hidden] { display: none; }
+    .beam-pwa-notice button {
+      margin-inline-start: 10px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: #07111f;
+      background: #35d8f2;
+      font: inherit;
+      cursor: pointer;
+    }
   </style>
 
   <!-- iOS meta tags & icons -->
@@ -79,6 +108,18 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="beam-offline-notice" class="beam-pwa-notice" role="status" dir="auto" hidden>
+    <span lang="ar" dir="rtl">وضع العمل بدون إنترنت</span> |
+    <span lang="en" dir="ltr">Offline Mode</span>
+  </div>
+  <div id="beam-update-notice" class="beam-pwa-notice" role="status" aria-live="polite" dir="auto" hidden>
+    <span lang="ar" dir="rtl">يتوفر تحديث جديد للمنصة</span> |
+    <span lang="en" dir="ltr">New update available</span>
+    <button id="beam-update-button" type="button">
+      <span lang="ar" dir="rtl">اضغط للتحديث</span> |
+      <span lang="en" dir="ltr">Refresh</span>
+    </button>
+  </div>
   <main id="seo-content" lang="ar" dir="rtl">
     <h1>بِيم | BEAM - مختبر الهندسة المدنية</h1>
     <p>
@@ -117,34 +158,63 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>
-    (async function () {
-      try {
-        if ('serviceWorker' in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(registrations.map((registration) => registration.unregister()));
-        }
-        if ('caches' in window) {
-          const flutterCaches = new Set([
-            'flutter-app-cache',
-            'flutter-temp-cache',
-            'flutter-app-manifest',
-          ]);
-          const cacheNames = await caches.keys();
-          await Promise.all(
-            cacheNames
-              .filter((name) => flutterCaches.has(name))
-              .map((name) => caches.delete(name)),
-          );
-        }
-      } catch (error) {
-        console.warn('Unable to clear legacy Flutter offline caches:', error);
-      }
+    (() => {
+      const offlineNotice = document.getElementById('beam-offline-notice');
+      const updateNotice = document.getElementById('beam-update-notice');
+      const updateButton = document.getElementById('beam-update-button');
+      let registration;
+      let hadController = Boolean(navigator.serviceWorker?.controller);
 
-      const bootstrap = document.createElement('script');
-      bootstrap.src = 'flutter_bootstrap.js';
-      bootstrap.async = true;
-      document.body.appendChild(bootstrap);
+      const updateOfflineStatus = () => {
+        offlineNotice.hidden = navigator.onLine;
+      };
+      window.addEventListener('online', updateOfflineStatus);
+      window.addEventListener('offline', updateOfflineStatus);
+      updateOfflineStatus();
+
+      const showUpdateNotice = () => {
+        updateNotice.hidden = false;
+      };
+      updateButton.addEventListener('click', () => {
+        if (!registration || !registration.waiting) return;
+        registration.waiting.postMessage({type: 'SKIP_WAITING'});
+      });
+      navigator.serviceWorker?.addEventListener('controllerchange', () => {
+        if (hadController) window.location.reload();
+        hadController = true;
+      });
+
+      if ('serviceWorker' in navigator) {
+        const workerUrl = new URL('smart_offline_worker.js', document.baseURI);
+        navigator.serviceWorker.register(workerUrl, {updateViaCache: 'none'})
+          .then((activeRegistration) => {
+            registration = activeRegistration;
+            if (registration.waiting && navigator.serviceWorker.controller) {
+              showUpdateNotice();
+            }
+            registration.addEventListener('updatefound', () => {
+              const installing = registration.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' &&
+                    navigator.serviceWorker.controller) {
+                  showUpdateNotice();
+                }
+              });
+            });
+            const checkForUpdate = () => {
+              if (navigator.onLine) registration.update().catch((error) =>
+                console.warn('Could not check for a BEAM update:', error));
+            };
+            checkForUpdate();
+            window.addEventListener('focus', checkForUpdate);
+            window.addEventListener('online', checkForUpdate);
+            window.setInterval(checkForUpdate, 60 * 60 * 1000);
+          })
+          .catch((error) => console.warn('BEAM offline support could not start:', error));
+      }
     })();
   </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

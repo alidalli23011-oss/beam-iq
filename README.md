@@ -40,6 +40,13 @@ https://beam-iq.pages.dev/
   تعليمية للهندسة المدنية.
 - **واجهة عربية وإنكليزية:** تبديل فوري للغة واتجاه العرض مع حفظ الاختيار،
   وتصميم متجاوب للوضع الداكن والنهاري الرسمي.
+- **العمل دون اتصال:** يحفظ تطبيق الويب ملفات الإصدار والخطوط والأيقونات محلياً
+  بعد أول زيارة متصلة، بما في ذلك محرك CanvasKit المحلي؛ تُحدّث الصفحات
+  الرئيسية ورقم الإصدار عبر الشبكة أولاً،
+  ويظهر تنبيه لإعادة التحميل عند توفر إصدار جديد. يتطلب تجهيز الإصدار تشغيل
+  مولّد قائمة التخزين المؤقت بعد بناء Flutter.
+- **خطوط محلية:** Cairo للنصوص وJetBrains Mono للمعادلات والأرقام، مع تضمين
+  الخطوط وأيقونات Material ضمن ملفات التطبيق.
 - **تجربة هاتف محسّنة:** منتقي مختبرات سفلي قابل للسحب والبحث، تنقل سفلي
   سريع، وتخطيطات مرنة للجداول والحقول مع انتقالات وتمرير سلسين.
 
@@ -53,7 +60,11 @@ flutter run -d chrome
 flutter test
 flutter analyze
 flutter build web --release
+dart run tool/generate_pwa_manifest.dart
 ```
+
+شغّل مولّد قائمة الأصول بعد كل بناء للويب وقبل نشر مجلد `build/web`؛ فهو يربط
+Service Worker بمعرّف البناء ويجهز جميع الملفات اللازمة للتشغيل دون اتصال.
 
 ## Project in English
 
@@ -103,6 +114,12 @@ interactive calculations.
 - **Arabic and English interface:** Switch languages instantly with automatic
   direction changes and a locally persisted preference; responsive across
   dark and official light themes.
+- **Offline web app:** After its first connected visit, the app caches the
+  release files, local CanvasKit renderer, fonts, and icons. The app shell and
+  version metadata are checked network-first, and users are prompted to refresh
+  when an update is ready. Run the PWA manifest generator after each web build.
+- **Bundled fonts:** Cairo for interface text and JetBrains Mono for equations
+  and numbers, with Material icons included in the local app bundle.
 - **Mobile-first experience:** Searchable draggable lab picker, quick-access
   bottom navigation, adaptive tables and inputs, and smoother transitions and
   scrolling.
@@ -117,4 +134,5 @@ flutter run -d chrome
 flutter test
 flutter analyze
 flutter build web --release
+dart run tool/generate_pwa_manifest.dart
 ```

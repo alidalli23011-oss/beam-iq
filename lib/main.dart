@@ -818,7 +818,11 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                     'σ = P/A  ·  σ = My/I  ·  τ = VQ/Ib\n'
                     'Mu = 1.2MD + 1.6ML  ·  qall = qu/FS\n'
                     'γconcrete = 24 kN/m³  ·  γsteel = 78 kN/m³',
-                    style: TextStyle(color: LabColors.teal, height: 1.8),
+                    style: TextStyle(
+                      color: LabColors.teal,
+                      fontFamily: 'JetBrainsMono',
+                      height: 1.8,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),

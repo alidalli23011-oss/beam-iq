@@ -138,10 +138,11 @@ ThemeData labThemeFor({required bool light}) {
     canvasColor: palette.surface,
     cardColor: palette.surface,
     dividerColor: palette.border,
-    fontFamily: 'Arial',
+    fontFamily: 'Cairo',
     textTheme: (light ? ThemeData.light() : ThemeData.dark()).textTheme.apply(
       bodyColor: palette.text,
       displayColor: palette.text,
+      fontFamily: 'Cairo',
     ),
     extensions: [palette],
     inputDecorationTheme: InputDecorationTheme(
@@ -481,7 +482,7 @@ class LtrText extends StatelessWidget {
         maxLines: maxLines,
         overflow: maxLines == null ? null : TextOverflow.ellipsis,
         style: _isMathematicalNotation(text)
-            ? const TextStyle(fontFamily: 'monospace').merge(style)
+            ? const TextStyle(fontFamily: 'JetBrainsMono').merge(style)
             : style,
       ),
     );

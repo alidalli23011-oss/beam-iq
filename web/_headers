@@ -7,14 +7,26 @@
 /flutter_service_worker.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/smart_offline_worker.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pwa-assets.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/version.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/flutter.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /flutter_bootstrap.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /main.dart.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
 
 /canvaskit/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
