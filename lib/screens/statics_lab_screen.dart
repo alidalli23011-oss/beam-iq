@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../painters/statics_painters.dart';
 import '../statics_engine.dart';
@@ -362,8 +363,10 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
     return LabPage(
       eyebrow: 'مختبر المرحلة الأولى',
       title: 'مختبر الميكانيك الهندسي (Statics)',
-      description:
-          'حلّل خواص المقاطع والجملونات المستوية، مع خطوات حسابية ورسوم هندسية تتحدث فور تغيير المدخلات.',
+      description: context.beamText(
+        'حلل الجملونات والمقاطع واتزان القوى.',
+        'Analyze trusses, sections, and force equilibrium.',
+      ),
       icon: Icons.architecture_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

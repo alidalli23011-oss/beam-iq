@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class CurriculumScreen extends StatelessWidget {
@@ -39,8 +40,10 @@ class CurriculumScreen extends StatelessWidget {
     return LabPage(
       eyebrow: 'دليل جامعي',
       title: 'خارطة مناهج الهندسة المدنية في العراق',
-      description:
-          'مقررات ومراجع وقوانين أساسية منتظمة حسب المراحل الدراسية الأربع.',
+      description: context.beamText(
+        'استعرض مقررات الهندسة حسب المراحل الدراسية.',
+        'Browse civil engineering courses by academic stage.',
+      ),
       icon: Icons.map_rounded,
       child: LayoutBuilder(
         builder: (c, x) => Wrap(

@@ -310,6 +310,8 @@ class LabPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     description,
+                    maxLines: MediaQuery.sizeOf(context).width < 360 ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: LabColors.muted,
                       fontSize: 12,

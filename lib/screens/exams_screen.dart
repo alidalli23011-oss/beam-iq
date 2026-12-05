@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 String _isolateEngineeringRuns(String value) => value.replaceAllMapped(
@@ -138,8 +139,10 @@ class _ExamsScreenState extends State<ExamsScreen> {
     return LabPage(
       eyebrow: 'تقييم جامعي',
       title: 'بنك الاختبارات الجامعية الحقيقية',
-      description:
-          'اختر المرحلة أو امتحاناً شاملاً، واحصل على الحل الهندسي بعد الإجابة.',
+      description: context.beamText(
+        'اختبارات هندسية مع حلول تفصيلية فورية.',
+        'Engineering quizzes with concise worked solutions.',
+      ),
       icon: Icons.quiz_rounded,
       child: LabCard(
         child: Column(

@@ -153,8 +153,8 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
         'Site Quantity Estimator',
       ),
       description: context.beamText(
-        'تقدير أولي لمكونات الخلطة، أعمال المباني، وأوزان حديد التسليح.',
-        'Estimate concrete mix constituents, masonry quantities, and reinforcement weights.',
+        'قدّر مكونات الخلطة والطابوق وأوزان التسليح.',
+        'Estimate mix materials, brickwork, and reinforcement weights.',
       ),
       icon: Icons.construction_rounded,
       child: Column(

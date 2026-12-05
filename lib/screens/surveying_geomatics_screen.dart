@@ -415,8 +415,8 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
           'Surveying & Geomatics Lab',
         ),
         description: _t(
-          'أدوات عملية للمناسيب والتسوية، الحفر والردم، حساب المضلعات والإحداثيات وفق طرق المساحة الهندسية.',
-          'Practical tools for leveling, earthwork quantities, traverse adjustment, coordinates, and land area.',
+          'احسب المناسيب والإحداثيات وكميات الحفر.',
+          'Calculate elevations, coordinates, and earthwork quantities.',
         ),
         icon: Icons.map_rounded,
         child: Column(

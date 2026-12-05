@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class _CadCommand {
@@ -211,8 +212,10 @@ class _CadHelperPageState extends State<CadHelperPage> {
     return LabPage(
       eyebrow: 'الرسم الهندسي والتوثيق',
       title: 'مساعد الرسم والأوتوكاد',
-      description:
-          'مرجع عملي لأوامر AutoCAD الأساسية، وأنواع الخطوط، ومبادئ الإسقاط المتعامد للمساقط الهندسية.',
+      description: context.beamText(
+        'مرجع أوامر AutoCAD والخطوط والإسقاط الهندسي.',
+        'Reference AutoCAD commands, line types, and projections.',
+      ),
       icon: Icons.draw_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

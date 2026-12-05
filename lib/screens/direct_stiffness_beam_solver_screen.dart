@@ -638,8 +638,8 @@ class _DirectStiffnessBeamSolverPageState
     ),
     title: _t('محلل العتبات التفاعلي', 'Interactive Beam Solver'),
     description: _t(
-      'تحليل العتبات البسيطة والكابولية وذات البروز والمستمرة بطريقة الصلابة المباشرة لعناصر Euler–Bernoulli.',
-      'Analyze simply supported, cantilever, overhanging, and continuous beams with the Euler–Bernoulli direct stiffness method.',
+      'حلل العتبات وارسم مخططات القص والعزم.',
+      'Analyze beams and plot shear and moment.',
     ),
     icon: Icons.show_chart_rounded,
     child: Column(

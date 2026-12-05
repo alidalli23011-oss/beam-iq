@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class _UnitDefinition {
@@ -102,8 +103,10 @@ class _UnitConverterPageState extends State<UnitConverterPage> {
     return LabPage(
       eyebrow: 'حسابات وتحويلات هندسية',
       title: 'محول الوحدات الهندسي',
-      description:
-          'تحويلات فورية دقيقة لوحدات الأحمال والإجهاد والعزوم والأطوال والكثافة المستخدمة في الهندسة المدنية.',
+      description: context.beamText(
+        'حوّل وحدات الأحمال والإجهاد والعزوم والأطوال.',
+        'Convert load, stress, moment, and length units.',
+      ),
       icon: Icons.swap_horiz_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {

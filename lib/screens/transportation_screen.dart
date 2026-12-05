@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class TransportationScreen extends StatefulWidget {
@@ -40,8 +41,10 @@ class _TransportationScreenState extends State<TransportationScreen> {
     return LabPage(
       eyebrow: 'المرحلة الرابعة',
       title: 'مختبر هندسة الطرق والمواصلات',
-      description:
-          'حساب عناصر المنحنى الدائري البسيط ومسافة الرؤية للتوقف على طريق مستوٍ.',
+      description: context.beamText(
+        'احسب المنحنيات ومسافة التوقف الآمنة.',
+        'Calculate road curves and stopping sight distance.',
+      ),
       icon: Icons.add_road_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {

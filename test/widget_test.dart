@@ -20,6 +20,15 @@ void main() {
     expect(find.byKey(const ValueKey('engineering-dashboard')), findsOneWidget);
     expect(find.text('مساحة العمل الهندسية المتكاملة'), findsOneWidget);
     expect(find.text('مشاريعي والحسابات الأخيرة'), findsOneWidget);
+    for (final caption in [
+      'أدوات هندسية ومراجع معتمدة لعملك اليومي.',
+      'رسم العزوم والقص وتصميم المقاطع الخرسانية',
+      'حساب الصب والطابوق والتسعير بالعرف العراقي',
+    ]) {
+      final text = tester.widget<Text>(find.text(caption));
+      expect(text.maxLines, 1);
+      expect(text.overflow, TextOverflow.ellipsis);
+    }
 
     await tester.enterText(
       find.byKey(const ValueKey('dashboard-global-search')),

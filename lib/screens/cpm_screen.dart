@@ -158,8 +158,10 @@ class _CpmScreenState extends State<CpmScreen> {
     return LabPage(
       eyebrow: 'المرحلة الثالثة',
       title: 'مختبر الإدارة الهندسية — CPM',
-      description:
-          'أدخل مدة النشاط والعلاقات السابقة لحساب المسار الحرج ومدة المشروع بطريقة المرور الأمامي والخلفي.',
+      description: context.beamText(
+        'احسب المسار الحرج ومدة المشروع.',
+        'Calculate the critical path and project duration.',
+      ),
       icon: Icons.account_tree_rounded,
       child: LabCard(
         child: Column(

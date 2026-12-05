@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class FluidsHydraulicsScreen extends StatefulWidget {
@@ -69,8 +70,10 @@ class _FluidsHydraulicsScreenState extends State<FluidsHydraulicsScreen> {
     return LabPage(
       eyebrow: 'المرحلة الثانية والثالثة',
       title: 'مختبر الموائع والهيدروليك',
-      description:
-          'تحليل القنوات المفتوحة، تصنيف الجريان بالأنابيب، وحساب خسائر الاحتكاك.',
+      description: context.beamText(
+        'حلل الجريان واحسب فواقد القنوات والأنابيب.',
+        'Analyze flow and calculate channel and pipe losses.',
+      ),
       icon: Icons.water_drop_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {

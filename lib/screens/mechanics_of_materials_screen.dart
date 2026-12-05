@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class MechanicsOfMaterialsScreen extends StatefulWidget {
@@ -52,8 +53,10 @@ class _MechanicsOfMaterialsScreenState
     return LabPage(
       eyebrow: 'المرحلة الثانية',
       title: 'مختبر مقاومة المواد ودائرة مور',
-      description:
-          'إجهادات المحور والانحناء والقص، ومحاكاة دائرة مور بدقة هندسية.',
+      description: context.beamText(
+        'حلل الإجهادات والانفعالات بدائرة مور.',
+        'Analyze stress and strain with Mohr’s circle.',
+      ),
       icon: Icons.scatter_plot_rounded,
       child: Column(
         children: [

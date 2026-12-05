@@ -45,8 +45,8 @@ class StructuralDetailsScreen extends StatelessWidget {
       eyebrow: arabic ? 'مرجع تنفيذي إنشائي' : 'Structural detailing reference',
       title: arabic ? 'تفاصيل التسليح القياسية' : 'Standard Structural Details',
       description: arabic
-          ? 'رسومات تخطيطية قابلة للتكبير والتصدير بصيغة DXF. التفاصيل إرشادية وليست بديلاً عن المخططات الإنشائية المعتمدة.'
-          : 'Schematic drawings with DXF export. These references do not replace approved structural drawings.',
+          ? 'تفاصيل تسليح إنشائية جاهزة للتكبير والتصدير.'
+          : 'Structural reinforcement details, ready to zoom and export.',
       icon: Icons.architecture_rounded,
       child: Column(
         children: [

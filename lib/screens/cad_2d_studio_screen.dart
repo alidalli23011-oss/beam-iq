@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/dxf_export.dart';
 
@@ -440,8 +441,10 @@ class _Cad2DStudioScreenState extends State<Cad2DStudioScreen> {
   Widget build(BuildContext context) => LabPage(
     eyebrow: 'الرسم الهندسي الرقمي',
     title: 'استوديو الأوتوكاد المصغر',
-    description:
-        'ارسم مخططات ثنائية الأبعاد بإحداثيات مترية، مع أدوات دقة هندسية وتصدير مباشر إلى صيغة DXF.',
+    description: context.beamText(
+      'ارسم هندسياً ثنائياً وصدر ملفات AutoCAD DXF.',
+      'Draft 2D engineering drawings and export AutoCAD DXF.',
+    ),
     icon: Icons.draw_rounded,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

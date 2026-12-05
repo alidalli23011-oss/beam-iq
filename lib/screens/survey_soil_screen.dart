@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../widgets/workspace_actions.dart';
 
@@ -192,8 +193,10 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
     return LabPage(
       eyebrow: 'المرحلة الثانية والثالثة',
       title: 'مختبر المساحة والتربة',
-      description:
-          'حاسبات التسوية وخصائص التربة وقابلية التحمل وفق بيانات حقلية مبسطة.',
+      description: context.beamText(
+        'احسب المناسيب وخصائص التربة وقابلية التحمل.',
+        'Calculate elevations, soil properties, and bearing capacity.',
+      ),
       icon: Icons.landscape_rounded,
       child: LayoutBuilder(
         builder: (c, x) {

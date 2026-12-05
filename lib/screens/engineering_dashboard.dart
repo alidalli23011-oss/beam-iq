@@ -10,6 +10,8 @@ class EngineeringTool {
     required this.en,
     required this.icon,
     required this.stages,
+    required this.descriptionAr,
+    required this.descriptionEn,
     this.tags = '',
   });
 
@@ -18,6 +20,8 @@ class EngineeringTool {
   final String en;
   final IconData icon;
   final Set<int> stages;
+  final String descriptionAr;
+  final String descriptionEn;
   final String tags;
 
   bool availableAt(int stage) =>
@@ -31,6 +35,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Beam Solver',
     icon: Icons.show_chart_rounded,
     stages: {1, 5},
+    descriptionAr: 'رسم مخططات القص والعزم وردود الأفعال',
+    descriptionEn: 'Plot shear, moment, and support reactions',
     tags: 'beam reactions shear moment ΣF ΣM',
   ),
   EngineeringTool(
@@ -39,6 +45,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Section Properties',
     icon: Icons.view_quilt_rounded,
     stages: {1},
+    descriptionAr: 'احسب المساحة ومركز الثقل وعزوم القصور',
+    descriptionEn: 'Calculate area, centroid, and section moments',
     tags: 'centroid inertia Ix Iy',
   ),
   EngineeringTool(
@@ -47,6 +55,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Reinforced Concrete Design · ACI 318M',
     icon: Icons.foundation_rounded,
     stages: {3, 4, 5},
+    descriptionAr: 'صمم العتبات والأعمدة وفق ACI 318M',
+    descriptionEn: 'Design beams and columns to ACI 318M',
     tags: 'concrete beam column slab flexure shear As ACI 318M',
   ),
   EngineeringTool(
@@ -55,6 +65,8 @@ const engineeringTools = <EngineeringTool>[
     en: '3D Concrete & Reinforcement Viewer',
     icon: Icons.view_in_ar_rounded,
     stages: {4},
+    descriptionAr: 'استعرض الخرسانة والتسليح بنموذج ثلاثي الأبعاد',
+    descriptionEn: 'Inspect concrete and reinforcement in 3D',
     tags: '3d rebar concrete visualization',
   ),
   EngineeringTool(
@@ -63,6 +75,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Steel Design · AISC',
     icon: Icons.apartment_rounded,
     stages: {4},
+    descriptionAr: 'تحقق من مقاومة المنشآت الفولاذية',
+    descriptionEn: 'Check steel member strength and stability',
     tags: 'steel structural AISC',
   ),
   EngineeringTool(
@@ -71,6 +85,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Engineering Statics',
     icon: Icons.architecture_rounded,
     stages: {1},
+    descriptionAr: 'حلل الجملونات واتزان القوى والمقاطع',
+    descriptionEn: 'Analyze trusses, force balance, and sections',
     tags: 'statics truss force moment',
   ),
   EngineeringTool(
@@ -79,6 +95,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Foundation Engineering',
     icon: Icons.foundation_rounded,
     stages: {4},
+    descriptionAr: 'احسب تحمل التربة وأبعاد الأساس',
+    descriptionEn: 'Calculate soil capacity and footing dimensions',
     tags: 'soil bearing capacity punching shear',
   ),
   EngineeringTool(
@@ -87,6 +105,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Comprehensive Engineering Drawing Lab · AutoCAD DXF',
     icon: Icons.draw_rounded,
     stages: {1},
+    descriptionAr: 'رسم هندسي 2D وتصدير مباشر بصيغة AutoCAD',
+    descriptionEn: 'Draft engineering drawings and export AutoCAD DXF',
     tags: 'drawing CAD DXF isometric 2d 3d',
   ),
   EngineeringTool(
@@ -95,6 +115,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Standard Reinforcement Details',
     icon: Icons.architecture_rounded,
     stages: {},
+    descriptionAr: 'تفاصيل تسليح إنشائية جاهزة للتصدير',
+    descriptionEn: 'Structural reinforcement details, ready to export',
     tags: 'reinforcement DXF detailing',
   ),
   EngineeringTool(
@@ -103,6 +125,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Construction Materials Lab',
     icon: Icons.science_rounded,
     stages: {1},
+    descriptionAr: 'فحوصات الخرسانة والطابوق والركام ميدانياً',
+    descriptionEn: 'Test concrete, bricks, and aggregates onsite',
     tags: 'IQS concrete slump cement brick sieve ASTM',
   ),
   EngineeringTool(
@@ -111,6 +135,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Materials Testing · IQS',
     icon: Icons.fact_check_rounded,
     stages: {2, 3, 5},
+    descriptionAr: 'فحوصات المواد وفق المواصفات العراقية IQS',
+    descriptionEn: 'Test materials against Iraqi IQS standards',
     tags: 'IQS No. 5 IQS No. 25 IQS No. 45 ASTM tests field',
   ),
   EngineeringTool(
@@ -119,6 +145,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Soil Classification & Compaction',
     icon: Icons.terrain_rounded,
     stages: {3, 5},
+    descriptionAr: 'صنف التربة وحلل نتائج اختبار بروكتور',
+    descriptionEn: 'Classify soils and analyze Proctor results',
     tags: 'soil proctor compaction sieve field',
   ),
   EngineeringTool(
@@ -127,6 +155,9 @@ const engineeringTools = <EngineeringTool>[
     en: 'Surveying, Geomatics & Earthwork',
     icon: Icons.map_rounded,
     stages: {2, 5},
+    descriptionAr: 'احسب المناسيب والإحداثيات وكميات الحفر',
+    descriptionEn:
+        'Calculate elevations, coordinates, and earthwork quantities',
     tags: 'survey leveling traverse cut fill polygon earthwork',
   ),
   EngineeringTool(
@@ -135,6 +166,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Site Quantity Estimator',
     icon: Icons.construction_rounded,
     stages: {4, 5},
+    descriptionAr: 'قدّر كميات الخرسانة والتسليح ميدانياً',
+    descriptionEn: 'Estimate concrete and rebar quantities onsite',
     tags: 'quantity concrete masonry steel field',
   ),
   EngineeringTool(
@@ -143,6 +176,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'BOQ & Cost Estimator',
     icon: Icons.request_quote_rounded,
     stages: {4, 5},
+    descriptionAr: 'حساب الصب والطابوق والتسعير بالعرف العراقي',
+    descriptionEn: 'Estimate concrete, brickwork, and local project costs',
     tags:
         'BOQ quantity estimate concrete rebar masonry Iraqi brick plaster cost IQD USD',
   ),
@@ -152,6 +187,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Site Reports & IR Generator',
     icon: Icons.assignment_turned_in_rounded,
     stages: {4, 5},
+    descriptionAr: 'إنشاء تقارير الموقع وطلبات الاستلام بتوقيع رقمي',
+    descriptionEn: 'Create site reports and signed inspection requests',
     tags:
         'IR RFI inspection request site report concrete material test IQS ACI digital signature',
   ),
@@ -161,6 +198,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Instant Code & IQS Checker',
     icon: Icons.rule_folder_rounded,
     stages: {4, 5},
+    descriptionAr: 'مرجع ACI 318M وIQS وحاسبة التراكب',
+    descriptionEn: 'ACI 318M and IQS references with lap-splice calculator',
     tags:
         'ACI 318M IQS No. 5 IQS No. 25 IQS No. 45 cover lap splice hook development formwork field',
   ),
@@ -170,6 +209,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Site Engineer Toolkit',
     icon: Icons.handyman_rounded,
     stages: {5},
+    descriptionAr: 'أدوات حصر وتسليح وفحص الموقع',
+    descriptionEn: 'Site tools for quantities, rebar, and inspections',
     tags: 'field site concrete BBS checklist',
   ),
   EngineeringTool(
@@ -178,6 +219,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Mechanics of Materials & Mohr Circle',
     icon: Icons.scatter_plot_rounded,
     stages: {2},
+    descriptionAr: 'حلل الإجهادات والانفعالات بدائرة مور',
+    descriptionEn: 'Analyze stress and strain with Mohr’s circle',
     tags: 'stress strain σx σy τxy θp principal Mohr',
   ),
   EngineeringTool(
@@ -186,6 +229,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Interactive Exam Bank',
     icon: Icons.quiz_rounded,
     stages: {},
+    descriptionAr: 'تدرب على مسائل الهندسة مع حلولها',
+    descriptionEn: 'Practice engineering problems with worked solutions',
     tags: 'exam equations quizzes curriculum',
   ),
   EngineeringTool(
@@ -194,6 +239,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Civil Engineering Curriculum Map',
     icon: Icons.menu_book_rounded,
     stages: {},
+    descriptionAr: 'استعرض المقررات الهندسية حسب المرحلة',
+    descriptionEn: 'Browse engineering courses by academic stage',
     tags: 'curriculum stage IQS ACI',
   ),
   EngineeringTool(
@@ -202,6 +249,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Engineering Unit Converter',
     icon: Icons.swap_horiz_rounded,
     stages: {},
+    descriptionAr: 'حوّل وحدات الأحمال والإجهاد والأطوال',
+    descriptionEn: 'Convert load, stress, and length units',
     tags: 'units kN MPa m SI metric',
   ),
   EngineeringTool(
@@ -210,6 +259,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Fluids & Hydraulics',
     icon: Icons.water_drop_rounded,
     stages: {2, 3, 5},
+    descriptionAr: 'احسب تدفق الموائع وفواقد الأنابيب',
+    descriptionEn: 'Calculate fluid flow and pipe losses',
     tags: 'fluid Reynolds Darcy Manning flow field',
   ),
   EngineeringTool(
@@ -218,6 +269,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Transportation Engineering',
     icon: Icons.add_road_rounded,
     stages: {4, 5},
+    descriptionAr: 'احسب المنحنيات ومسافة التوقف الآمنة',
+    descriptionEn: 'Calculate road curves and stopping sight distance',
     tags: 'roads transportation field',
   ),
   EngineeringTool(
@@ -226,6 +279,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'Project Management · CPM',
     icon: Icons.schema_rounded,
     stages: {3},
+    descriptionAr: 'حدد المسار الحرج ومدة المشروع',
+    descriptionEn: 'Find the critical path and project duration',
     tags: 'project critical path float',
   ),
   EngineeringTool(
@@ -234,6 +289,8 @@ const engineeringTools = <EngineeringTool>[
     en: 'About BEAM & Standards',
     icon: Icons.info_outline_rounded,
     stages: {},
+    descriptionAr: 'تعرف على المنصة ومراجعها الهندسية',
+    descriptionEn: 'Explore BEAM and its engineering references',
     tags: 'IQS ACI 318M ACI 305R ASTM standards references',
   ),
 ];
@@ -244,39 +301,58 @@ const _categories = <_DashboardCategory>[
     'Structural Analysis & Concrete Design',
     Icons.account_tree_rounded,
     {0, 2, 6, 7, 14, 19, 20},
+    'رسم العزوم والقص وتصميم المقاطع الخرسانية',
+    'Plot shear and moment; design concrete sections',
   ),
   _DashboardCategory(
     'الرسم الهندسي واستوديو AutoCAD',
     'Engineering Drawing & AutoCAD Studio',
     Icons.draw_rounded,
     {1, 2, 7, 23},
+    'رسم هندسي 2D وتصدير مباشر بصيغة AutoCAD',
+    'Draft engineering drawings and export AutoCAD DXF',
   ),
   _DashboardCategory(
     'مواد البناء وفحوصات IQS الموقعية',
     'Construction Materials & IQS Field Tests',
     Icons.science_rounded,
     {3, 12, 18, 21, 26, 27},
+    'فحوصات الخرسانة والطابوق والتربة وفق IQS',
+    'Test concrete, bricks, and soil to IQS',
   ),
   _DashboardCategory(
     'المساحة والجيوماتكس وحساب الكميات',
     'Surveying, Geomatics & Quantity Estimation',
     Icons.map_rounded,
     {12, 13, 16, 21, 24, 25},
+    'حساب المناسيب والإحداثيات وكميات الموقع',
+    'Calculate elevations, coordinates, and site quantities',
   ),
   _DashboardCategory(
     'الميكانيك ومقاومة المواد والاختبارات',
     'Mechanics, Materials & Examinations',
     Icons.functions_rounded,
     {4, 8, 9, 10, 15, 17, 19},
+    'حل مسائل المواد والاستاتيكا والاختبارات',
+    'Solve mechanics, statics, and exam problems',
   ),
 ];
 
 class _DashboardCategory {
-  const _DashboardCategory(this.ar, this.en, this.icon, this.toolIds);
+  const _DashboardCategory(
+    this.ar,
+    this.en,
+    this.icon,
+    this.toolIds,
+    this.descriptionAr,
+    this.descriptionEn,
+  );
   final String ar;
   final String en;
   final IconData icon;
   final Set<int> toolIds;
+  final String descriptionAr;
+  final String descriptionEn;
 }
 
 class EngineeringDashboard extends StatefulWidget {
@@ -477,10 +553,12 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
         const SizedBox(height: 10),
         Text(
           _text(
-            'أول بيئة عمل رقمية متكاملة لطلاب الهندسة المدنية والمهندسين في العراق، مع أدوات تعليمية ومراجع وفق المواصفات العراقية IQS والكود الأمريكي ACI 318M.',
-            'An integrated digital workspace for civil engineering students and professionals in Iraq, with educational tools and references aligned with Iraqi IQS standards and ACI 318M.',
+            'أدوات هندسية ومراجع معتمدة لعملك اليومي.',
+            'Practical engineering tools and trusted references.',
           ),
-          style: TextStyle(color: LabColors.muted, height: 1.65, fontSize: 13),
+          maxLines: MediaQuery.sizeOf(context).width < 360 ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: LabColors.muted, height: 1.5, fontSize: 13),
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -590,11 +668,10 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
               ),
               const SizedBox(height: 5),
               Text(
-                items
-                    .map((item) => widget.isArabic ? item.ar : item.en)
-                    .take(2)
-                    .join(' · '),
-                maxLines: 2,
+                widget.isArabic
+                    ? category.descriptionAr
+                    : category.descriptionEn,
+                maxLines: MediaQuery.sizeOf(context).width < 360 ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: LabColors.muted, fontSize: 10),
               ),
@@ -703,6 +780,13 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    widget.isArabic ? tool.descriptionAr : tool.descriptionEn,
+                    maxLines: MediaQuery.sizeOf(context).width < 360 ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: LabColors.muted, fontSize: 10),
                   ),
                   const SizedBox(height: 5),
                   _badge(_toolBadge(tool.id)),

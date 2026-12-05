@@ -226,8 +226,8 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
         'Interactive Beam Solver',
       ),
       description: context.beamText(
-        'حلّل عتبة بسيطة الارتكاز تحت تأثير حمل مركز أو موزع، وتابع مخططها وردود أفعالها وخطوات الاتزان لحظياً.',
-        'Analyze a simply supported beam under point or uniform loading and inspect its reactions, diagrams, and equilibrium steps.',
+        'حلل العتبات وارسم مخططات القص والعزم.',
+        'Analyze beams and plot shear and moment.',
       ),
       icon: Icons.show_chart_rounded,
       child: Column(

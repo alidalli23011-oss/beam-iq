@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 enum _FootingShape { square, rectangular }
@@ -121,8 +122,10 @@ class _FoundationDesignScreenState extends State<FoundationDesignScreen> {
     return LabPage(
       eyebrow: 'المرحلة الرابعة',
       title: 'هندسة الأسس وقابلية التحمل',
-      description:
-          'تقدير أولي لقابلية تحمل التربة بمعادلة ترزاكي، أبعاد الأساس المنفصل، وفحص القص الثاقب حول العمود.',
+      description: context.beamText(
+        'قدّر تحمل التربة وصمم الأساسات المنفصلة.',
+        'Estimate soil capacity and isolated footing dimensions.',
+      ),
       icon: Icons.foundation_rounded,
       child: LabCard(
         child: Column(

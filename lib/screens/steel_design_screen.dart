@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class SteelDesignScreen extends StatefulWidget {
@@ -74,8 +75,10 @@ class _SteelDesignScreenState extends State<SteelDesignScreen> {
     return LabPage(
       eyebrow: 'المرحلة الرابعة',
       title: 'مختبر المنشآت الفولاذية — AISC',
-      description:
-          'تحقق تعليمي أولي من مقاومة الشد بالخضوع والتمزق ومقاومة العمود للانضغاط.',
+      description: context.beamText(
+        'تحقق من مقاومة الشد والضغط للفولاذ.',
+        'Check steel members for tension and compression.',
+      ),
       icon: Icons.account_tree_rounded,
       child: LabCard(
         child: Column(

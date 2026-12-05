@@ -31,8 +31,8 @@ class DrawingWorkspaceScreen extends StatelessWidget {
           'Comprehensive Engineering Drawing Lab',
         ),
         description: context.beamText(
-          'استوديو الإسقاطات والمناظير الهندسية مع أدوات AutoCAD ثنائية الأبعاد وتصدير DXF في مساحة واحدة.',
-          'Explore engineering projections and isometric views alongside 2D AutoCAD tools and DXF export in one workspace.',
+          'رسم هندسي ثنائي وإسقاطات مع تصدير AutoCAD.',
+          'Draft 2D engineering views and export AutoCAD DXF.',
         ),
         icon: Icons.draw_rounded,
         child: Column(

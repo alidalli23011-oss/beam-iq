@@ -471,8 +471,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         ),
         description: _t(
           context,
-          'تصميم أولي للعتبات والأعمدة القصيرة والبلاطات أحادية الاتجاه بوحدات MPa وmm وkN، مع مذكرة حسابية قابلة للتصدير.',
-          'Preliminary design of beams, short tied columns, and one-way slabs in MPa, mm, and kN, with an exportable calculation report.',
+          'صمم العتبات والأعمدة والبلاطات وفق ACI 318M.',
+          'Design beams, columns, and slabs to ACI 318M.',
         ),
         icon: Icons.foundation_rounded,
         child: Column(

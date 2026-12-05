@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../widgets/beam_logo.dart';
 
@@ -11,8 +12,10 @@ class AboutPage extends StatelessWidget {
     return LabPage(
       eyebrow: 'عن المنصة',
       title: 'الهندسة أوضح بالتجربة',
-      description:
-          'مساحة تعليمية تجمع المفاهيم الإنشائية والرسم الهندسي في أدوات تفاعلية سهلة الوصول.',
+      description: context.beamText(
+        'منصة تعليمية للأدوات والمفاهيم الهندسية.',
+        'An engineering platform for learning and practical tools.',
+      ),
       icon: Icons.info_outline_rounded,
       child: Center(
         child: ConstrainedBox(

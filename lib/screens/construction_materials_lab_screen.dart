@@ -333,8 +333,8 @@ class _ConstructionMaterialsLabScreenState
     eyebrow: _t('المرحلة الأولى · مختبر المواد', 'STAGE 1 · MATERIALS LAB'),
     title: _t('مختبر مواد البناء العملي', 'Construction Materials Lab'),
     description: _t(
-      'فحوصات ميدانية ومختبرية تفاعلية للخرسانة والإسمنت والطابوق والركام. النتائج أدوات تعليمية أولية؛ تعتمد المطابقة النهائية على إصدار المواصفة المعتمد ومتطلبات المشروع.',
-      'Interactive field and laboratory tests for concrete, cement, bricks, and aggregates. Results are preliminary educational aids; final acceptance must follow the adopted standard edition and project requirements.',
+      'افحص الخرسانة والإسمنت والطابوق والركام.',
+      'Test concrete, cement, bricks, and aggregates.',
     ),
     icon: Icons.science_rounded,
     child: Column(

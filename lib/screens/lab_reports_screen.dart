@@ -254,8 +254,8 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
         'Materials Testing Laboratory · IQS',
       ),
       description: context.beamText(
-        'فحوصات الطابوق والخرسانة والإسمنت والركام مع نتائج تفاعلية وفق متطلبات المواصفة القياسية العراقية ذات الصلة.',
-        'Interactive brick, concrete, cement, and aggregate tests based on the applicable Iraqi Standard specifications.',
+        'فحوصات الخرسانة والطابوق والإسمنت وفق IQS.',
+        'Test concrete, bricks, and cement to IQS.',
       ),
       icon: Icons.science_rounded,
       child: Column(

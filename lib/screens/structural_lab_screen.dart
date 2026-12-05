@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../models/mesh_model.dart';
 import '../widgets/interactive_3d_viewer.dart';
@@ -73,8 +74,10 @@ class _StructuralLabScreenState extends State<StructuralLabScreen> {
     return LabPage(
       eyebrow: 'المختبر الإنشائي',
       title: 'عارض الخرسانة والتسليح ثلاثي الأبعاد',
-      description:
-          'استكشف شكل العنصر الخرساني وقفص التسليح، ودوّر المجسم بحرية وعدّل أبعاده وعدد الأسياخ مباشرة.',
+      description: context.beamText(
+        'استعرض العنصر الخرساني وقفص التسليح ثلاثي الأبعاد.',
+        'Inspect concrete members and reinforcement in 3D.',
+      ),
       icon: Icons.view_in_ar_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {

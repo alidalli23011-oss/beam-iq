@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/dxf_export.dart';
 
@@ -246,8 +247,10 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
     return LabPage(
       eyebrow: 'هندسة المساحات والمقاطع',
       title: 'خواص المقاطع ومركز الثقل',
-      description:
-          'أنشئ مقاطع هندسية شائعة واحسب المساحة ومركز الثقل وعزوم القصور الذاتي حول المحاور المركزية.',
+      description: context.beamText(
+        'احسب المساحة ومركز الثقل وعزوم القصور.',
+        'Calculate area, centroid, and moments of inertia.',
+      ),
       icon: Icons.category_rounded,
       child: LayoutBuilder(
         builder: (context, constraints) {

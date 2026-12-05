@@ -93,8 +93,8 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
           ),
           description: _drawingText(
             context,
-            'استكشف الإسقاط المتعامد والمنظور والإنشاءات الهندسية والقطاعات والرموز المدنية من خلال تمارين ورسومات تفاعلية.',
-            'Explore orthographic projection, isometric views, geometric constructions, sections, and civil symbols through interactive exercises.',
+            'تعلم الإسقاطات والمناظير عبر تمارين هندسية.',
+            'Learn projections and isometric views through practice.',
           ),
           icon: Icons.draw_rounded,
           child: Column(

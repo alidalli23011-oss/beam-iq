@@ -376,8 +376,8 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
         'Site Engineer Toolkit',
       ),
       description: context.beamText(
-        'أدوات يومية لتفريد الحديد، تقدير مواد الخرسانة والمباني، وقوائم تدقيق الاستلام بالموقع.',
-        'Daily tools for bar schedules, concrete and masonry quantities, and site inspection checklists.',
+        'أدوات التسليح والكميات وفحوصات الموقع.',
+        'Tools for reinforcement, quantities, and site inspections.',
       ),
       icon: Icons.construction_rounded,
       child: Column(

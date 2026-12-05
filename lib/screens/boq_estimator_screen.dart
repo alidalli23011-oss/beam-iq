@@ -272,8 +272,8 @@ class _BoqEstimatorScreenState extends State<BoqEstimatorScreen>
       ),
       title: _text('مُخمّن الكميات والتكاليف', 'BOQ & Cost Estimator'),
       description: _text(
-        'تقدير كميات الخرسانة والتسليح والبناء بالطابوق واللبخ، وتجميعها في جدول كميات مسعّر بالدينار العراقي أو الدولار.',
-        'Estimate concrete, reinforcement, Iraqi brickwork and plaster quantities, then price them in IQD or USD.',
+        'حساب الصب والطابوق والتسعير بالعرف العراقي.',
+        'Estimate concrete, brickwork, and local project costs.',
       ),
       icon: Icons.request_quote_rounded,
       child: Column(

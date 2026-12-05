@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../beam_language.dart';
 import '../lab_theme.dart';
 
 class SoilMechanicsScreen extends StatefulWidget {
@@ -166,8 +167,10 @@ class _SoilMechanicsScreenState extends State<SoilMechanicsScreen> {
     return LabPage(
       eyebrow: 'المرحلة الثالثة',
       title: 'مصنف التربة ومنحنى الرص',
-      description:
-          'التصنيف التمهيدي وفق USCS من نسب المناخل وحدود أتربرغ، وتحليل اختبارات بروكتر القياسية.',
+      description: context.beamText(
+        'صنف التربة وحلل اختبارات بروكتور القياسية.',
+        'Classify soils and analyze standard Proctor tests.',
+      ),
       icon: Icons.terrain_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

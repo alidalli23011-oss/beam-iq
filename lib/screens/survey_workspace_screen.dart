@@ -33,8 +33,8 @@ class SurveyWorkspaceScreen extends StatelessWidget {
           'Comprehensive Surveying & Geomatics Lab',
         ),
         description: context.beamText(
-          'التسوية وحساب المناسيب والتربة، مع حساب الكميات الأرضية والمضلعات والجيوماتكس.',
-          'Leveling, elevation and soil calculations alongside earthwork quantities, traverse geometry, and geomatics.',
+          'احسب المناسيب والتربة وكميات الحفر والمساحة.',
+          'Calculate elevations, soils, earthwork, and land area.',
         ),
         icon: Icons.map_rounded,
         child: Column(
