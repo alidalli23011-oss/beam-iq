@@ -153,12 +153,67 @@ void main() {
       'IQS No. 5',
       'IQS No. 25',
       'IQS No. 45',
+      'IQS No. 1703',
+      'SCRB',
       'ACI 318M',
       'ACI 305R',
-      'ASTM',
+      'ACI 211.1',
+      'ASTM C33 · C39 · C143 · D1557',
+      'AASHTO',
     ]) {
       expect(find.text(reference), findsWidgets);
     }
+    expect(find.text('الطابوق البنائي المصنوع من الطين'), findsOneWidget);
+    expect(find.text('الماء المستخدم في الخرسانة'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'تُستخدم هذه المراجع لأغراض التعليم والحسابات الهندسية الأولية',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('إغلاق').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('language-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Standards & references').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Iraqi Quality Standards (IQS)'), findsOneWidget);
+    expect(find.text('Clay Building Bricks'), findsOneWidget);
+    expect(find.text('Water for Making Concrete'), findsOneWidget);
+    expect(
+      find.textContaining('Always consult the official editions'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('standards guide remains scrollable and usable on mobile', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const CivilLabApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('المواصفات والمراجع').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('المراجع والمواصفات المعتمدة'), findsOneWidget);
+    await tester.drag(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('AASHTO'), findsOneWidget);
+    expect(
+      find.textContaining('تُستخدم هذه المراجع لأغراض التعليم'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

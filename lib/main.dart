@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -644,65 +645,252 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     });
   }
 
-  Future<void> _showStandards() => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      icon: Icon(Icons.verified_rounded, color: LabColors.teal),
-      title: Text(
-        widget.isArabic
-            ? 'المراجع والمواصفات المعتمدة'
-            : 'Standards & References',
-      ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _StandardReference(
-              'IQS No. 5',
-              widget.isArabic ? 'الإسمنت البورتلاندي' : 'Portland cement',
-            ),
-            _StandardReference(
-              'IQS No. 25',
-              widget.isArabic
-                  ? 'الماء المستخدم في الخرسانة'
-                  : 'Water for concrete',
-            ),
-            _StandardReference(
-              'IQS No. 45',
-              widget.isArabic
-                  ? 'الركام المستخدم في الخرسانة'
-                  : 'Aggregate for concrete',
-            ),
-            _StandardReference(
-              'ACI 318M',
-              widget.isArabic
-                  ? 'متطلبات كود الخرسانة الإنشائية'
-                  : 'Structural concrete code requirements',
-            ),
-            _StandardReference(
-              'ACI 305R',
-              widget.isArabic
-                  ? 'صب الخرسانة في الطقس الحار'
-                  : 'Hot weather concreting guide',
-            ),
-            _StandardReference(
-              'ASTM',
-              widget.isArabic
-                  ? 'طرق الاختبار القياسية ذات الصلة'
-                  : 'Applicable standard test methods',
-            ),
-          ],
+  Future<void> _showStandards() {
+    final size = MediaQuery.sizeOf(context);
+    final isMobile = size.width < 600;
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 12 : 32,
+          vertical: isMobile ? 16 : 32,
+        ),
+        backgroundColor: LabColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: LabColors.border),
+        ),
+        child: SizedBox(
+          width: math.min(size.width - (isMobile ? 24 : 64), 760),
+          height: math.min(size.height - (isMobile ? 32 : 64), 780),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(isMobile ? 16 : 22, 16, 12, 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.verified_rounded, color: LabColors.teal),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        widget.isArabic
+                            ? 'المراجع والمواصفات المعتمدة'
+                            : 'Standards & References',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: widget.isArabic ? 'إغلاق' : 'Close',
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(height: 1, color: LabColors.border),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 14 : 22,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _StandardGroup(
+                        title: widget.isArabic
+                            ? 'المواصفات القياسية العراقية (IQS)'
+                            : 'Iraqi Quality Standards (IQS)',
+                        icon: Icons.flag_rounded,
+                        references: [
+                          _StandardReference(
+                            code: 'IQS No. 5',
+                            title: widget.isArabic
+                                ? 'الإسمنت البورتلاندي'
+                                : 'Portland cement',
+                            scope: widget.isArabic
+                                ? 'فحوصات النعومة وزمن الشك ومقاومة الإسمنت.'
+                                : 'Fineness, setting-time, and cement-strength tests.',
+                            tools: widget.isArabic
+                                ? 'مختبر مواد البناء العملي؛ مختبر الفحوصات والمواصفة العراقية.'
+                                : 'Construction Materials Lab; Materials Testing · IQS.',
+                          ),
+                          _StandardReference(
+                            code: 'IQS No. 25',
+                            title: widget.isArabic
+                                ? 'الطابوق البنائي المصنوع من الطين'
+                                : 'Clay Building Bricks',
+                            scope: widget.isArabic
+                                ? 'تصنيف الفئات أ، ب، ج وفحوصات مقاومة الانضغاط والتزهر.'
+                                : 'Classes A, B, and C; compressive-strength and efflorescence tests.',
+                            tools: widget.isArabic
+                                ? 'مختبر الفحوصات والمواصفة العراقية؛ المساعد الفوري للأكواد والمواصفات.'
+                                : 'Materials Testing · IQS; Instant Code & IQS Checker.',
+                          ),
+                          _StandardReference(
+                            code: 'IQS No. 45',
+                            title: widget.isArabic
+                                ? 'الركام من المصادر الطبيعية للخرسانة والبناء'
+                                : 'Natural-source aggregates for concrete and building',
+                            scope: widget.isArabic
+                                ? 'التدرج المنخلي وحدود الكبريتات SO₃ للركام.'
+                                : 'Sieve grading and sulfate (SO₃) limits for aggregates.',
+                            tools: widget.isArabic
+                                ? 'مختبر مواد البناء العملي؛ المساعد الفوري للأكواد والمواصفات.'
+                                : 'Construction Materials Lab; Instant Code & IQS Checker.',
+                          ),
+                          _StandardReference(
+                            code: 'IQS No. 1703',
+                            title: widget.isArabic
+                                ? 'الماء المستخدم في الخرسانة'
+                                : 'Water for Making Concrete',
+                            scope: widget.isArabic
+                                ? 'متطلبات الماء المستخدم في خلط الخرسانة ومعالجتها.'
+                                : 'Requirements for water used in concrete mixing and curing.',
+                            tools: widget.isArabic
+                                ? 'مختبر مواد البناء العملي؛ مختبر الفحوصات والمواصفة العراقية.'
+                                : 'Construction Materials Lab; Materials Testing · IQS.',
+                          ),
+                          _StandardReference(
+                            code: 'SCRB',
+                            title: widget.isArabic
+                                ? 'مواصفات الهيئة العامة للطرق والجسور العراقية'
+                                : 'State Commission of Roads and Bridges, Iraq',
+                            scope: widget.isArabic
+                                ? 'تصميم الخلطات الإسفلتية ومتطلبات طبقات التبليط.'
+                                : 'Asphalt-mixture design and pavement-layer requirements.',
+                            tools: widget.isArabic
+                                ? 'مختبر الطرق والمواصلات.'
+                                : 'Transportation Engineering.',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _StandardGroup(
+                        title: widget.isArabic
+                            ? 'كودات الخرسانة الأمريكية (ACI)'
+                            : 'American Concrete Institute Codes (ACI)',
+                        icon: Icons.foundation_rounded,
+                        references: [
+                          _StandardReference(
+                            code: 'ACI 318M',
+                            title: widget.isArabic
+                                ? 'متطلبات كود البناء للخرسانة الإنشائية'
+                                : 'Building Code Requirements for Structural Concrete',
+                            scope: widget.isArabic
+                                ? 'تصميم المقاطع، الغطاء الخرساني، وتطوير ووصلات التسليح.'
+                                : 'Section design, concrete cover, and reinforcement development and splices.',
+                            tools: widget.isArabic
+                                ? 'مصمم الخرسانة المسلحة؛ المساعد الفوري للأكواد والمواصفات.'
+                                : 'Reinforced Concrete Design; Instant Code & IQS Checker.',
+                          ),
+                          _StandardReference(
+                            code: 'ACI 305R',
+                            title: widget.isArabic
+                                ? 'دليل صب ومعالجة الخرسانة في الأجواء الحارة'
+                                : 'Guide to Hot Weather Concreting',
+                            scope: widget.isArabic
+                                ? 'التخطيط والنقل والصب والمعالجة في ظروف الطقس الحار.'
+                                : 'Planning, transporting, placing, and curing concrete in hot weather.',
+                            tools: widget.isArabic
+                                ? 'مختبر مواد البناء العملي؛ المساعد الفوري للأكواد والمواصفات.'
+                                : 'Construction Materials Lab; Instant Code & IQS Checker.',
+                          ),
+                          _StandardReference(
+                            code: 'ACI 211.1',
+                            title: widget.isArabic
+                                ? 'اختيار نسب خلطات الخرسانة الاعتيادية'
+                                : 'Selecting Proportions for Normal, Heavyweight, and Mass Concrete',
+                            scope: widget.isArabic
+                                ? 'منهجية اختيار نسب الخلطات الخرسانية الاعتيادية.'
+                                : 'Proportioning methodology for conventional concrete mixtures.',
+                            tools: widget.isArabic
+                                ? 'مختبر مواد البناء العملي.'
+                                : 'Construction Materials Lab.',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _StandardGroup(
+                        title: widget.isArabic
+                            ? 'المواصفات الدولية والفحوصات (ASTM & AASHTO)'
+                            : 'International Standards & Tests (ASTM & AASHTO)',
+                        icon: Icons.public_rounded,
+                        references: [
+                          _StandardReference(
+                            code: 'ASTM C33 · C39 · C143 · D1557',
+                            title: widget.isArabic
+                                ? 'المواصفات القياسية الأمريكية لفحوصات الخرسانة والركام والتربة'
+                                : 'American standard specifications and test methods for concrete, aggregates, and soil',
+                            scope: widget.isArabic
+                                ? 'تدرج الركام (C33)، مقاومة انضغاط الخرسانة (C39)، هطول الخرسانة (C143)، وحدل التربة بروكتور المعدل (D1557).'
+                                : 'Aggregate grading (C33), concrete compressive strength (C39), concrete slump (C143), and modified Proctor soil compaction (D1557).',
+                            tools: widget.isArabic
+                                ? 'مختبر الفحوصات والمواصفة العراقية؛ مصنف التربة ومنحنى الرص؛ المساعد الفوري للأكواد والمواصفات.'
+                                : 'Materials Testing · IQS; Soil Classification & Compaction; Instant Code & IQS Checker.',
+                          ),
+                          _StandardReference(
+                            code: 'AASHTO',
+                            title: widget.isArabic
+                                ? 'الجمعية الأمريكية لموظفي الطرق والنقل'
+                                : 'American Association of State Highway and Transportation Officials',
+                            scope: widget.isArabic
+                                ? 'تصنيف التربة وتصميم الطرق ومنشآت النقل وفق المواصفة المعتمدة للمشروع.'
+                                : 'Soil classification, highway design, and transportation infrastructure under the project-adopted standard.',
+                            tools: widget.isArabic
+                                ? 'مختبر الطرق والمواصلات؛ مصنف التربة ومنحنى الرص.'
+                                : 'Transportation Engineering; Soil Classification & Compaction.',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                margin: EdgeInsets.fromLTRB(
+                  isMobile ? 14 : 22,
+                  8,
+                  isMobile ? 14 : 22,
+                  4,
+                ),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: LabColors.amber.withValues(alpha: .10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: LabColors.amber.withValues(alpha: .45),
+                  ),
+                ),
+                child: Text(
+                  widget.isArabic
+                      ? 'تُستخدم هذه المراجع لأغراض التعليم والحسابات الهندسية الأولية، ويُرجى الرجوع دائماً إلى النسخ الرسمية المعتمدة في المشاريع التنفيذية.'
+                      : 'These references are for education and preliminary engineering calculations. Always consult the official editions adopted for construction projects.',
+                  style: TextStyle(
+                    color: LabColors.text,
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                child: TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(widget.isArabic ? 'إغلاق' : 'Close'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(widget.isArabic ? 'إغلاق' : 'Close'),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 
   Future<void> _openMobileLabPicker() async {
     await showModalBottomSheet<void>(
@@ -2009,16 +2197,114 @@ class _NavButton extends StatelessWidget {
 }
 
 class _StandardReference extends StatelessWidget {
-  const _StandardReference(this.code, this.title);
+  const _StandardReference({
+    required this.code,
+    required this.title,
+    required this.scope,
+    required this.tools,
+  });
 
   final String code;
   final String title;
+  final String scope;
+  final String tools;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(Icons.verified_outlined, color: LabColors.teal),
-    title: LtrText(code, style: const TextStyle(fontWeight: FontWeight.w800)),
-    subtitle: Text(title),
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: LabColors.surfaceRaised,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: LabColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LtrText(
+          code,
+          style: TextStyle(
+            color: LabColors.teal,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 5),
+        _StandardDetail(labelAr: 'المجال', labelEn: 'Scope', value: scope),
+        const SizedBox(height: 3),
+        _StandardDetail(
+          labelAr: 'الأداة في المنصة',
+          labelEn: 'BEAM tool',
+          value: tools,
+        ),
+      ],
+    ),
+  );
+}
+
+class _StandardDetail extends StatelessWidget {
+  const _StandardDetail({
+    required this.labelAr,
+    required this.labelEn,
+    required this.value,
+  });
+
+  final String labelAr;
+  final String labelEn;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = Directionality.of(context) == TextDirection.rtl;
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '${isArabic ? labelAr : labelEn}: ',
+            style: TextStyle(
+              color: LabColors.muted,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          TextSpan(text: value),
+        ],
+      ),
+      style: const TextStyle(fontSize: 12, height: 1.45),
+    );
+  }
+}
+
+class _StandardGroup extends StatelessWidget {
+  const _StandardGroup({
+    required this.title,
+    required this.icon,
+    required this.references,
+  });
+
+  final String title;
+  final IconData icon;
+  final List<_StandardReference> references;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          Icon(icon, size: 19, color: LabColors.teal),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 2),
+      ...references,
+    ],
   );
 }
