@@ -1,0 +1,95 @@
+import 'package:civil_lab/beam_language.dart';
+import 'package:civil_lab/screens/site_reports_screen.dart';
+import 'package:civil_lab/utils/local_projects.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('loads a report sample, signs it, saves it, and restores it', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1100, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_reportApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('site-report-template')), findsOneWidget);
+    expect(find.byKey(const ValueKey('site-report-project')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('site-report-load-sample')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('site-report-documentNumber')),
+          )
+          .controller!
+          .text,
+      'IR-STR-024',
+    );
+
+    final signature = find.byKey(
+      const ValueKey('site-report-signature-canvas'),
+    );
+    final rect = tester.getRect(signature);
+    await tester.dragFrom(
+      Offset(rect.left + 30, rect.top + 40),
+      const Offset(100, 25),
+    );
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byKey(const ValueKey('site-report-save-project'));
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'IR sample report',
+    );
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.text('حفظ')),
+    );
+    await tester.pumpAndSettle();
+
+    final savedProjects = await loadLocalProjects();
+    expect(savedProjects, hasLength(1));
+    expect(savedProjects.single.name, 'IR sample report');
+    expect(savedProjects.single.tool, 'site_reports');
+    expect(savedProjects.single.data['signature'], isA<String>());
+
+    await tester.pumpWidget(
+      _reportApp(initialWorkspace: savedProjects.single.data),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(
+            find.byKey(const ValueKey('site-report-documentNumber')),
+          )
+          .controller!
+          .text,
+      'IR-STR-024',
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Widget _reportApp({Map<String, dynamic>? initialWorkspace}) => MaterialApp(
+  home: BeamLanguageScope(
+    isArabic: true,
+    child: Scaffold(
+      body: SiteReportsScreen(initialWorkspace: initialWorkspace),
+    ),
+  ),
+);

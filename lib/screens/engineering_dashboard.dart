@@ -147,6 +147,15 @@ const engineeringTools = <EngineeringTool>[
         'BOQ quantity estimate concrete rebar masonry Iraqi brick plaster cost IQD USD',
   ),
   EngineeringTool(
+    id: 26,
+    ar: 'مُولّد المذكرات وطلبات الاستلام',
+    en: 'Site Reports & IR Generator',
+    icon: Icons.assignment_turned_in_rounded,
+    stages: {4, 5},
+    tags:
+        'IR RFI inspection request site report concrete material test IQS ACI digital signature',
+  ),
+  EngineeringTool(
     id: 21,
     ar: 'حقيبة مهندس الموقع',
     en: 'Site Engineer Toolkit',
@@ -237,7 +246,7 @@ const _categories = <_DashboardCategory>[
     'مواد البناء وفحوصات IQS الموقعية',
     'Construction Materials & IQS Field Tests',
     Icons.science_rounded,
-    {3, 12, 18, 21},
+    {3, 12, 18, 21, 26},
   ),
   _DashboardCategory(
     'المساحة والجيوماتكس وحساب الكميات',
@@ -803,6 +812,7 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
       'aci_design' => 6,
       'survey_soil' => 24,
       'construction_materials' => 3,
+      'site_reports' => 26,
       _ => -1,
     };
     for (final item in engineeringTools) {

@@ -32,6 +32,7 @@ import 'screens/direct_stiffness_beam_solver_screen.dart';
 import 'screens/survey_workspace_screen.dart';
 import 'screens/engineering_dashboard.dart';
 import 'screens/drawing_workspace_screen.dart';
+import 'screens/site_reports_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/local_projects.dart';
 import 'utils/navigation_history_controller.dart';
@@ -65,6 +66,8 @@ String _sectionLabel(String arabic, bool isArabic) {
             'Construction Materials Lab',
         'حاسبة الكميات الميدانية': 'Site Quantity Estimator',
         'مُخمّن الكميات والتكاليف': 'BOQ & Cost Estimator',
+        'مُولّد المذكرات وطلبات الاستلام (Site Reports & IR Generator)':
+            'Site Reports & IR Generator',
         'مختبر المنشآت الفولاذية AISC': 'Steel Design · AISC',
         'مختبر الموائع والهيدروليك': 'Fluids and Hydraulics',
         'مختبر الطرق والمواصلات': 'Transportation Lab',
@@ -89,6 +92,7 @@ String _stageLabel(int stage, bool isArabic) {
       4 => 'المرحلة الرابعة',
       23 => 'المرحلتان الثانية والثالثة',
       34 => 'المرحلتان الثالثة والرابعة',
+      45 => 'المهندس الميداني · المرحلة الرابعة',
       5 => 'المهندس الميداني',
       _ => 'متاح دائماً',
     };
@@ -100,6 +104,7 @@ String _stageLabel(int stage, bool isArabic) {
     4 => 'Stage 4',
     23 => 'Stages 2 and 3',
     34 => 'Stages 3 and 4',
+    45 => 'Field engineer · Stage 4',
     5 => 'Field engineer',
     _ => 'Always available',
   };
@@ -107,6 +112,7 @@ String _stageLabel(int stage, bool isArabic) {
 
 bool _isAvailableAtStage(int toolStage, int selectedStage) {
   if (selectedStage == 0 || toolStage == 0) return true;
+  if (toolStage == 45) return selectedStage == 4 || selectedStage == 5;
   if (selectedStage == 5) return false;
   if (toolStage == 23) return selectedStage == 2 || selectedStage == 3;
   if (toolStage == 34) return selectedStage == 3 || selectedStage == 4;
@@ -450,6 +456,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       4,
       'المهندس الميداني · المرحلة الرابعة',
     ),
+    (
+      'مُولّد المذكرات وطلبات الاستلام (Site Reports & IR Generator)',
+      Icons.assignment_turned_in_rounded,
+      45,
+      'المهندس الميداني · المرحلة الرابعة',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -457,7 +469,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       final index = _sections.indexOf(section);
       if (index == 5 || index == 22) return false;
       if (_stage == 5) {
-        return const {12, 13, 15, 16, 18, 21, 24, 25}.contains(index);
+        return const {12, 13, 15, 16, 18, 21, 24, 25, 26}.contains(index);
       }
       return _isAvailableAtStage(section.$3, _stage);
     }).toList();
@@ -524,6 +536,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           ? _pendingProject!.data
           : null,
     ),
+    26 => SiteReportsScreen(
+      key: ValueKey('site-reports-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'site_reports'
+          ? _pendingProject!.data
+          : null,
+    ),
     6 => AciDesignScreen(
       key: ValueKey('aci-workspace-${_pendingProject?.id ?? 'new'}'),
       initialWorkspace:
@@ -579,6 +597,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     'site_toolkit' => 21,
     'site_estimator' => 13,
     'boq_estimator' => 25,
+    'site_reports' => 26,
     _ => -1,
   };
 
@@ -1362,7 +1381,7 @@ class _MobileLabPickerState extends State<_MobileLabPicker> {
         final toolIndex = widget.sections.indexOf(section);
         if (toolIndex == 5 || toolIndex == 22) return false;
         final stageMatches = _stage == 5
-            ? const {0, 12, 13, 15, 16, 18, 21, 24}.contains(toolIndex)
+            ? const {0, 12, 13, 15, 16, 18, 21, 24, 25, 26}.contains(toolIndex)
             : _isAvailableAtStage(section.$3, _stage);
         return stageMatches &&
             (query.isEmpty ||
