@@ -16,6 +16,7 @@ import 'screens/curriculum_screen.dart';
 import 'screens/exams_screen.dart';
 import 'screens/lab_reports_screen.dart';
 import 'screens/site_estimator_screen.dart';
+import 'screens/boq_estimator_screen.dart';
 import 'screens/steel_design_screen.dart';
 import 'screens/fluids_hydraulics_screen.dart';
 import 'screens/transportation_screen.dart';
@@ -63,6 +64,7 @@ String _sectionLabel(String arabic, bool isArabic) {
         'مختبر مواد البناء العملي (Construction Materials Lab)':
             'Construction Materials Lab',
         'حاسبة الكميات الميدانية': 'Site Quantity Estimator',
+        'مُخمّن الكميات والتكاليف': 'BOQ & Cost Estimator',
         'مختبر المنشآت الفولاذية AISC': 'Steel Design · AISC',
         'مختبر الموائع والهيدروليك': 'Fluids and Hydraulics',
         'مختبر الطرق والمواصلات': 'Transportation Lab',
@@ -442,6 +444,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       2,
       'المرحلة الثانية',
     ),
+    (
+      'مُخمّن الكميات والتكاليف',
+      Icons.request_quote_rounded,
+      4,
+      'المهندس الميداني · المرحلة الرابعة',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -449,7 +457,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       final index = _sections.indexOf(section);
       if (index == 5 || index == 22) return false;
       if (_stage == 5) {
-        return const {12, 13, 15, 16, 18, 21, 24}.contains(index);
+        return const {12, 13, 15, 16, 18, 21, 24, 25}.contains(index);
       }
       return _isAvailableAtStage(section.$3, _stage);
     }).toList();
@@ -510,6 +518,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       initialTabIndex: _subpageSelections[24],
       onNavigation: _recordSubpage,
     ),
+    25 => BoqEstimatorScreen(
+      key: ValueKey('boq-workspace-${_pendingProject?.id ?? 'new'}'),
+      initialWorkspace: _pendingProject?.tool == 'boq_estimator'
+          ? _pendingProject!.data
+          : null,
+    ),
     6 => AciDesignScreen(
       key: ValueKey('aci-workspace-${_pendingProject?.id ?? 'new'}'),
       initialWorkspace:
@@ -564,6 +578,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     'construction_materials' => 3,
     'site_toolkit' => 21,
     'site_estimator' => 13,
+    'boq_estimator' => 25,
     _ => -1,
   };
 

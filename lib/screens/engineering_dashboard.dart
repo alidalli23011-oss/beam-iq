@@ -138,6 +138,15 @@ const engineeringTools = <EngineeringTool>[
     tags: 'quantity concrete masonry steel field',
   ),
   EngineeringTool(
+    id: 25,
+    ar: 'مُخمّن الكميات والتكاليف',
+    en: 'BOQ & Cost Estimator',
+    icon: Icons.request_quote_rounded,
+    stages: {4, 5},
+    tags:
+        'BOQ quantity estimate concrete rebar masonry Iraqi brick plaster cost IQD USD',
+  ),
+  EngineeringTool(
     id: 21,
     ar: 'حقيبة مهندس الموقع',
     en: 'Site Engineer Toolkit',
@@ -234,7 +243,7 @@ const _categories = <_DashboardCategory>[
     'المساحة والجيوماتكس وحساب الكميات',
     'Surveying, Geomatics & Quantity Estimation',
     Icons.map_rounded,
-    {12, 13, 16, 21, 24},
+    {12, 13, 16, 21, 24, 25},
   ),
   _DashboardCategory(
     'الميكانيك ومقاومة المواد والاختبارات',
@@ -692,6 +701,7 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
 
   String _toolBadge(int id) => switch (id) {
     6 => 'ACI 318M · SI',
+    25 => 'IQD · CSV · PDF',
     0 || 2 || 4 || 7 || 14 || 19 || 20 => 'SI · kN · m · MPa',
     1 || 23 => 'DXF · PDF',
     3 || 12 || 18 => 'IQS · ASTM',

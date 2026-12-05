@@ -44,6 +44,72 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'BOQ estimator is searchable and exposes its three working tabs',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('dashboard-global-search')),
+        'BOQ Cost Estimator',
+      );
+      await tester.pumpAndSettle();
+      final toolResult = find.text('مُخمّن الكميات والتكاليف').first;
+      await tester.ensureVisible(toolResult);
+      await tester.tap(toolResult);
+      await tester.pumpAndSettle();
+
+      expect(find.text('مُخمّن الكميات والتكاليف').last, findsOneWidget);
+      expect(find.text('الخرسانة والتسليح'), findsOneWidget);
+      await tester.tap(find.text('الطابوق واللبخ'));
+      await tester.pumpAndSettle();
+      expect(find.text('تخمين البناء بالطابوق واللبخ'), findsOneWidget);
+      await tester.tap(find.text('جدول الكميات والتسعير'));
+      await tester.pumpAndSettle();
+      expect(find.text('الكلفة الإجمالية للمشروع'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('boq-price-concrete')),
+        '25000',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('262500.00 IQD'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('حفظ في مشاريعي').first);
+      await tester.tap(find.text('حفظ في مشاريعي').first);
+      await tester.pumpAndSettle();
+      final nameField = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(nameField, 'BOQ test project');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('حفظ'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('home-dashboard')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('BOQ test project'));
+      await tester.tap(find.text('BOQ test project'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('boq-price-concrete')))
+            .controller!
+            .text,
+        '25000',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('standards dialog lists the supported engineering references', (
     WidgetTester tester,
   ) async {
