@@ -30,7 +30,7 @@ const engineeringTools = <EngineeringTool>[
     ar: 'محلل العتبات',
     en: 'Beam Solver',
     icon: Icons.show_chart_rounded,
-    stages: {1},
+    stages: {1, 5},
     tags: 'beam reactions shear moment ΣF ΣM',
   ),
   EngineeringTool(
@@ -46,7 +46,7 @@ const engineeringTools = <EngineeringTool>[
     ar: 'مصمم الخرسانة المسلحة ACI 318M',
     en: 'Reinforced Concrete Design · ACI 318M',
     icon: Icons.foundation_rounded,
-    stages: {3, 4},
+    stages: {3, 4, 5},
     tags: 'concrete beam column slab flexure shear As ACI 318M',
   ),
   EngineeringTool(

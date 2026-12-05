@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../lab_theme.dart';
 
+String _isolateEngineeringRuns(String value) => value.replaceAllMapped(
+  RegExp(
+    r'[A-Za-z0-9\u0370-\u03FF\u2070-\u209F]+(?:[_#×·./%−+=:()′-][A-Za-z0-9\u0370-\u03FF\u2070-\u209F\u2070-\u209F]+)*',
+  ),
+  (match) => '\u2066${match[0]}\u2069',
+);
+
 class ExamQuestion {
   final int stage;
   final String course, title, options, answer, solution;
@@ -167,18 +174,22 @@ class _ExamsScreenState extends State<ExamsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              q.course,
-              style: TextStyle(color: LabColors.amber, fontSize: 11),
+              _isolateEngineeringRuns(q.course),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                color: LabColors.amber,
+                fontSize: 11,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 8),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                q.title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+            Text(
+              _isolateEngineeringRuns(q.title),
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.6,
               ),
             ),
             const SizedBox(height: 12),
@@ -202,7 +213,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
                     ),
                     child: Directionality(
                       textDirection: TextDirection.ltr,
-                      child: Text(o),
+                      child: Text(o, style: const TextStyle(height: 1.6)),
                     ),
                   ),
                 ),
@@ -226,9 +237,10 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(q.solution),
+                    Text(
+                      _isolateEngineeringRuns(q.solution),
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(height: 1.6),
                     ),
                   ],
                 ),

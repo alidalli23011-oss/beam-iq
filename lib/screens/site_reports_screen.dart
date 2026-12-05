@@ -269,6 +269,15 @@ class _SiteReportsScreenState extends State<SiteReportsScreen> {
       final signatureSvg = signature == null || signature.isEmpty
           ? null
           : _SignaturePadState.svgFromEncodedSignature(signature);
+      if (signature != null && signature.isNotEmpty && signatureSvg == null) {
+        _showMessage(
+          _text(
+            'التوقيع المحفوظ غير صالح. امسحه وأعد التوقيع قبل التصدير.',
+            'The saved signature is invalid. Clear it and sign again before exporting.',
+          ),
+        );
+        return;
+      }
 
       document.addPage(
         pw.MultiPage(
@@ -758,7 +767,16 @@ class _SignaturePadState extends State<_SignaturePad> {
     super.initState();
     final initial = widget.initialSignature;
     if (initial != null && initial.isNotEmpty) {
-      _strokes.addAll(_decodeSignature(initial));
+      final strokes = _tryDecodeSignature(initial);
+      if (strokes != null) _strokes.addAll(strokes);
+    }
+  }
+
+  static List<List<Offset>>? _tryDecodeSignature(String encoded) {
+    try {
+      return _decodeSignature(encoded);
+    } on FormatException {
+      return null;
     }
   }
 
@@ -799,8 +817,9 @@ class _SignaturePadState extends State<_SignaturePad> {
         .toList(growable: false);
   }
 
-  static String svgFromEncodedSignature(String encoded) {
-    final strokes = _decodeSignature(encoded);
+  static String? svgFromEncodedSignature(String encoded) {
+    final strokes = _tryDecodeSignature(encoded);
+    if (strokes == null) return null;
     final paths = strokes.map((stroke) {
       final commands = [
         'M ${stroke.first.dx.toStringAsFixed(2)} ${stroke.first.dy.toStringAsFixed(2)}',
@@ -816,9 +835,10 @@ class _SignaturePadState extends State<_SignaturePad> {
 
   Offset _canvasPoint(Offset point) {
     final size = (context.findRenderObject() as RenderBox).size;
+    if (size.width <= 0 || size.height <= 0) return Offset.zero;
     return Offset(
-      point.dx * _canvasWidth / size.width,
-      point.dy * _canvasHeight / size.height,
+      point.dx.clamp(0.0, size.width).toDouble() * _canvasWidth / size.width,
+      point.dy.clamp(0.0, size.height).toDouble() * _canvasHeight / size.height,
     );
   }
 

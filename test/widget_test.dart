@@ -164,7 +164,13 @@ void main() {
       expect(find.text(reference), findsWidgets);
     }
     expect(find.text('الطابوق البنائي المصنوع من الطين'), findsOneWidget);
-    expect(find.text('الماء المستخدم في الخرسانة'), findsOneWidget);
+    expect(find.text('الماء المستخدم في خلط ومعالجة الخرسانة'), findsOneWidget);
+    expect(
+      find.text(
+        'المواصفات القياسية الأمريكية لفحوصات الخرسانة والركام والتربة (C33, C39, C143, D1557)',
+      ),
+      findsOneWidget,
+    );
     expect(
       find.textContaining(
         'تُستخدم هذه المراجع لأغراض التعليم والحسابات الهندسية الأولية',

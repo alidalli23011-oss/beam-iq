@@ -308,6 +308,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       arabicLabel: title,
       englishLabel: _sectionLabel(title, false),
       restore: () => _restoreSection(section, project: project),
+      replaceFrom: 1,
     );
     setState(() {
       _section = section;
@@ -341,6 +342,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     _navigationHistory.push(
       arabicLabel: arabicLabel,
       englishLabel: englishLabel,
+      replaceFrom: 2,
       restore: () {
         if (_routeRevision != routeRevision || _section != section) {
           _restoreSection(
@@ -746,7 +748,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                           _StandardReference(
                             code: 'IQS No. 1703',
                             title: widget.isArabic
-                                ? 'الماء المستخدم في الخرسانة'
+                                ? 'الماء المستخدم في خلط ومعالجة الخرسانة'
                                 : 'Water for Making Concrete',
                             scope: widget.isArabic
                                 ? 'متطلبات الماء المستخدم في خلط الخرسانة ومعالجتها.'
@@ -824,7 +826,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                           _StandardReference(
                             code: 'ASTM C33 · C39 · C143 · D1557',
                             title: widget.isArabic
-                                ? 'المواصفات القياسية الأمريكية لفحوصات الخرسانة والركام والتربة'
+                                ? 'المواصفات القياسية الأمريكية لفحوصات الخرسانة والركام والتربة (C33, C39, C143, D1557)'
                                 : 'American standard specifications and test methods for concrete, aggregates, and soil',
                             scope: widget.isArabic
                                 ? 'تدرج الركام (C33)، مقاومة انضغاط الخرسانة (C39)، هطول الخرسانة (C143)، وحدل التربة بروكتور المعدل (D1557).'
