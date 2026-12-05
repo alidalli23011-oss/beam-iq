@@ -156,6 +156,15 @@ const engineeringTools = <EngineeringTool>[
         'IR RFI inspection request site report concrete material test IQS ACI digital signature',
   ),
   EngineeringTool(
+    id: 27,
+    ar: 'المساعد الفوري للأكواد والمواصفات',
+    en: 'Instant Code & IQS Checker',
+    icon: Icons.rule_folder_rounded,
+    stages: {4, 5},
+    tags:
+        'ACI 318M IQS No. 5 IQS No. 25 IQS No. 45 cover lap splice hook development formwork field',
+  ),
+  EngineeringTool(
     id: 21,
     ar: 'حقيبة مهندس الموقع',
     en: 'Site Engineer Toolkit',
@@ -246,7 +255,7 @@ const _categories = <_DashboardCategory>[
     'مواد البناء وفحوصات IQS الموقعية',
     'Construction Materials & IQS Field Tests',
     Icons.science_rounded,
-    {3, 12, 18, 21, 26},
+    {3, 12, 18, 21, 26, 27},
   ),
   _DashboardCategory(
     'المساحة والجيوماتكس وحساب الكميات',
@@ -709,7 +718,7 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
   );
 
   String _toolBadge(int id) => switch (id) {
-    6 => 'ACI 318M · SI',
+    6 || 27 => 'ACI 318M · IQS · SI',
     25 => 'IQD · CSV · PDF',
     0 || 2 || 4 || 7 || 14 || 19 || 20 => 'SI · kN · m · MPa',
     1 || 23 => 'DXF · PDF',

@@ -30,6 +30,9 @@ https://beam-iq.pages.dev/
 - **حقيبة مهندس الموقع:** جدول تفريد حديد التسليح مع تقدير أوزان البنود
   والأسياخ التجارية، حاسبات مواد الخرسانة والمباني، وقوائم تدقيق تفاعلية
   لاستلام الأعمال، مع تقارير PDF وحفظ واستيراد ملفات المشاريع ومشاركتها.
+- **المساعد الفوري للأكواد والمواصفات:** بحث مصنّف في مراجع ACI 318M وIQS
+  وإرشادات التنفيذ، مع حاسبة أولية لأطوال التماسك والتراكب والخطافات وتصدير PDF
+  وحفظ المدخلات ضمن المشاريع. تظهر الأداة في المرحلة الرابعة والمهندس الميداني.
 - **تقارير PDF:** تصدير تقارير الحسابات والفحوصات بمدخلات وخطوات ومعادلات
   ونتائج مؤرخة، مع تضمين خط Amiri المفتوح المصدر لدعم العربية واتجاهها.
 - **تفاصيل التسليح القياسية:** رسومات تخطيطية للعقد الإنشائية والقواعد والفتحات
@@ -102,6 +105,10 @@ interactive calculations.
 - **Site Engineer Toolkit:** Rebar bending schedules and stock-bar estimates,
   concrete and masonry material estimators, and interactive site inspection
   checklists, with PDF reports and workspace save, import, and sharing.
+- **Instant Code & IQS Checker:** Searchable ACI 318M and IQS references with
+  site-execution guidance, a preliminary development/lap/hook calculator,
+  PDF export, and saved project inputs. Available under Stage 4 and Field
+  Engineer.
 - **PDF reports:** Dated calculation and laboratory reports with inputs,
   equations, steps, and results. The bundled open-source Amiri font supports
   Arabic text and right-to-left layout.

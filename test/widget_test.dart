@@ -45,6 +45,33 @@ void main() {
   });
 
   testWidgets(
+    'Instant Code & IQS Checker is listed in Stage 4 and Field Engineer',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const CivilLabApp());
+      await tester.pumpAndSettle();
+      expect(find.text('المساعد الفوري للأكواد والمواصفات'), findsOneWidget);
+      for (final stage in [4, 5]) {
+        await tester.tap(find.byKey(ValueKey('dashboard-stage-$stage')));
+        await tester.pumpAndSettle();
+        expect(find.text('المساعد الفوري للأكواد والمواصفات'), findsOneWidget);
+      }
+
+      final tool = find.text('المساعد الفوري للأكواد والمواصفات');
+      await tester.ensureVisible(tool);
+      await tester.tap(tool);
+      await tester.pumpAndSettle();
+      expect(find.text('البحث في الأكواد'), findsOneWidget);
+      expect(find.text('التراكب والخطافات'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     'BOQ estimator is searchable and exposes its three working tabs',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1200, 1000);

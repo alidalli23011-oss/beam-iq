@@ -33,6 +33,7 @@ import 'screens/survey_workspace_screen.dart';
 import 'screens/engineering_dashboard.dart';
 import 'screens/drawing_workspace_screen.dart';
 import 'screens/site_reports_screen.dart';
+import 'screens/instant_code_iqs_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/local_projects.dart';
 import 'utils/navigation_history_controller.dart';
@@ -79,6 +80,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)':
             '2D CAD and DXF Studio',
         'تفاصيل التسليح القياسية': 'Standard Structural Details',
+        'المساعد الفوري للأكواد والمواصفات (Instant Code & IQS Checker)':
+            'Instant Code & IQS Checker',
       }[arabic] ??
       arabic;
 }
@@ -462,6 +465,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       45,
       'المهندس الميداني · المرحلة الرابعة',
     ),
+    (
+      'المساعد الفوري للأكواد والمواصفات (Instant Code & IQS Checker)',
+      Icons.rule_folder_rounded,
+      45,
+      'المهندس الميداني · المرحلة الرابعة',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -469,7 +478,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       final index = _sections.indexOf(section);
       if (index == 5 || index == 22) return false;
       if (_stage == 5) {
-        return const {12, 13, 15, 16, 18, 21, 24, 25, 26}.contains(index);
+        return const {12, 13, 15, 16, 18, 21, 24, 25, 26, 27}.contains(index);
       }
       return _isAvailableAtStage(section.$3, _stage);
     }).toList();
@@ -578,6 +587,13 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     22 => Cad2DStudioScreen(),
     23 => StructuralDetailsScreen(),
+    27 => InstantCodeIqsScreen(
+      key: ValueKey('instant-code-iqs-${_pendingProject?.id ?? 'new'}'),
+      isArabic: widget.isArabic,
+      initialWorkspace: _pendingProject?.tool == 'instant_code_iqs'
+          ? _pendingProject!.data
+          : null,
+    ),
     _ => AboutPage(),
   };
 
@@ -598,6 +614,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     'site_estimator' => 13,
     'boq_estimator' => 25,
     'site_reports' => 26,
+    'instant_code_iqs' => 27,
     _ => -1,
   };
 
