@@ -1142,6 +1142,24 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                               ),
                             ),
                           ),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              12,
+                              4,
+                              12,
+                              8,
+                            ),
+                            child: SelectableText(
+                              widget.isArabic
+                                  ? 'تطوير وبرمجة: علي محمد ثامر'
+                                  : 'Developed & Programmed by Ali Mohammed Thamer',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: LabColors.muted,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

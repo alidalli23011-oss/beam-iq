@@ -6,6 +6,12 @@ https://beam-iq.pages.dev/
 طلاب الهندسة المدنية والمهندسين على التعلم وإجراء الحسابات الهندسية بصورة
 تفاعلية. المنصة متاحة مباشرة على [beam-iq.pages.dev](https://beam-iq.pages.dev/).
 
+## المطور / Developer
+
+تطوير وبرمجة: **علي محمد ثامر (Ali Mohammed Thamer)** — [بِيم | BEAM](https://beam-iq.pages.dev).
+
+[![Product Hunt launch](https://img.shields.io/badge/Product%20Hunt-Launch-orange?logo=producthunt)](https://www.producthunt.com/products/beam-15)
+
 ## المميزات
 
 - **محلل العتبات:** تحليل الأحمال وردود الأفعال وعرض مخططات القص والعزوم
