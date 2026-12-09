@@ -7,6 +7,7 @@ import '../models/beam_models.dart';
 import '../painters/beam_diagram_painters.dart';
 import '../utils/calculation_pdf.dart';
 import '../utils/workspace_data.dart';
+import '../widgets/step_by_step_solution_tile.dart';
 import '../widgets/workspace_actions.dart';
 
 const _beamTranslations = {
@@ -47,8 +48,7 @@ const _beamTranslations = {
   'خطوات الحل': 'Solution steps',
   'اتزان العزوم والقوى الرأسية': 'Moment and vertical force equilibrium',
   'مجموع العزوم حول A يساوي صفراً': 'Sum of moments about A equals zero',
-  'مجموع القوى الرأسية يساوي صفراً':
-      'Sum of vertical forces equals zero',
+  'مجموع القوى الرأسية يساوي صفراً': 'Sum of vertical forces equals zero',
   'أدخل قيماً صحيحة لحساب ردود الأفعال.':
       'Enter valid values to calculate the reactions.',
   'تحقق من اتزان القوى الرأسية:': 'Check vertical force equilibrium:',
@@ -752,10 +752,7 @@ class _BeamAnalysisPanel extends StatelessWidget {
             children: [
               LabSectionTitle(
                 title: _beamText(context, 'مخطط العتبة'),
-                subtitle: _beamText(
-                  context,
-                  'تمثيل إنشائي يتحدث مع المدخلات',
-                ),
+                subtitle: _beamText(context, 'تمثيل إنشائي يتحدث مع المدخلات'),
                 icon: Icons.show_chart_rounded,
               ),
               const SizedBox(height: 12),
@@ -932,11 +929,10 @@ class _BeamDiagramBoard extends StatelessWidget {
                     mode: mode,
                   )
                 : null,
-            annotation:
-                _beamText(
-                  context,
-                  'شكل تقريبي توضيحي — لا يمثّل إزاحة فعلية دون خواص المادة والمقطع.',
-                ),
+            annotation: _beamText(
+              context,
+              'شكل تقريبي توضيحي — لا يمثّل إزاحة فعلية دون خواص المادة والمقطع.',
+            ),
           ),
         ],
       ),
@@ -1094,94 +1090,51 @@ class _BeamSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     final distributed = mode == BeamLoadMode.distributed;
     final momentEquation = distributed
-        ? 'ΣMₐ = 0  ⟹  Rᵦ × ${fmtNumber(length)} − (${fmtNumber(load)} × ${fmtNumber(length)}) × ${fmtNumber(length / 2)} = 0'
-        : 'ΣMₐ = 0  ⟹  Rᵦ × ${fmtNumber(length)} − ${fmtNumber(load)} × ${fmtNumber(position)} = 0';
+        ? 'ΣMₐ = 0  ⟹  Rᵦ × ${fmtNumber(length)} m − (${fmtNumber(load)} kN/m × ${fmtNumber(length)} m) × ${fmtNumber(length / 2)} m = 0 kN·m'
+        : 'ΣMₐ = 0  ⟹  Rᵦ × ${fmtNumber(length)} m − ${fmtNumber(load)} kN × ${fmtNumber(position)} m = 0 kN·m';
     final momentResult = distributed
-        ? 'Rᵦ = wL ÷ 2 = ${resultant.toStringAsFixed(2)} ÷ 2 = ${reactionB.toStringAsFixed(2)} kN'
-        : 'Rᵦ = Px ÷ L = (${fmtNumber(load)} × ${fmtNumber(position)}) ÷ ${fmtNumber(length)} = ${reactionB.toStringAsFixed(2)} kN';
+        ? 'Rᵦ = wL ÷ 2 = (${fmtNumber(load)} kN/m × ${fmtNumber(length)} m) ÷ 2 = ${reactionB.toStringAsFixed(2)} kN'
+        : 'Rᵦ = Px ÷ L = (${fmtNumber(load)} kN × ${fmtNumber(position)} m) ÷ ${fmtNumber(length)} m = ${reactionB.toStringAsFixed(2)} kN';
     final forceEquation = distributed
-        ? 'ΣFᵧ = 0  ⟹  Rₐ + Rᵦ − wL = 0'
-        : 'ΣFᵧ = 0  ⟹  Rₐ + Rᵦ − P = 0';
+        ? 'ΣFᵧ = 0  ⟹  Rₐ + Rᵦ − (${fmtNumber(load)} kN/m × ${fmtNumber(length)} m) = 0'
+        : 'ΣFᵧ = 0  ⟹  Rₐ + Rᵦ − ${fmtNumber(load)} kN = 0';
 
-    return LabCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LabSectionTitle(
-            title: _beamText(context, 'خطوات الحل'),
-            subtitle: _beamText(context, 'اتزان العزوم والقوى الرأسية'),
-            icon: Icons.functions_rounded,
-          ),
-          const SizedBox(height: 17),
-          _SolutionStep(
-            number: context.isBeamArabic ? '١' : '1',
-            title: _beamText(context, 'مجموع العزوم حول A يساوي صفراً'),
-            equation: isValid ? momentEquation : 'ΣMₐ = 0',
-            result: isValid
-                ? momentResult
-                : _beamText(
-                    context,
-                    'أدخل قيماً صحيحة لحساب ردود الأفعال.',
-                  ),
-          ),
-          const SizedBox(height: 14),
-          _SolutionStep(
-            number: context.isBeamArabic ? '٢' : '2',
-            title: _beamText(context, 'مجموع القوى الرأسية يساوي صفراً'),
-            equation: isValid ? forceEquation : 'ΣFᵧ = 0',
-            result: isValid
-                ? 'Rₐ = ${resultant.toStringAsFixed(2)} − ${reactionB.toStringAsFixed(2)} = ${reactionA.toStringAsFixed(2)} kN'
-                : _beamText(
-                    context,
-                    'أدخل قيماً صحيحة لحساب ردود الأفعال.',
-                  ),
-          ),
-          const SizedBox(height: 13),
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: LabColors.background,
-              borderRadius: BorderRadius.circular(10),
+    return StepByStepSolutionTile(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 4),
+            _SolutionStep(
+              number: context.isBeamArabic ? '١' : '1',
+              title: _beamText(context, 'مجموع العزوم حول A يساوي صفراً'),
+              equation: isValid ? momentEquation : 'ΣMₐ = 0',
+              result: isValid
+                  ? momentResult
+                  : _beamText(context, 'أدخل قيماً صحيحة لحساب ردود الأفعال.'),
             ),
-            child: isValid
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _beamText(context, 'تحقق من اتزان القوى الرأسية:'),
-                        style: TextStyle(
-                          color: LabColors.muted,
-                          fontSize: 10,
-                          height: 1.6,
-                        ),
-                      ),
-                      LtrText(
-                        'R_A + R_B = ${(reactionA + reactionB).toStringAsFixed(2)} kN = ${resultant.toStringAsFixed(2)} kN',
-                        style: TextStyle(
-                          color: LabColors.teal,
-                          fontSize: 10,
-                          height: 1.6,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (distributed)
+            const SizedBox(height: 14),
+            _SolutionStep(
+              number: context.isBeamArabic ? '٢' : '2',
+              title: _beamText(context, 'مجموع القوى الرأسية يساوي صفراً'),
+              equation: isValid ? forceEquation : 'ΣFᵧ = 0',
+              result: isValid
+                  ? 'Rₐ = ${resultant.toStringAsFixed(2)} kN − ${reactionB.toStringAsFixed(2)} kN = ${reactionA.toStringAsFixed(2)} kN'
+                  : _beamText(context, 'أدخل قيماً صحيحة لحساب ردود الأفعال.'),
+            ),
+            const SizedBox(height: 13),
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: LabColors.background,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: isValid
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          _beamText(
-                            context,
-                            'محصلة الحمل المنتظم تقع عند منتصف البحر.',
-                          ),
-                          style: TextStyle(
-                            color: LabColors.muted,
-                            fontSize: 10,
-                            height: 1.6,
-                          ),
-                        )
-                      else ...[
-                        Text(
-                          _beamText(
-                            context,
-                            'المسافة بين المسند B والحمل:',
-                          ),
+                          _beamText(context, 'تحقق من اتزان القوى الرأسية:'),
                           style: TextStyle(
                             color: LabColors.muted,
                             fontSize: 10,
@@ -1189,30 +1142,61 @@ class _BeamSteps extends StatelessWidget {
                           ),
                         ),
                         LtrText(
-                          '${fmtNumber(length - position)} m',
+                          'R_A + R_B = ${(reactionA + reactionB).toStringAsFixed(2)} kN = ${resultant.toStringAsFixed(2)} kN',
                           style: TextStyle(
                             color: LabColors.teal,
                             fontSize: 10,
                             height: 1.6,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        if (distributed)
+                          Text(
+                            _beamText(
+                              context,
+                              'محصلة الحمل المنتظم تقع عند منتصف البحر.',
+                            ),
+                            style: TextStyle(
+                              color: LabColors.muted,
+                              fontSize: 10,
+                              height: 1.6,
+                            ),
+                          )
+                        else ...[
+                          Text(
+                            _beamText(context, 'المسافة بين المسند B والحمل:'),
+                            style: TextStyle(
+                              color: LabColors.muted,
+                              fontSize: 10,
+                              height: 1.6,
+                            ),
+                          ),
+                          LtrText(
+                            '${fmtNumber(length - position)} m',
+                            style: TextStyle(
+                              color: LabColors.teal,
+                              fontSize: 10,
+                              height: 1.6,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  )
-                : Text(
-                    _beamText(
-                      context,
-                      'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.',
+                    )
+                  : Text(
+                      _beamText(
+                        context,
+                        'تأكد من أن طول العتبة موجب، والحمل غير سالب، وموقع الحمل المركز ضمن البحر.',
+                      ),
+                      style: TextStyle(
+                        color: LabColors.muted,
+                        fontSize: 10,
+                        height: 1.6,
+                      ),
                     ),
-                    style: TextStyle(
-                      color: LabColors.muted,
-                      fontSize: 10,
-                      height: 1.6,
-                    ),
-                  ),
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

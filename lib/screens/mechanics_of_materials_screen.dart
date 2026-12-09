@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
+import '../widgets/step_by_step_solution_tile.dart';
 
 class MechanicsOfMaterialsScreen extends StatefulWidget {
   const MechanicsOfMaterialsScreen({super.key});
@@ -182,93 +183,6 @@ class _MechanicsOfMaterialsScreenState
           '°',
         ),
         const SizedBox(height: 10),
-        Text(
-          'خطوات الحل',
-          style: TextStyle(color: LabColors.amber, fontWeight: FontWeight.w700),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columnSpacing: 18,
-            headingRowHeight: 38,
-            dataRowMinHeight: 36,
-            dataRowMaxHeight: 44,
-            columns: const [
-              DataColumn(label: Text('الكمية')),
-              DataColumn(label: Text('التعويض')),
-              DataColumn(label: Text('النتيجة')),
-            ],
-            rows: [
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('σavg')),
-                  DataCell(
-                    LtrText(
-                      '(${sx.toStringAsFixed(2)} + ${sy.toStringAsFixed(2)}) / 2',
-                    ),
-                  ),
-                  DataCell(LtrText('${avg.toStringAsFixed(2)} MPa')),
-                ],
-              ),
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('R')),
-                  DataCell(
-                    LtrText(
-                      '√[(${((sx - sy) / 2).toStringAsFixed(2)})² + ${t.toStringAsFixed(2)}²]',
-                    ),
-                  ),
-                  DataCell(LtrText('${radius.toStringAsFixed(2)} MPa')),
-                ],
-              ),
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('σ₁ = σavg + R')),
-                  DataCell(
-                    LtrText(
-                      '${avg.toStringAsFixed(2)} + ${radius.toStringAsFixed(2)}',
-                    ),
-                  ),
-                  DataCell(LtrText('${s1.toStringAsFixed(2)} MPa')),
-                ],
-              ),
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('σ₂ = σavg − R')),
-                  DataCell(
-                    LtrText(
-                      '${avg.toStringAsFixed(2)} − ${radius.toStringAsFixed(2)}',
-                    ),
-                  ),
-                  DataCell(LtrText('${s2.toStringAsFixed(2)} MPa')),
-                ],
-              ),
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('τmax = R')),
-                  DataCell(LtrText(radius.toStringAsFixed(2))),
-                  DataCell(LtrText('${tmax.toStringAsFixed(2)} MPa')),
-                ],
-              ),
-              DataRow(
-                cells: [
-                  const DataCell(LtrText('θp')),
-                  DataCell(
-                    LtrText(
-                      '½ atan2(${(2 * t).toStringAsFixed(2)}, ${(sx - sy).toStringAsFixed(2)})',
-                    ),
-                  ),
-                  DataCell(
-                    LtrText(
-                      '${(.5 * math.atan2(2 * t, sx - sy) * 180 / math.pi).toStringAsFixed(2)}°',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
         Text('زاوية العنصر θ', style: TextStyle(color: LabColors.text)),
         Slider(
           key: const ValueKey('mohr-angle-slider'),
@@ -316,6 +230,18 @@ class _MechanicsOfMaterialsScreenState
             size: Size.infinite,
           ),
         ),
+        const SizedBox(height: 12),
+        _MohrSolutionSteps(
+          sigmaX: sx,
+          sigmaY: sy,
+          tauXY: t,
+          average: avg,
+          radius: radius,
+          sigma1: s1,
+          sigma2: s2,
+          maxShear: tmax,
+          elementAngle: _theta,
+        ),
       ],
     ),
   );
@@ -331,6 +257,148 @@ class _MechanicsOfMaterialsScreenState
       ],
     ),
   );
+}
+
+class _MohrSolutionSteps extends StatelessWidget {
+  const _MohrSolutionSteps({
+    required this.sigmaX,
+    required this.sigmaY,
+    required this.tauXY,
+    required this.average,
+    required this.radius,
+    required this.sigma1,
+    required this.sigma2,
+    required this.maxShear,
+    required this.elementAngle,
+  });
+
+  final double sigmaX;
+  final double sigmaY;
+  final double tauXY;
+  final double average;
+  final double radius;
+  final double sigma1;
+  final double sigma2;
+  final double maxShear;
+  final double elementAngle;
+
+  @override
+  Widget build(BuildContext context) {
+    final angle = .5 * math.atan2(2 * tauXY, sigmaX - sigmaY) * 180 / math.pi;
+    final doubledAngleRadians = 2 * elementAngle * math.pi / 180;
+    final halfDifference = (sigmaX - sigmaY) / 2;
+    final rotatedSigmaX =
+        average +
+        halfDifference * math.cos(doubledAngleRadians) +
+        tauXY * math.sin(doubledAngleRadians);
+    final rotatedSigmaY =
+        average -
+        halfDifference * math.cos(doubledAngleRadians) -
+        tauXY * math.sin(doubledAngleRadians);
+    final rotatedShear =
+        -halfDifference * math.sin(doubledAngleRadians) +
+        tauXY * math.cos(doubledAngleRadians);
+    String number(double value) => value.toStringAsFixed(2);
+    return StepByStepSolutionTile(
+      children: [
+        _MohrEquationStep(
+          title: context.beamText('الإجهاد المتوسط', 'Average normal stress'),
+          equation:
+              'σavg = (σx + σy) / 2 = (${number(sigmaX)} + (${number(sigmaY)})) / 2 = ${number(average)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText('نصف قطر دائرة مور', 'Mohr’s circle radius'),
+          equation:
+              'R = √[((σx − σy)/2)² + τxy²] = √[((${number(sigmaX)} − (${number(sigmaY)}))/2)² + (${number(tauXY)})²] = ${number(radius)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'الإجهاد الرئيسي الأكبر',
+            'Maximum principal stress',
+          ),
+          equation:
+              'σ₁ = σavg + R = ${number(average)} MPa + ${number(radius)} MPa = ${number(sigma1)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'الإجهاد الرئيسي الأصغر',
+            'Minimum principal stress',
+          ),
+          equation:
+              'σ₂ = σavg − R = ${number(average)} MPa − ${number(radius)} MPa = ${number(sigma2)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText('أقصى إجهاد قص', 'Maximum shear stress'),
+          equation:
+              'τmax = R = ${number(radius)} MPa = ${number(maxShear)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'زاوية المستوى الرئيسي',
+            'Principal plane angle',
+          ),
+          equation:
+              'θp = ½ atan2(2τxy, σx − σy) = ½ atan2(2 × ${number(tauXY)}, ${number(sigmaX)} − (${number(sigmaY)})) = ${number(angle)}°',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'الإجهاد العمودي المحوّل σx′',
+            'Transformed normal stress σx′',
+          ),
+          equation:
+              'σx′ = σavg + (σx − σy)/2 cos(2θ) + τxy sin(2θ) = ${number(average)} + (${number(halfDifference)}) cos(2 × ${number(elementAngle)}°) + ${number(tauXY)} sin(2 × ${number(elementAngle)}°) = ${number(rotatedSigmaX)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'الإجهاد العمودي المحوّل σy′',
+            'Transformed normal stress σy′',
+          ),
+          equation:
+              'σy′ = σavg − (σx − σy)/2 cos(2θ) − τxy sin(2θ) = ${number(average)} − (${number(halfDifference)}) cos(2 × ${number(elementAngle)}°) − ${number(tauXY)} sin(2 × ${number(elementAngle)}°) = ${number(rotatedSigmaY)} MPa',
+        ),
+        _MohrEquationStep(
+          title: context.beamText(
+            'إجهاد القص المحوّل τx′y′',
+            'Transformed shear stress τx′y′',
+          ),
+          equation:
+              'τx′y′ = −(σx − σy)/2 sin(2θ) + τxy cos(2θ) = −(${number(halfDifference)}) sin(2 × ${number(elementAngle)}°) + ${number(tauXY)} cos(2 × ${number(elementAngle)}°) = ${number(rotatedShear)} MPa',
+        ),
+      ],
+    );
+  }
+}
+
+class _MohrEquationStep extends StatelessWidget {
+  const _MohrEquationStep({required this.title, required this.equation});
+
+  final String title;
+  final String equation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: LabColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 5),
+          LtrText(
+            equation,
+            style: TextStyle(color: LabColors.teal, fontSize: 11, height: 1.5),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _MohrPainter extends CustomPainter {

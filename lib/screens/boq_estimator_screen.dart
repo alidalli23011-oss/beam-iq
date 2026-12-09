@@ -8,6 +8,7 @@ import '../utils/calculation_pdf.dart';
 import '../utils/download_bytes.dart';
 import '../utils/local_projects.dart';
 import '../utils/workspace_data.dart';
+import '../widgets/local_market_boq_card.dart';
 
 class BoqEstimatorScreen extends StatefulWidget {
   const BoqEstimatorScreen({super.key, this.initialWorkspace});
@@ -451,6 +452,13 @@ class _BoqEstimatorScreenState extends State<BoqEstimatorScreen>
               't',
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+        LocalMarketBoqCard(
+          rebarTonnes: estimate.rebarTonnes,
+          cementTonnes: estimate.cementTonnes,
+          sandM3: estimate.sandM3,
+          gravelM3: estimate.gravelM3,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 8),

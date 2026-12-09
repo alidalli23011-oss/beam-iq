@@ -4,6 +4,7 @@ import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
 import '../utils/workspace_data.dart';
+import '../widgets/local_market_boq_card.dart';
 import '../widgets/workspace_actions.dart';
 
 class SiteEstimatorScreen extends StatefulWidget {
@@ -218,6 +219,13 @@ class _SiteEstimatorScreenState extends State<SiteEstimatorScreen> {
                 ],
               );
             },
+          ),
+          const SizedBox(height: 12),
+          LocalMarketBoqCard(
+            rebarTonnes: weight.toDouble() / 1000,
+            cementTonnes: cementBags * 50 / 1000,
+            sandM3: sand,
+            gravelM3: gravel,
           ),
         ],
       ),
