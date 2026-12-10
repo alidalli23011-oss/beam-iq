@@ -219,6 +219,7 @@ RcColumnDesignResult designTiedColumn({
   required double tieDiameter,
   required bool circular,
   double columnPhi = 0.65,
+  double axialLimitFactor = 0.80,
 }) {
   _positive(width, 'width');
   _positive(depth, 'depth');
@@ -227,6 +228,7 @@ RcColumnDesignResult designTiedColumn({
   _positive(longitudinalBarDiameter, 'longitudinalBarDiameter');
   _positive(tieDiameter, 'tieDiameter');
   _positive(columnPhi, 'columnPhi');
+  _positive(axialLimitFactor, 'axialLimitFactor');
   if (!axialLoad.isFinite || axialLoad < 0) {
     throw ArgumentError.value(axialLoad, 'axialLoad');
   }
@@ -239,7 +241,7 @@ RcColumnDesignResult designTiedColumn({
   final ratio = steelArea / grossArea;
   final capacity =
       columnPhi *
-      0.80 *
+      axialLimitFactor *
       (0.85 * fc * (grossArea - steelArea) + fy * steelArea) /
       1000;
   final leastDimension = circular ? width : math.min(width, depth);

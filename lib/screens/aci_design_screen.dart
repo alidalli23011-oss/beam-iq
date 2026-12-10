@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
+import '../utils/column_pm_interaction.dart';
 import '../utils/navigation_history_controller.dart';
 import '../utils/rc_design_calculations.dart';
 import '../utils/rc_design_profile.dart';
 import '../widgets/iraqi_seismic_reference_card.dart';
+import '../widgets/column_pm_interaction_diagram.dart';
 import '../widgets/workspace_actions.dart';
 
 class AciDesignScreen extends StatefulWidget {
@@ -49,6 +51,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   final _columnWidth = TextEditingController(text: '400');
   final _columnDepth = TextEditingController(text: '400');
   final _columnPu = TextEditingController(text: '1000');
+  final _columnMu = TextEditingController(text: '80');
+  final _columnCover = TextEditingController(text: '40');
   final _columnFc = TextEditingController(text: '28');
   final _columnFy = TextEditingController(text: '420');
   final _slabSpan = TextEditingController(text: '4');
@@ -67,11 +71,13 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   double _slabDistributionDiameter = 10;
   int _slabSupport = 0;
   bool _circularColumn = false;
+  bool _spiralColumn = false;
   RcDesignCode _designCode = RcDesignCode.aci318m;
 
   RcDesignProfile get _designProfile => _designCode == RcDesignCode.aci318m
       ? RcDesignProfile.aci318m
       : RcDesignProfile.iraqiSbc304;
+  double get _columnPhi => _spiralColumn ? 0.75 : _designProfile.columnPhi;
 
   String _t(BuildContext context, String ar, String en) =>
       context.beamText(ar, en);
@@ -91,6 +97,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
     'columnWidth': _columnWidth.text,
     'columnDepth': _columnDepth.text,
     'columnPu': _columnPu.text,
+    'columnMu': _columnMu.text,
+    'columnCover': _columnCover.text,
     'columnFc': _columnFc.text,
     'columnFy': _columnFy.text,
     'slabSpan': _slabSpan.text,
@@ -108,6 +116,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
     'slabDistributionDiameter': _slabDistributionDiameter,
     'slabSupport': _slabSupport,
     'circularColumn': _circularColumn,
+    'spiralColumn': _spiralColumn,
   };
 
   Future<void> _applyWorkspace(Map<String, dynamic> data) async {
@@ -123,6 +132,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       'columnWidth': _columnWidth,
       'columnDepth': _columnDepth,
       'columnPu': _columnPu,
+      'columnMu': _columnMu,
+      'columnCover': _columnCover,
       'columnFc': _columnFc,
       'columnFy': _columnFy,
       'slabSpan': _slabSpan,
@@ -134,6 +145,10 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       'slabCover': _slabCover,
     };
     for (final entry in controllerEntries.entries) {
+      if ((entry.key == 'columnMu' || entry.key == 'columnCover') &&
+          !data.containsKey(entry.key)) {
+        continue;
+      }
       if (data[entry.key] is! String) {
         throw FormatException('Invalid ACI workspace field: ${entry.key}.');
       }
@@ -148,12 +163,18 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
 
     final support = data['slabSupport'];
     final circular = data['circularColumn'];
-    if (support is! int || support < 0 || support > 3 || circular is! bool) {
+    final spiral = data['spiralColumn'] ?? false;
+    if (support is! int ||
+        support < 0 ||
+        support > 3 ||
+        circular is! bool ||
+        spiral is! bool) {
       throw const FormatException('Invalid ACI workspace options.');
     }
     setState(() {
       for (final entry in controllerEntries.entries) {
-        entry.value.text = data[entry.key] as String;
+        final value = data[entry.key];
+        if (value is String) entry.value.text = value;
       }
       _mainDiameter = readNumber('mainDiameter');
       _stirrupDiameter = readNumber('stirrupDiameter');
@@ -163,6 +184,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       _slabDistributionDiameter = readNumber('slabDistributionDiameter');
       _slabSupport = support;
       _circularColumn = circular;
+      _spiralColumn = spiral;
     });
   }
 
@@ -201,6 +223,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       _columnWidth,
       _columnDepth,
       _columnPu,
+      _columnMu,
+      _columnCover,
       _columnFc,
       _columnFy,
       _slabSpan,
@@ -248,7 +272,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         longitudinalBarDiameter: _columnBarDiameter,
         tieDiameter: _columnTieDiameter,
         circular: _circularColumn,
-        columnPhi: _designProfile.columnPhi,
+        columnPhi: _spiralColumn ? 0.75 : _designProfile.columnPhi,
+        axialLimitFactor: _spiralColumn ? 0.85 : 0.80,
       );
     } on ArgumentError {
       return null;
@@ -421,8 +446,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   Future<void> _exportColumn(RcColumnDesignResult? result) => _export(
     title: _t(
       context,
-      'تصميم الأعمدة القصيرة المقيدة وفق ACI 318M',
-      'ACI 318M short tied reinforced concrete column design',
+      'تصميم الأعمدة الخرسانية المسلحة وفق الكود المختار',
+      'Reinforced concrete column design to selected code',
     ),
     fileName: 'aci_318m_column_calculation_sheet.pdf',
     inputs: [
@@ -432,6 +457,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         'Section = ${_circularColumn ? 'circular D=${_columnWidth.text} mm' : '${_columnWidth.text} x ${_columnDepth.text} mm'}',
       ),
       'Pu = ${_columnPu.text} kN; fc = ${_columnFc.text} MPa; fy = ${_columnFy.text} MPa',
+      'Mu = ${_columnMu.text} kN.m; cover = ${_columnCover.text} mm; transverse reinforcement = ${_spiralColumn ? 'spiral' : 'tied'}',
       _t(
         context,
         'قضبان طولية Ø${_columnBarDiameter.toStringAsFixed(0)}؛ كانات Ø${_columnTieDiameter.toStringAsFixed(0)}',
@@ -442,7 +468,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       if (result != null) ...[
         'Ag = ${_circularColumn ? 'πD²/4' : 'bh'} = ${_circularColumn ? 'π × (${_columnWidth.text} mm)²/4' : '${_columnWidth.text} mm × ${_columnDepth.text} mm'} = ${result.grossArea.toStringAsFixed(0)} mm²',
         'Ast = ${result.barCount} × π(${_columnBarDiameter.toStringAsFixed(0)} mm)²/4 = ${result.steelArea.toStringAsFixed(0)} mm²; ρg = Ast/Ag = ${(result.reinforcementRatio * 100).toStringAsFixed(2)}%',
-        "φPn,max = 0.80 × ${_designProfile.columnPhi.toStringAsFixed(2)}[0.85f'c(Ag − Ast) + fyAst]/1000 = 0.80 × ${_designProfile.columnPhi.toStringAsFixed(2)}[0.85 × ${_columnFc.text} MPa × (${result.grossArea.toStringAsFixed(0)} − ${result.steelArea.toStringAsFixed(0)}) mm² + ${_columnFy.text} MPa × ${result.steelArea.toStringAsFixed(0)} mm²]/1000 = ${result.designCapacity.toStringAsFixed(1)} kN",
+        "φPn,max = ${_spiralColumn ? '0.85' : '0.80'} × ${_columnPhi.toStringAsFixed(2)}[0.85f'c(Ag − Ast) + fyAst]/1000 = ${_spiralColumn ? '0.85' : '0.80'} × ${_columnPhi.toStringAsFixed(2)}[0.85 × ${_columnFc.text} MPa × (${result.grossArea.toStringAsFixed(0)} − ${result.steelArea.toStringAsFixed(0)}) mm² + ${_columnFy.text} MPa × ${result.steelArea.toStringAsFixed(0)} mm²]/1000 = ${result.designCapacity.toStringAsFixed(1)} kN",
         's_tie = min(least dimension, 16db, 48dt) = min(${_circularColumn ? _columnWidth.text : 'min(${_columnWidth.text}, ${_columnDepth.text})'} mm, 16 × ${_columnBarDiameter.toStringAsFixed(0)} mm, 48 × ${_columnTieDiameter.toStringAsFixed(0)} mm) = ${result.tieSpacing.toStringAsFixed(0)} mm',
       ],
       _t(
@@ -452,8 +478,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       ),
       _t(
         context,
-        'φPn,max = 0.80φ[0.85f′c(Ag-Ast)+fyAst]؛ φ = ${_designProfile.columnPhi.toStringAsFixed(2)} للأعمدة المقيدة',
-        'phi Pn,max = 0.80 phi [0.85 fc (Ag - Ast) + fy Ast], phi = ${_designProfile.columnPhi.toStringAsFixed(2)} for tied columns',
+        'φPn,max = ${_spiralColumn ? '0.85' : '0.80'}φ[0.85f′c(Ag-Ast)+fyAst]؛ φ = ${_columnPhi.toStringAsFixed(2)}',
+        'phi Pn,max = ${_spiralColumn ? '0.85' : '0.80'} phi [0.85 fc (Ag - Ast) + fy Ast], phi = ${_columnPhi.toStringAsFixed(2)}',
       ),
       _t(
         context,
@@ -949,8 +975,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         _inputCard(
           title: _t(
             context,
-            'مدخلات العمود القصير المقيد',
-            'Short tied column inputs',
+            'مدخلات العمود الخرساني المسلح',
+            'Reinforced concrete column inputs',
           ),
           children: [
             SegmentedButton<bool>(
@@ -981,6 +1007,35 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
               _columnPu,
               _t(context, 'الحمل المحوري Pu', 'Axial load Pu'),
               'kN',
+            ),
+            _field(
+              _columnMu,
+              _t(context, 'العزم المطبق Mu', 'Applied moment Mu'),
+              'kN·m',
+            ),
+            _field(
+              _columnCover,
+              _t(context, 'الغطاء الخرساني', 'Concrete cover'),
+              'mm',
+            ),
+            SizedBox(
+              width: 220,
+              child: SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(_t(context, 'كانات', 'Tied')),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(_t(context, 'حلزوني', 'Spiral')),
+                  ),
+                ],
+                selected: {_spiralColumn},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) =>
+                    setState(() => _spiralColumn = value.first),
+              ),
             ),
             _field(
               _columnFc,
@@ -1052,6 +1107,36 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                   ],
                 ),
         ),
+        const SizedBox(height: 10),
+        if (!_circularColumn && result != null)
+          ColumnPmInteractionDiagram(
+            width: _value(_columnWidth),
+            depth: _value(_columnDepth),
+            cover: _value(_columnCover),
+            tieDiameter: _columnTieDiameter,
+            barDiameter: _columnBarDiameter,
+            barCount: result.barCount,
+            fc: _value(_columnFc),
+            fy: _value(_columnFy),
+            pu: _value(_columnPu),
+            mu: _value(_columnMu).abs(),
+            reinforcement: _spiralColumn
+                ? ColumnTransverseReinforcement.spiral
+                : ColumnTransverseReinforcement.tied,
+            code: _designCode,
+          )
+        else if (_circularColumn)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              _t(
+                context,
+                'مخطط P-M التفاعلي متاح حاليًا للمقاطع المستطيلة.',
+                'The interactive P-M diagram currently supports rectangular sections.',
+              ),
+              style: TextStyle(color: LabColors.muted, fontSize: 11),
+            ),
+          ),
         const SizedBox(height: 10),
         _exportButton(() => _exportColumn(result)),
         _disclaimer(),
