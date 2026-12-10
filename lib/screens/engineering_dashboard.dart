@@ -212,7 +212,20 @@ const engineeringTools = <EngineeringTool>[
     descriptionAr: 'صمم الأسس وافحص التحمل والقص والتسليح',
     descriptionEn:
         'Design isolated and combined footings; check bearing, shear, and steel',
-    tags: 'footing foundation isolated combined punching shear ACI 318M SBC 304',
+    tags:
+        'footing foundation isolated combined punching shear ACI 318M SBC 304',
+  ),
+  EngineeringTool(
+    id: 29,
+    ar: 'محلل الإطارات والجمالونات 2D',
+    en: '2D Frame & Truss Analyzer (DSM)',
+    icon: Icons.account_tree_rounded,
+    stages: {2, 3, 4},
+    descriptionAr: 'حلل الإطارات والجمالونات بطريقة الصلابة المباشرة',
+    descriptionEn:
+        'Analyze frames and trusses with the direct stiffness method',
+    tags:
+        'frame truss DSM stiffness direct analysis reactions shear moment displacement',
   ),
   EngineeringTool(
     id: 21,
@@ -311,7 +324,7 @@ const _categories = <_DashboardCategory>[
     'التحليل الإنشائي وتصميم الخرسانة',
     'Structural Analysis & Concrete Design',
     Icons.account_tree_rounded,
-    {0, 2, 6, 7, 14, 19, 20, 28},
+    {0, 2, 6, 7, 14, 19, 20, 28, 29},
     'رسم العزوم والقص وتصميم المقاطع الخرسانية',
     'Plot shear and moment; design concrete sections',
   ),

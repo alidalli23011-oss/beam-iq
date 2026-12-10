@@ -24,6 +24,7 @@ import 'screens/transportation_screen.dart';
 import 'screens/cpm_screen.dart';
 import 'screens/foundation_design_screen.dart';
 import 'screens/footing_design_screen.dart';
+import 'screens/frame_truss_analyzer_screen.dart';
 import 'screens/statics_lab_screen.dart';
 import 'screens/soil_mechanics_screen.dart';
 import 'screens/site_engineer_toolkit_screen.dart';
@@ -78,8 +79,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'مصنف التربة ومنحنى الرص': 'Soil Classification and Compaction',
         'مختبر الميكانيك الهندسي (Statics)': 'Engineering Statics',
         'هندسة الأسس وقابلية التحمل': 'Foundation Engineering',
-        'تصميم الأسس المنفصلة والمشتركة':
-            'Footing Design · ACI 318M / SBC 304',
+        'تصميم الأسس المنفصلة والمشتركة': 'Footing Design · ACI 318M / SBC 304',
+        'محلل الإطارات والجمالونات 2D': '2D Frame & Truss Analyzer (DSM)',
         'حقيبة مهندس الموقع (Site Engineer Toolkit)': 'Site Engineer Toolkit',
         'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)':
             '2D CAD and DXF Studio',
@@ -483,6 +484,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       4,
       'المرحلة الرابعة',
     ),
+    (
+      'محلل الإطارات والجمالونات 2D',
+      Icons.account_tree_rounded,
+      23,
+      'المرحلتان الثانية والثالثة',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -608,6 +615,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           : null,
     ),
     28 => const FootingDesignScreen(),
+    29 => const FrameTrussAnalyzerScreen(),
     _ => AboutPage(),
   };
 
