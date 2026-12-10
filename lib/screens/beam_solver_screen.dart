@@ -195,26 +195,83 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
     setState(() {});
   }
 
-  Future<void> _exportReport() => exportCalculationPdf(
-    title: 'Simply supported beam analysis',
-    inputs: [
-      'Beam span L = ${_lengthController.text} m',
-      'Load mode = ${_mode.name}',
-      'Point load P = ${_pointLoadController.text} kN',
-      'Point load position = ${_positionController.text} m',
-      'Uniform load w = ${_distributedLoadController.text} kN/m',
-    ],
-    steps: [
-      'Point load: RA = P(L-a)/L; RB = Pa/L',
-      'Uniform full-span load: RA = RB = wL/2',
-      'Equilibrium: RA + RB = total applied load',
-    ],
-    results: [
-      'RA = ${_reactionA.toStringAsFixed(2)} kN',
-      'RB = ${_reactionB.toStringAsFixed(2)} kN',
-    ],
-    isArabic: context.isBeamArabic,
-  );
+  Future<void> _exportReport() async {
+    final length = _safeLength;
+    final pointLoad = _safePointLoad;
+    final position = _safePosition;
+    final distributedLoad = _safeDistributedLoad;
+    final reactionA = _reactionA;
+    final reactionB = _reactionB;
+    final totalLoad = _resultant;
+    final isValid = _isValid;
+    final distributed = _mode == BeamLoadMode.distributed;
+    final inputs = [
+      'L = ${_lengthController.text} m',
+      if (distributed)
+        'Uniform load w = ${_distributedLoadController.text} kN/m'
+      else ...[
+        'Point load P = ${_pointLoadController.text} kN',
+        'Point load position x = ${_positionController.text} m',
+      ],
+    ];
+    final steps = !isValid
+        ? [
+            context.beamText(
+              'تعذر إجراء الحساب بسبب مدخلات غير صالحة.',
+              'Calculation cannot proceed because one or more inputs are invalid.',
+            ),
+          ]
+        : distributed
+        ? [
+            'Equivalent load W = wL = ${fmtNumber(distributedLoad)} kN/m × ${fmtNumber(length)} m = ${totalLoad.toStringAsFixed(2)} kN',
+            'ΣM_A = 0: R_B × ${fmtNumber(length)} m − (${fmtNumber(distributedLoad)} kN/m × ${fmtNumber(length)} m) × ${fmtNumber(length / 2)} m = 0; R_B = ${reactionB.toStringAsFixed(2)} kN',
+            'ΣF_y = 0: R_A + R_B = W; R_A = ${totalLoad.toStringAsFixed(2)} kN − ${reactionB.toStringAsFixed(2)} kN = ${reactionA.toStringAsFixed(2)} kN',
+          ]
+        : [
+            'ΣM_A = 0: R_B × ${fmtNumber(length)} m − ${fmtNumber(pointLoad)} kN × ${fmtNumber(position)} m = 0; R_B = ${reactionB.toStringAsFixed(2)} kN',
+            'ΣF_y = 0: R_A + R_B = P; R_A = ${pointLoad.toStringAsFixed(2)} kN − ${reactionB.toStringAsFixed(2)} kN = ${reactionA.toStringAsFixed(2)} kN',
+          ];
+    try {
+      await exportCalculationPdf(
+        title: context.beamText(
+          'نوتة تحليل عتبة بسيطة الاستناد',
+          'Simply Supported Beam Analysis Calculation Sheet',
+        ),
+        inputs: inputs,
+        steps: steps,
+        results: [
+          if (isValid) ...[
+            'R_A = ${reactionA.toStringAsFixed(2)} kN',
+            'R_B = ${reactionB.toStringAsFixed(2)} kN',
+            'Equilibrium check: R_A + R_B = ${(reactionA + reactionB).toStringAsFixed(2)} kN = ${totalLoad.toStringAsFixed(2)} kN',
+          ] else
+            context.beamText(
+              'النتيجة: مدخلات غير صالحة.',
+              'Result: invalid inputs.',
+            ),
+        ],
+        codeReference: context.beamText(
+          'اتزان استاتيكي؛ مراجع ACI 318M وIQS عند انطباقها',
+          'Static equilibrium; ACI 318M / IQS references where applicable',
+        ),
+        fileName: 'beam_analysis_calculation_sheet.pdf',
+        isArabic: context.isBeamArabic,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.beamText(
+                'تعذر تصدير النوتة الحسابية: $error',
+                'Could not export calculation sheet: $error',
+              ),
+            ),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -256,8 +313,17 @@ class _BeamSolverPageState extends State<BeamSolverPage> {
               ),
               OutlinedButton.icon(
                 onPressed: _exportReport,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: LabColors.teal,
+                  side: BorderSide(color: LabColors.teal),
+                ),
                 icon: const Icon(Icons.picture_as_pdf_rounded),
-                label: Text(arabic ? 'تصدير تقرير PDF' : 'Export PDF report'),
+                label: Text(
+                  context.beamText(
+                    'تصدير نوتة حسابية رسمية',
+                    'Export Calculation Sheet (PDF)',
+                  ),
+                ),
               ),
               FilterChip(
                 label: const Text('Check My Work'),

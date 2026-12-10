@@ -7,6 +7,8 @@ import '../lab_theme.dart';
 import '../utils/calculation_pdf.dart';
 import '../utils/navigation_history_controller.dart';
 import '../utils/rc_design_calculations.dart';
+import '../utils/rc_design_profile.dart';
+import '../widgets/iraqi_seismic_reference_card.dart';
 import '../widgets/workspace_actions.dart';
 
 class AciDesignScreen extends StatefulWidget {
@@ -63,6 +65,11 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   double _slabDistributionDiameter = 10;
   int _slabSupport = 0;
   bool _circularColumn = false;
+  RcDesignCode _designCode = RcDesignCode.aci318m;
+
+  RcDesignProfile get _designProfile => _designCode == RcDesignCode.aci318m
+      ? RcDesignProfile.aci318m
+      : RcDesignProfile.iraqiSbc304;
 
   String _t(BuildContext context, String ar, String en) =>
       context.beamText(ar, en);
@@ -220,6 +227,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         shear: _value(_beamVu),
         mainBarDiameter: _mainDiameter,
         stirrupDiameter: _stirrupDiameter,
+        flexurePhi: _designProfile.flexurePhi,
+        shearPhi: _designProfile.shearPhi,
       );
     } on ArgumentError {
       return null;
@@ -237,6 +246,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         longitudinalBarDiameter: _columnBarDiameter,
         tieDiameter: _columnTieDiameter,
         circular: _circularColumn,
+        columnPhi: _designProfile.columnPhi,
       );
     } on ArgumentError {
       return null;
@@ -256,6 +266,9 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
         cover: _value(_slabCover),
         mainBarDiameter: _slabMainDiameter,
         distributionBarDiameter: _slabDistributionDiameter,
+        deadLoadFactor: _designProfile.deadLoadFactor,
+        liveLoadFactor: _designProfile.liveLoadFactor,
+        flexurePhi: _designProfile.flexurePhi,
       );
     } on ArgumentError {
       return null;
@@ -267,79 +280,141 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
     required List<String> inputs,
     required List<String> steps,
     required List<String> results,
-  }) => exportCalculationPdf(
-    title: title,
-    inputs: inputs,
-    steps: steps,
-    results: results,
-    isArabic: context.isBeamArabic,
-  );
+    required String fileName,
+  }) async {
+    try {
+      await exportCalculationPdf(
+        title: title,
+        inputs: inputs,
+        steps: steps,
+        results: results,
+        codeReference: _designProfile.reference,
+        fileName: fileName,
+        isArabic: context.isBeamArabic,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _t(
+                context,
+                'تعذر تصدير النوتة الحسابية: $error',
+                'Could not export calculation sheet: $error',
+              ),
+            ),
+          ),
+        );
+      }
+    }
+  }
 
-  Future<void> _exportBeam(RcBeamDesignResult? result) => _export(
-    title: _t(
-      context,
-      'تصميم العتبات للانحناء والقص وفق ACI 318M',
-      'ACI 318M reinforced concrete beam flexure and shear design',
-    ),
-    inputs: [
-      _t(
+  Future<void> _exportBeam(RcBeamDesignResult? result) {
+    final blockDepth = result == null
+        ? 0.0
+        : result.providedSteel *
+              _value(_beamFy) /
+              (0.85 * _value(_beamFc) * _value(_beamWidth));
+    final phiNominalMoment = result == null
+        ? 0.0
+        : 0.9 *
+              result.providedSteel *
+              _value(_beamFy) *
+              (result.effectiveDepth - blockDepth / 2) /
+              1e6;
+    final governingMoment = math.max(
+      _value(_beamMuPositive),
+      _value(_beamMuNegative),
+    );
+    final stirrupArea = math.pi * _stirrupDiameter * _stirrupDiameter / 2;
+    final spacingByStrength = result == null || result.shearSteelRequired <= 0
+        ? double.infinity
+        : stirrupArea *
+              _value(_beamFy) *
+              result.effectiveDepth /
+              (result.shearSteelRequired * 1000);
+    return _export(
+      title: _t(
         context,
-        'b = ${_beamWidth.text} mm؛ h = ${_beamDepth.text} mm؛ الغطاء = ${_beamCover.text} mm',
-        'b = ${_beamWidth.text} mm; h = ${_beamDepth.text} mm; cover = ${_beamCover.text} mm',
+        'تصميم العتبات للانحناء والقص وفق ACI 318M',
+        'ACI 318M reinforced concrete beam flexure and shear design',
       ),
-      "f'c = ${_beamFc.text} MPa؛ fy = ${_beamFy.text} MPa",
-      'Mu+ = ${_beamMuPositive.text} kN.m؛ Mu- = ${_beamMuNegative.text} kN.m؛ Vu = ${_beamVu.text} kN',
-      _t(
-        context,
-        'حديد رئيسي ${result?.barCount ?? 0} Ø${_mainDiameter.toStringAsFixed(0)}؛ أتاري Ø${_stirrupDiameter.toStringAsFixed(0)}',
-        'Main bars = ${result?.barCount ?? 0} Ø${_mainDiameter.toStringAsFixed(0)}; stirrups Ø${_stirrupDiameter.toStringAsFixed(0)}',
-      ),
-    ],
-    steps: [
-      _t(
-        context,
-        'd = h - الغطاء - قطر الأتاري - نصف قطر السيخ الرئيسي',
-        'd = h - cover - stirrup diameter - main bar diameter / 2',
-      ),
-      _t(
-        context,
-        'β1 = 0.85 عندما f′c ≤ 28 MPa، وينخفض 0.05 لكل 7 MPa وبحد أدنى 0.65',
-        'beta1 = 0.85 for fc <= 28 MPa, reduced by 0.05 per 7 MPa to a 0.65 minimum',
-      ),
-      _t(
-        context,
-        'As من φMn ≥ Mu؛ حيث Mn = As fy (d - a/2)، وa = As fy / (0.85 f′c b)، وφ = 0.90',
-        'As from phi Mn >= Mu, where Mn = As fy (d - a/2), a = As fy / (0.85 fc b), phi = 0.90',
-      ),
-      _t(
-        context,
-        'As,min = max(0.25√f′c/fy, 1.4/fy)bd؛ تحقق من εt ≥ 0.005',
-        'As,min = max(0.25 sqrt(fc)/fy, 1.4/fy) b d; check tension strain epsilon_t >= 0.005',
-      ),
-      _t(
-        context,
-        'φVc = 0.75 × 0.17√f′c bd؛ Vs = Vu/φ - Vc؛ تُستخدم أتاري ذات رجلين مع مراعاة التباعد الأقصى',
-        'phi Vc = 0.75 * 0.17 sqrt(fc) b d; Vs = Vu/phi - Vc; provide two-leg stirrups within maximum spacing',
-      ),
-      _t(
-        context,
-        'الحد الأدنى للمسافة الصافية = الأكبر من قطر القضيب و25 mm؛ لم يُدرج شرط مقاس الركام',
-        'Clear spacing check uses max(bar diameter, 25 mm); aggregate-size spacing check is not included',
-      ),
-    ],
-    results: result == null
-        ? [
-            'Invalid inputs: enter positive dimensions and strengths and non-negative actions.',
-          ]
-        : [
-            'd = ${result.effectiveDepth.toStringAsFixed(1)} mm; beta1 = ${result.beta1.toStringAsFixed(3)}',
-            'As,req = ${result.requiredSteel.toStringAsFixed(1)} mm2; As,min = ${result.minimumSteel.toStringAsFixed(1)} mm2',
-            'As,prov = ${result.providedSteel.toStringAsFixed(1)} mm2; bars = ${result.barCount} Ø${_mainDiameter.toStringAsFixed(0)}',
-            'Clear spacing = ${result.clearSpacing.toStringAsFixed(1)} mm; epsilon_t = ${result.tensionStrain.toStringAsFixed(4)}',
-            'phi Vc = ${result.phiVc.toStringAsFixed(1)} kN; stirrups Ø${_stirrupDiameter.toStringAsFixed(0)} @ ${result.stirrupSpacing.toStringAsFixed(0)} mm',
-            'Flexure = ${result.flexurePass}; tension controlled = ${result.tensionControlled}; spacing = ${result.spacingPass}; shear = ${result.shearPass}',
-          ],
-  );
+      fileName: 'aci_318m_beam_calculation_sheet.pdf',
+      inputs: [
+        _t(
+          context,
+          'b = ${_beamWidth.text} mm؛ h = ${_beamDepth.text} mm؛ الغطاء = ${_beamCover.text} mm',
+          'b = ${_beamWidth.text} mm; h = ${_beamDepth.text} mm; cover = ${_beamCover.text} mm',
+        ),
+        "f'c = ${_beamFc.text} MPa؛ fy = ${_beamFy.text} MPa",
+        'Mu+ = ${_beamMuPositive.text} kN.m؛ Mu- = ${_beamMuNegative.text} kN.m؛ Vu = ${_beamVu.text} kN',
+        _t(
+          context,
+          'حديد رئيسي ${result?.barCount ?? 0} Ø${_mainDiameter.toStringAsFixed(0)}؛ أتاري Ø${_stirrupDiameter.toStringAsFixed(0)}',
+          'Main bars = ${result?.barCount ?? 0} Ø${_mainDiameter.toStringAsFixed(0)}; stirrups Ø${_stirrupDiameter.toStringAsFixed(0)}',
+        ),
+      ],
+      steps: [
+        if (result != null) ...[
+          'd = h − cover − stirrup diameter − db/2 = ${_beamDepth.text} mm − ${_beamCover.text} mm − ${_stirrupDiameter.toStringAsFixed(0)} mm − ${(_mainDiameter / 2).toStringAsFixed(1)} mm = ${result.effectiveDepth.toStringAsFixed(1)} mm',
+          _value(_beamFc) <= 28
+              ? "β1 = 0.85 for f'c = ${_beamFc.text} MPa ≤ 28 MPa"
+              : "β1 = max(0.65, 0.85 − 0.05(${_beamFc.text} MPa − 28 MPa)/7 MPa) = ${result.beta1.toStringAsFixed(3)}",
+          "As,min = max(0.25√f'c/fy, 1.4/fy)bd = max(0.25√${_beamFc.text}/${_beamFy.text}, 1.4/${_beamFy.text}) × ${_beamWidth.text} mm × ${result.effectiveDepth.toStringAsFixed(1)} mm = ${result.minimumSteel.toStringAsFixed(1)} mm²",
+          'As,provided = ${result.barCount} × π(${_mainDiameter.toStringAsFixed(0)} mm)²/4 = ${result.providedSteel.toStringAsFixed(1)} mm²',
+          'a = As fy/(0.85 f′c b) = ${result.providedSteel.toStringAsFixed(1)} mm² × ${_beamFy.text} MPa/(0.85 × ${_beamFc.text} MPa × ${_beamWidth.text} mm) = ${blockDepth.toStringAsFixed(1)} mm',
+          'φMn = ${_designProfile.flexurePhi.toStringAsFixed(2)} As fy(d − a/2) = ${_designProfile.flexurePhi.toStringAsFixed(2)} × ${result.providedSteel.toStringAsFixed(1)} mm² × ${_beamFy.text} MPa × (${result.effectiveDepth.toStringAsFixed(1)} − ${blockDepth.toStringAsFixed(1)}/2) mm / 10⁶ = ${phiNominalMoment.toStringAsFixed(2)} kN·m; Mu,governing = ${governingMoment.toStringAsFixed(2)} kN·m',
+          "φVc = ${_designProfile.shearPhi.toStringAsFixed(2)} × 0.17√f'c b d/1000 = ${_designProfile.shearPhi.toStringAsFixed(2)} × 0.17√${_beamFc.text} × ${_beamWidth.text} mm × ${result.effectiveDepth.toStringAsFixed(1)} mm/1000 = ${result.phiVc.toStringAsFixed(1)} kN",
+          if (result.shearSteelRequired > 0)
+            'Av = 2 × π(${_stirrupDiameter.toStringAsFixed(0)} mm)²/4 = ${stirrupArea.toStringAsFixed(1)} mm²; s = Av fy d/Vs = ${stirrupArea.toStringAsFixed(1)} mm² × ${_beamFy.text} MPa × ${result.effectiveDepth.toStringAsFixed(1)} mm/(${result.shearSteelRequired.toStringAsFixed(2)} kN × 1000) = ${spacingByStrength.toStringAsFixed(1)} mm; provide ${result.stirrupSpacing.toStringAsFixed(0)} mm (maximum ${result.maximumStirrupSpacing.toStringAsFixed(0)} mm)'
+          else
+            'Vs = max(0, Vu/φ − Vc) = 0 kN; minimum shear reinforcement spacing limit = ${result.maximumStirrupSpacing.toStringAsFixed(0)} mm; provide ${result.stirrupSpacing.toStringAsFixed(0)} mm',
+        ],
+        _t(
+          context,
+          'd = h - الغطاء - قطر الأتاري - نصف قطر السيخ الرئيسي',
+          'd = h - cover - stirrup diameter - main bar diameter / 2',
+        ),
+        _t(
+          context,
+          'β1 = 0.85 عندما f′c ≤ 28 MPa، وينخفض 0.05 لكل 7 MPa وبحد أدنى 0.65',
+          'beta1 = 0.85 for fc <= 28 MPa, reduced by 0.05 per 7 MPa to a 0.65 minimum',
+        ),
+        _t(
+          context,
+          'As من φMn ≥ Mu؛ حيث Mn = As fy (d - a/2)، وa = As fy / (0.85 f′c b)، وφ = ${_designProfile.flexurePhi.toStringAsFixed(2)}',
+          'As from phi Mn >= Mu, where Mn = As fy (d - a/2), a = As fy / (0.85 fc b), phi = ${_designProfile.flexurePhi.toStringAsFixed(2)}',
+        ),
+        _t(
+          context,
+          'As,min = max(0.25√f′c/fy, 1.4/fy)bd؛ تحقق من εt ≥ 0.005',
+          'As,min = max(0.25 sqrt(fc)/fy, 1.4/fy) b d; check tension strain epsilon_t >= 0.005',
+        ),
+        _t(
+          context,
+          'φVc = ${_designProfile.shearPhi} × 0.17√f′c bd؛ Vs = Vu/φ - Vc؛ تُستخدم أتاري ذات رجلين مع مراعاة التباعد الأقصى',
+          'phi Vc = ${_designProfile.shearPhi} * 0.17 sqrt(fc) b d; Vs = Vu/phi - Vc; provide two-leg stirrups within maximum spacing',
+        ),
+        _t(
+          context,
+          'الحد الأدنى للمسافة الصافية = الأكبر من قطر القضيب و25 mm؛ لم يُدرج شرط مقاس الركام',
+          'Clear spacing check uses max(bar diameter, 25 mm); aggregate-size spacing check is not included',
+        ),
+      ],
+      results: result == null
+          ? [
+              'Invalid inputs: enter positive dimensions and strengths and non-negative actions.',
+            ]
+          : [
+              'd = ${result.effectiveDepth.toStringAsFixed(1)} mm; beta1 = ${result.beta1.toStringAsFixed(3)}',
+              'As,req = ${result.requiredSteel.toStringAsFixed(1)} mm2; As,min = ${result.minimumSteel.toStringAsFixed(1)} mm2',
+              'As,prov = ${result.providedSteel.toStringAsFixed(1)} mm2; bars = ${result.barCount} Ø${_mainDiameter.toStringAsFixed(0)}',
+              'Clear spacing = ${result.clearSpacing.toStringAsFixed(1)} mm; epsilon_t = ${result.tensionStrain.toStringAsFixed(4)}',
+              'phi Vc = ${result.phiVc.toStringAsFixed(1)} kN; stirrups Ø${_stirrupDiameter.toStringAsFixed(0)} @ ${result.stirrupSpacing.toStringAsFixed(0)} mm',
+              'Flexure = ${result.flexurePass}; tension controlled = ${result.tensionControlled}; spacing = ${result.spacingPass}; shear = ${result.shearPass}',
+            ],
+    );
+  }
 
   Future<void> _exportColumn(RcColumnDesignResult? result) => _export(
     title: _t(
@@ -347,6 +422,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       'تصميم الأعمدة القصيرة المقيدة وفق ACI 318M',
       'ACI 318M short tied reinforced concrete column design',
     ),
+    fileName: 'aci_318m_column_calculation_sheet.pdf',
     inputs: [
       _t(
         context,
@@ -361,6 +437,12 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       ),
     ],
     steps: [
+      if (result != null) ...[
+        'Ag = ${_circularColumn ? 'πD²/4' : 'bh'} = ${_circularColumn ? 'π × (${_columnWidth.text} mm)²/4' : '${_columnWidth.text} mm × ${_columnDepth.text} mm'} = ${result.grossArea.toStringAsFixed(0)} mm²',
+        'Ast = ${result.barCount} × π(${_columnBarDiameter.toStringAsFixed(0)} mm)²/4 = ${result.steelArea.toStringAsFixed(0)} mm²; ρg = Ast/Ag = ${(result.reinforcementRatio * 100).toStringAsFixed(2)}%',
+        "φPn,max = 0.80 × ${_designProfile.columnPhi.toStringAsFixed(2)}[0.85f'c(Ag − Ast) + fyAst]/1000 = 0.80 × ${_designProfile.columnPhi.toStringAsFixed(2)}[0.85 × ${_columnFc.text} MPa × (${result.grossArea.toStringAsFixed(0)} − ${result.steelArea.toStringAsFixed(0)}) mm² + ${_columnFy.text} MPa × ${result.steelArea.toStringAsFixed(0)} mm²]/1000 = ${result.designCapacity.toStringAsFixed(1)} kN",
+        's_tie = min(least dimension, 16db, 48dt) = min(${_circularColumn ? _columnWidth.text : 'min(${_columnWidth.text}, ${_columnDepth.text})'} mm, 16 × ${_columnBarDiameter.toStringAsFixed(0)} mm, 48 × ${_columnTieDiameter.toStringAsFixed(0)} mm) = ${result.tieSpacing.toStringAsFixed(0)} mm',
+      ],
       _t(
         context,
         'Ag = ${_circularColumn ? 'πD²/4' : 'bh'}؛ يشترط 0.01Ag ≤ Ast ≤ 0.08Ag',
@@ -368,8 +450,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
       ),
       _t(
         context,
-        'φPn,max = 0.80φ[0.85f′c(Ag-Ast)+fyAst]؛ φ = 0.65 للأعمدة المقيدة',
-        'phi Pn,max = 0.80 phi [0.85 fc (Ag - Ast) + fy Ast], phi = 0.65 for tied columns',
+        'φPn,max = 0.80φ[0.85f′c(Ag-Ast)+fyAst]؛ φ = ${_designProfile.columnPhi.toStringAsFixed(2)} للأعمدة المقيدة',
+        'phi Pn,max = 0.80 phi [0.85 fc (Ag - Ast) + fy Ast], phi = ${_designProfile.columnPhi.toStringAsFixed(2)} for tied columns',
       ),
       _t(
         context,
@@ -395,67 +477,111 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
           ],
   );
 
-  Future<void> _exportSlab(RcSlabDesignResult? result) => _export(
-    title: _t(
-      context,
-      'تصميم البلاطات أحادية الاتجاه وفق ACI 318M',
-      'ACI 318M one-way reinforced concrete slab design',
-    ),
-    inputs: [
-      _t(
+  Future<void> _exportSlab(RcSlabDesignResult? result) {
+    const thicknessRatios = [20, 24, 28, 10];
+    const positiveMomentCoefficients = [1 / 8, 1 / 14, 1 / 16, 0.0];
+    const negativeMomentCoefficients = [0.0, 1 / 9, 1 / 11, 1 / 2];
+    final minimumThicknessRatio = thicknessRatios[_slabSupport];
+    final positiveCoefficient = positiveMomentCoefficients[_slabSupport];
+    final negativeCoefficient = negativeMomentCoefficients[_slabSupport];
+    final fc = _value(_slabFc);
+    final fy = _value(_slabFy);
+    final coefficient = 0.85 * fc * 1000;
+    final d = result?.effectiveDepth ?? 0;
+    final minimumSteel = result == null
+        ? 0.0
+        : math.max(0.25 * math.sqrt(fc) / fy, 1.4 / fy) * 1000 * d;
+
+    double requiredSteel(double moment) {
+      if (result == null || moment == 0) return 0;
+      final discriminant =
+          d * d - 2 * moment * 1e6 / (_designProfile.flexurePhi * coefficient);
+      return discriminant >= 0
+          ? coefficient / fy * (d - math.sqrt(discriminant))
+          : double.infinity;
+    }
+
+    final positiveRequiredSteel = requiredSteel(result?.positiveMoment ?? 0);
+    final negativeRequiredSteel = requiredSteel(result?.negativeMoment ?? 0);
+    return _export(
+      title: _t(
         context,
-        'L = ${_slabSpan.text} m؛ حالة الاستناد = ${_slabSupport + 1}؛ h = ${_slabThickness.text} mm',
-        'L = ${_slabSpan.text} m; support case = ${_slabSupport + 1}; h = ${_slabThickness.text} mm',
+        'تصميم البلاطات أحادية الاتجاه وفق ACI 318M',
+        'ACI 318M one-way reinforced concrete slab design',
       ),
-      'wD = ${_slabDead.text} kN/m2؛ wL = ${_slabLive.text} kN/m2',
-      "f'c = ${_slabFc.text} MPa؛ fy = ${_slabFy.text} MPa",
-    ],
-    steps: [
-      _t(
-        context,
-        'نسب السماكة الدنيا للبلاطات عادية الوزن وfy=420 MPa: L/20 وL/24 وL/28 وL/10',
-        'Minimum thickness ratios used for normal-weight, fy=420 MPa slabs: L/20, L/24, L/28, L/10',
-      ),
-      _t(
-        context,
-        'wu = 1.2wD + 1.6wL؛ معاملات العزم الموجب الأولية: 1/8 و1/14 و1/16 و0؛ عزم الكابولي السالب: 1/2',
-        'wu = 1.2 wD + 1.6 wL; preliminary positive moment coefficients: 1/8, 1/14, 1/16, 0; cantilever negative moment: 1/2',
-      ),
-      _t(
-        context,
-        'للاستمرار: معاملات العزم السالب عند المسند 1/9 للاستمرار من جهة و1/11 للاستمرار من جهتين؛ يجب تأكيد انطباق الفرضيات وأطوال الفضاءات.',
-        'For continuous cases, preliminary negative support moments use 1/9 (one end continuous) or 1/11 (both ends); confirm applicability and actual span conditions.',
-      ),
-      _t(
-        context,
-        'يُحسب As من φMn ≥ Mu مع a = As fy/(0.85f′c b)، بعرض شريحة b=1000 mm وφ=0.90',
-        'Calculate As from phi Mn >= Mu with a = As fy/(0.85 fc b), using b=1000 mm and phi=0.90',
-      ),
-      _t(
-        context,
-        'حديد الانكماش والحرارة = 0.0018bh عند fy=420 MPa؛ حدود التباعد 3h/5h و450 mm',
-        'Shrinkage/temperature steel = 0.0018 b h for fy=420 MPa; spacing caps are 3h/5h and 450 mm',
-      ),
-      _t(
-        context,
-        'معاملات البلاطة المستمرة تقديرية أولية؛ يتطلب التصميم النهائي أطوال البحور الفعلية ونمط الأحمال والتفاصيل الكودية.',
-        'Continuous-slab coefficients are preliminary approximations; final design needs the actual spans, load pattern, and code detailing.',
-      ),
-    ],
-    results: result == null
-        ? [
-            'Invalid inputs: enter positive span, thickness, and material strengths and non-negative loads.',
-          ]
-        : [
-            'h,min = ${result.minimumThickness.toStringAsFixed(0)} mm; provided h = ${result.providedThickness.toStringAsFixed(0)} mm; check = ${result.thicknessPass}',
-            'wu = ${result.factoredLoad.toStringAsFixed(2)} kN/m2; Mu = ${result.designMoment.toStringAsFixed(2)} kN.m/m',
-            'd = ${result.effectiveDepth.toStringAsFixed(1)} mm; As,main = ${result.mainSteel.toStringAsFixed(1)} mm2/m',
-            'Mu+ = ${result.positiveMoment.toStringAsFixed(2)} kN.m/m; Mu- = ${result.negativeMoment.toStringAsFixed(2)} kN.m/m',
-            'Main bars: Ø${_slabMainDiameter.toStringAsFixed(0)} @ ${result.mainBarSpacing.toStringAsFixed(0)} mm c/c',
-            'Support top bars: Ø${_slabMainDiameter.toStringAsFixed(0)} @ ${result.supportBarSpacing.toStringAsFixed(0)} mm c/c; As,support = ${result.supportSteel.toStringAsFixed(1)} mm2/m',
-            'As,temp = ${result.temperatureSteel.toStringAsFixed(1)} mm2/m; Ø${_slabDistributionDiameter.toStringAsFixed(0)} @ ${result.temperatureBarSpacing.toStringAsFixed(0)} mm c/c',
-          ],
-  );
+      fileName: 'aci_318m_slab_calculation_sheet.pdf',
+      inputs: [
+        _t(
+          context,
+          'L = ${_slabSpan.text} m؛ حالة الاستناد = ${_slabSupport + 1}؛ h = ${_slabThickness.text} mm',
+          'L = ${_slabSpan.text} m; support case = ${_slabSupport + 1}; h = ${_slabThickness.text} mm',
+        ),
+        _t(
+          context,
+          'الغطاء = ${_slabCover.text} mm؛ حديد رئيسي Ø${_slabMainDiameter.toStringAsFixed(0)}؛ حديد توزيع Ø${_slabDistributionDiameter.toStringAsFixed(0)}',
+          'Cover = ${_slabCover.text} mm; main bar Ø${_slabMainDiameter.toStringAsFixed(0)}; distribution bar Ø${_slabDistributionDiameter.toStringAsFixed(0)}',
+        ),
+        'wD = ${_slabDead.text} kN/m2؛ wL = ${_slabLive.text} kN/m2',
+        "f'c = ${_slabFc.text} MPa؛ fy = ${_slabFy.text} MPa",
+      ],
+      steps: [
+        if (result != null) ...[
+          'h,min = L×1000/$minimumThicknessRatio = ${_slabSpan.text} m × 1000/$minimumThicknessRatio = ${result.minimumThickness.toStringAsFixed(0)} mm',
+          'wu = ${_designProfile.deadLoadFactor.toStringAsFixed(1)}wD + ${_designProfile.liveLoadFactor.toStringAsFixed(1)}wL = ${_designProfile.deadLoadFactor.toStringAsFixed(1)} × ${_slabDead.text} kN/m² + ${_designProfile.liveLoadFactor.toStringAsFixed(1)} × ${_slabLive.text} kN/m² = ${result.factoredLoad.toStringAsFixed(2)} kN/m²',
+          'Mu+ = wuL² × ${positiveCoefficient.toStringAsFixed(4)} = ${result.factoredLoad.toStringAsFixed(2)} kN/m² × (${_slabSpan.text} m)² × ${positiveCoefficient.toStringAsFixed(4)} = ${result.positiveMoment.toStringAsFixed(2)} kN·m/m',
+          'Mu− = wuL² × C− = ${result.factoredLoad.toStringAsFixed(2)} kN/m² × (${_slabSpan.text} m)² × ${negativeCoefficient.toStringAsFixed(4)} = ${result.negativeMoment.toStringAsFixed(2)} kN·m/m',
+          'd = h − cover − db/2 = ${_slabThickness.text} mm − ${_slabCover.text} mm − ${(_slabMainDiameter / 2).toStringAsFixed(1)} mm = ${result.effectiveDepth.toStringAsFixed(1)} mm',
+          "As,min = max(0.25√f'c/fy, 1.4/fy)bd = max(0.25√${_slabFc.text}/${_slabFy.text}, 1.4/${_slabFy.text}) × 1000 mm × ${result.effectiveDepth.toStringAsFixed(1)} mm = ${minimumSteel.toStringAsFixed(1)} mm²/m",
+          "As,req+ = (0.85f'c b/fy)[d − √(d² − 2Mu+×10⁶/(${_designProfile.flexurePhi.toStringAsFixed(2)}×0.85f'c b))] = ${positiveRequiredSteel.toStringAsFixed(1)} mm²/m; provide max(As,req+, As,min) = ${result.mainSteel.toStringAsFixed(1)} mm²/m",
+          "As,req− = (0.85f'c b/fy)[d − √(d² − 2Mu−×10⁶/(${_designProfile.flexurePhi.toStringAsFixed(2)}×0.85f'c b))] = ${negativeRequiredSteel.toStringAsFixed(1)} mm²/m; provide max(As,req−, As,min) = ${result.supportSteel.toStringAsFixed(1)} mm²/m",
+          'As,temp = 0.0018bh = 0.0018 × 1000 mm × ${_slabThickness.text} mm = ${result.temperatureSteel.toStringAsFixed(1)} mm²/m',
+        ],
+        _t(
+          context,
+          'نسب السماكة الدنيا للبلاطات عادية الوزن وfy=420 MPa: L/20 وL/24 وL/28 وL/10',
+          'Minimum thickness ratios used for normal-weight, fy=420 MPa slabs: L/20, L/24, L/28, L/10',
+        ),
+        _t(
+          context,
+          'wu = ${_designProfile.deadLoadFactor}wD + ${_designProfile.liveLoadFactor}wL؛ معاملات العزم الموجب الأولية: 1/8 و1/14 و1/16 و0؛ عزم الكابولي السالب: 1/2',
+          'wu = ${_designProfile.deadLoadFactor} wD + ${_designProfile.liveLoadFactor} wL; preliminary positive moment coefficients: 1/8, 1/14, 1/16, 0; cantilever negative moment: 1/2',
+        ),
+        _t(
+          context,
+          'للاستمرار: معاملات العزم السالب عند المسند 1/9 للاستمرار من جهة و1/11 للاستمرار من جهتين؛ يجب تأكيد انطباق الفرضيات وأطوال الفضاءات.',
+          'For continuous cases, preliminary negative support moments use 1/9 (one end continuous) or 1/11 (both ends); confirm applicability and actual span conditions.',
+        ),
+        _t(
+          context,
+          'يُحسب As من φMn ≥ Mu مع a = As fy/(0.85f′c b)، بعرض شريحة b=1000 mm وφ=0.90',
+          'Calculate As from phi Mn >= Mu with a = As fy/(0.85 fc b), using b=1000 mm and phi=0.90',
+        ),
+        _t(
+          context,
+          'حديد الانكماش والحرارة = 0.0018bh عند fy=420 MPa؛ حدود التباعد 3h/5h و450 mm',
+          'Shrinkage/temperature steel = 0.0018 b h for fy=420 MPa; spacing caps are 3h/5h and 450 mm',
+        ),
+        _t(
+          context,
+          'معاملات البلاطة المستمرة تقديرية أولية؛ يتطلب التصميم النهائي أطوال البحور الفعلية ونمط الأحمال والتفاصيل الكودية.',
+          'Continuous-slab coefficients are preliminary approximations; final design needs the actual spans, load pattern, and code detailing.',
+        ),
+      ],
+      results: result == null
+          ? [
+              'Invalid inputs: enter positive span, thickness, and material strengths and non-negative loads.',
+            ]
+          : [
+              'h,min = ${result.minimumThickness.toStringAsFixed(0)} mm; provided h = ${result.providedThickness.toStringAsFixed(0)} mm; check = ${result.thicknessPass}',
+              'wu = ${result.factoredLoad.toStringAsFixed(2)} kN/m2; Mu = ${result.designMoment.toStringAsFixed(2)} kN.m/m',
+              'd = ${result.effectiveDepth.toStringAsFixed(1)} mm; As,main = ${result.mainSteel.toStringAsFixed(1)} mm2/m',
+              'Mu+ = ${result.positiveMoment.toStringAsFixed(2)} kN.m/m; Mu- = ${result.negativeMoment.toStringAsFixed(2)} kN.m/m',
+              'Main bars: Ø${_slabMainDiameter.toStringAsFixed(0)} @ ${result.mainBarSpacing.toStringAsFixed(0)} mm c/c',
+              'Support top bars: Ø${_slabMainDiameter.toStringAsFixed(0)} @ ${result.supportBarSpacing.toStringAsFixed(0)} mm c/c; As,support = ${result.supportSteel.toStringAsFixed(1)} mm2/m',
+              'As,temp = ${result.temperatureSteel.toStringAsFixed(1)} mm2/m; Ø${_slabDistributionDiameter.toStringAsFixed(0)} @ ${result.temperatureBarSpacing.toStringAsFixed(0)} mm c/c',
+            ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -508,6 +634,8 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            _codeProfileSelector(),
+            const SizedBox(height: 10),
             TabBar(
               isScrollable: true,
               onTap: (index) {
@@ -547,9 +675,72 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                 children: [_beamTab(), _columnTab(), _slabTab()],
               ),
             ),
+            const SizedBox(height: 12),
+            const IraqiSeismicReferenceCard(),
+            const SizedBox(height: 16),
           ],
         ),
       ),
+    ),
+  );
+
+  Widget _codeProfileSelector() => LabCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LabSectionTitle(
+          title: _t(
+            context,
+            'مرجع التصميم ومعاملات الأمان',
+            'Design code and safety factors',
+          ),
+          icon: Icons.rule_folder_rounded,
+        ),
+        const SizedBox(height: 10),
+        SegmentedButton<RcDesignCode>(
+          segments: [
+            ButtonSegment(
+              value: RcDesignCode.aci318m,
+              label: Text(_t(context, 'ACI 318M', 'ACI 318M')),
+            ),
+            ButtonSegment(
+              value: RcDesignCode.iraqiSbc304,
+              label: Text(
+                _t(
+                  context,
+                  'المدونة العراقية SBC 304 / IQS',
+                  'Iraqi SBC 304 / IQS',
+                ),
+              ),
+            ),
+          ],
+          selected: {_designCode},
+          showSelectedIcon: false,
+          onSelectionChanged: (selection) =>
+              setState(() => _designCode = selection.first),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          _t(
+            context,
+            'تركيبة البلاطات: ${_designProfile.deadLoadFactor.toStringAsFixed(1)}D + ${_designProfile.liveLoadFactor.toStringAsFixed(1)}L · معاملات المقاومة: φflex = ${_designProfile.flexurePhi.toStringAsFixed(2)}، φshear = ${_designProfile.shearPhi.toStringAsFixed(2)}، φcolumn = ${_designProfile.columnPhi.toStringAsFixed(2)}',
+            'Slab load combination: ${_designProfile.deadLoadFactor.toStringAsFixed(1)}D + ${_designProfile.liveLoadFactor.toStringAsFixed(1)}L · Strength factors: φflex = ${_designProfile.flexurePhi.toStringAsFixed(2)}, φshear = ${_designProfile.shearPhi.toStringAsFixed(2)}, φcolumn = ${_designProfile.columnPhi.toStringAsFixed(2)}',
+          ),
+          style: TextStyle(color: LabColors.muted, fontSize: 11),
+        ),
+        if (_designCode == RcDesignCode.iraqiSbc304)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              _t(
+                context,
+                'معاملات الأحمال العراقية مضبوطة على 1.4D + 1.7L حسب الخيار المطلوب؛ تحقّق من إصدار المدونة والملاحق المحلية المعتمدة للمشروع.',
+                'Iraqi load factors use the requested 1.4D + 1.7L option; verify the adopted code edition and local amendments for the project.',
+              ),
+              style: TextStyle(color: LabColors.amber, fontSize: 10),
+            ),
+          ),
+      ],
     ),
   );
 
@@ -972,7 +1163,7 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                       '${result.minimumThickness.toStringAsFixed(0)} mm · ${_pass(result.thicknessPass)}',
                     ),
                     _resultRow(
-                      'wu = 1.2wD + 1.6wL',
+                      'wu = ${_designProfile.deadLoadFactor}wD + ${_designProfile.liveLoadFactor}wL',
                       '${result.factoredLoad.toStringAsFixed(2)} kN/m²',
                     ),
                     _resultRow(
@@ -1151,8 +1342,17 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
     alignment: AlignmentDirectional.centerStart,
     child: FilledButton.icon(
       onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: LabColors.teal,
+        foregroundColor: LabColors.background,
+      ),
       icon: const Icon(Icons.picture_as_pdf_rounded),
-      label: Text(_t(context, 'تصدير تقرير PDF', 'Export PDF report')),
+      label: Text(
+        context.beamText(
+          'تصدير نوتة حسابية رسمية',
+          'Export Calculation Sheet (PDF)',
+        ),
+      ),
     ),
   );
 

@@ -11,6 +11,8 @@ Future<void> exportCalculationPdf({
   required List<String> inputs,
   required List<String> steps,
   required List<String> results,
+  String? codeReference,
+  String? fileName,
   bool isArabic = true,
 }) async {
   final bytes = await buildCalculationPdfBytes(
@@ -18,11 +20,12 @@ Future<void> exportCalculationPdf({
     inputs: inputs,
     steps: steps,
     results: results,
+    codeReference: codeReference,
     isArabic: isArabic,
   );
   if (kIsWeb) {
     await downloadBytesFile(
-      'beam_calculation_report.pdf',
+      fileName ?? 'beam_calculation_report.pdf',
       bytes,
       'application/pdf',
     );
@@ -36,6 +39,7 @@ Future<Uint8List> buildCalculationPdfBytes({
   required List<String> inputs,
   required List<String> steps,
   required List<String> results,
+  String? codeReference,
   bool isArabic = true,
 }) async {
   final fontData = await rootBundle.load('assets/fonts/Amiri-Regular.ttf');
@@ -160,6 +164,14 @@ Future<Uint8List> buildCalculationPdfBytes({
           '${isArabic ? 'التاريخ' : 'Date'}: ${DateTime.now().toIso8601String().substring(0, 10)}',
           style: bodyStyle,
         ),
+        if (codeReference != null && codeReference.trim().isNotEmpty) ...[
+          pw.SizedBox(height: 4),
+          pw.Text(
+            '${isArabic ? 'مرجع التصميم' : 'Design reference'}: ${codeReference.trim()}',
+            style: bodyStyle,
+          ),
+        ],
+        pw.Divider(color: PdfColors.grey400),
         ...section(isArabic ? 'المدخلات' : 'Inputs', inputs),
         ...section(
           isArabic ? 'خطوات الحل والمعادلات' : 'Solution steps and equations',

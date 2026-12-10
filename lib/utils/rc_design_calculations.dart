@@ -118,6 +118,8 @@ RcBeamDesignResult designRcBeam({
   required double shear,
   required double mainBarDiameter,
   required double stirrupDiameter,
+  double flexurePhi = 0.9,
+  double shearPhi = 0.75,
 }) {
   _positive(width, 'width');
   _positive(totalDepth, 'totalDepth');
@@ -125,6 +127,8 @@ RcBeamDesignResult designRcBeam({
   _positive(fy, 'fy');
   _positive(mainBarDiameter, 'mainBarDiameter');
   _positive(stirrupDiameter, 'stirrupDiameter');
+  _positive(flexurePhi, 'flexurePhi');
+  _positive(shearPhi, 'shearPhi');
   if (!cover.isFinite ||
       cover < 0 ||
       !momentPositive.isFinite ||
@@ -141,9 +145,8 @@ RcBeamDesignResult designRcBeam({
   final d = totalDepth - cover - stirrupDiameter - mainBarDiameter / 2;
   _positive(d, 'effectiveDepth');
   final moment = math.max(momentPositive, momentNegative);
-  final phi = 0.9;
   final coefficient = 0.85 * fc * width;
-  final targetMoment = moment * 1e6 / phi;
+  final targetMoment = moment * 1e6 / flexurePhi;
   final discriminant = d * d - 2 * targetMoment / coefficient;
   final required = discriminant >= 0
       ? coefficient / fy * (d - math.sqrt(discriminant))
@@ -165,8 +168,8 @@ RcBeamDesignResult designRcBeam({
   final tensionControlled = required.isFinite && tensionStrain >= 0.005;
 
   final vc = 0.17 * math.sqrt(fc) * width * d;
-  final phiVc = 0.75 * vc / 1000;
-  final shearN = shear * 1000 / 0.75 - vc;
+  final phiVc = shearPhi * vc / 1000;
+  final shearN = shear * 1000 / shearPhi - vc;
   final stirrupArea = 2 * _barArea(stirrupDiameter);
   final spacingByStrength = shearN > 0
       ? stirrupArea * fy * d / shearN
@@ -174,16 +177,17 @@ RcBeamDesignResult designRcBeam({
   final maximumSpacing =
       (shear <= phiVc / 2
               ? math.min(d / 2, 600)
-              : shear <= phiVc + 0.75 * 0.33 * math.sqrt(fc) * width * d / 1000
+              : shear <=
+                    phiVc + shearPhi * 0.33 * math.sqrt(fc) * width * d / 1000
               ? math.min(d / 2, 600)
               : math.min(d / 4, 300))
           .toDouble();
   final stirrupSpacing = math.min(spacingByStrength, maximumSpacing);
   final maximumShearCapacity =
-      0.75 * (vc + 0.66 * math.sqrt(fc) * width * d) / 1000;
+      shearPhi * (vc + 0.66 * math.sqrt(fc) * width * d) / 1000;
   final shearCapacity =
       phiVc +
-      0.75 * (stirrupArea * fy * d / math.max(stirrupSpacing, 1)) / 1000;
+      shearPhi * (stirrupArea * fy * d / math.max(stirrupSpacing, 1)) / 1000;
 
   return RcBeamDesignResult(
     effectiveDepth: d,
@@ -214,6 +218,7 @@ RcColumnDesignResult designTiedColumn({
   required double longitudinalBarDiameter,
   required double tieDiameter,
   required bool circular,
+  double columnPhi = 0.65,
 }) {
   _positive(width, 'width');
   _positive(depth, 'depth');
@@ -221,6 +226,7 @@ RcColumnDesignResult designTiedColumn({
   _positive(fy, 'fy');
   _positive(longitudinalBarDiameter, 'longitudinalBarDiameter');
   _positive(tieDiameter, 'tieDiameter');
+  _positive(columnPhi, 'columnPhi');
   if (!axialLoad.isFinite || axialLoad < 0) {
     throw ArgumentError.value(axialLoad, 'axialLoad');
   }
@@ -232,7 +238,7 @@ RcColumnDesignResult designTiedColumn({
   final steelArea = bars * barArea;
   final ratio = steelArea / grossArea;
   final capacity =
-      0.65 *
+      columnPhi *
       0.80 *
       (0.85 * fc * (grossArea - steelArea) + fy * steelArea) /
       1000;
@@ -265,6 +271,9 @@ RcSlabDesignResult designOneWaySlab({
   required double cover,
   required double mainBarDiameter,
   required double distributionBarDiameter,
+  double deadLoadFactor = 1.2,
+  double liveLoadFactor = 1.6,
+  double flexurePhi = 0.9,
 }) {
   _positive(span, 'span');
   _positive(fc, 'fc');
@@ -272,6 +281,9 @@ RcSlabDesignResult designOneWaySlab({
   _positive(thickness, 'thickness');
   _positive(mainBarDiameter, 'mainBarDiameter');
   _positive(distributionBarDiameter, 'distributionBarDiameter');
+  _positive(deadLoadFactor, 'deadLoadFactor');
+  _positive(liveLoadFactor, 'liveLoadFactor');
+  _positive(flexurePhi, 'flexurePhi');
   if (supportCondition < 0 ||
       supportCondition > 3 ||
       !deadLoad.isFinite ||
@@ -286,7 +298,7 @@ RcSlabDesignResult designOneWaySlab({
   const positiveMomentCoefficients = [1 / 8, 1 / 14, 1 / 16, 0.0];
   const negativeMomentCoefficients = [0.0, 1 / 9, 1 / 11, 1 / 2];
   final minimumThickness = span * 1000 / ratios[supportCondition];
-  final wu = 1.2 * deadLoad + 1.6 * liveLoad;
+  final wu = deadLoadFactor * deadLoad + liveLoadFactor * liveLoad;
   final positiveMoment =
       wu * span * span * positiveMomentCoefficients[supportCondition];
   final negativeMoment =
@@ -298,7 +310,7 @@ RcSlabDesignResult designOneWaySlab({
   final coefficient = 0.85 * fc * b;
   final minimumFlexural = math.max(0.25 * math.sqrt(fc) / fy, 1.4 / fy) * b * d;
   double requiredSteel(double moment) {
-    final discriminant = d * d - 2 * moment * 1e6 / (0.9 * coefficient);
+    final discriminant = d * d - 2 * moment * 1e6 / (flexurePhi * coefficient);
     return moment == 0
         ? 0
         : discriminant >= 0

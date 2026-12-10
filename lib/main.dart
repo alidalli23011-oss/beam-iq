@@ -183,7 +183,7 @@ class _CivilLabAppState extends State<CivilLabApp> {
       locale: Locale(_isArabic ? 'ar' : 'en'),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      themeAnimationDuration: const Duration(milliseconds: 300),
+      themeAnimationDuration: Duration.zero,
       scrollBehavior: const _SmoothScrollBehavior(),
       home: CivilLabHome(
         lightMode: _lightMode,
