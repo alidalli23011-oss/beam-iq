@@ -23,6 +23,7 @@ import 'screens/fluids_hydraulics_screen.dart';
 import 'screens/transportation_screen.dart';
 import 'screens/cpm_screen.dart';
 import 'screens/foundation_design_screen.dart';
+import 'screens/footing_design_screen.dart';
 import 'screens/statics_lab_screen.dart';
 import 'screens/soil_mechanics_screen.dart';
 import 'screens/site_engineer_toolkit_screen.dart';
@@ -77,6 +78,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'مصنف التربة ومنحنى الرص': 'Soil Classification and Compaction',
         'مختبر الميكانيك الهندسي (Statics)': 'Engineering Statics',
         'هندسة الأسس وقابلية التحمل': 'Foundation Engineering',
+        'تصميم الأسس المنفصلة والمشتركة':
+            'Footing Design · ACI 318M / SBC 304',
         'حقيبة مهندس الموقع (Site Engineer Toolkit)': 'Site Engineer Toolkit',
         'استوديو الأوتوكاد المصغر (2D CAD & DXF Studio)':
             '2D CAD and DXF Studio',
@@ -474,6 +477,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       45,
       'المهندس الميداني · المرحلة الرابعة',
     ),
+    (
+      'تصميم الأسس المنفصلة والمشتركة',
+      Icons.foundation_rounded,
+      4,
+      'المرحلة الرابعة',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -566,6 +575,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       initialNegativeMoment: _designNegativeMoment,
       initialShear: _designShear,
       onOpen3d: _openAci3d,
+      onOpenFooting: () => _navigateToSection(28),
       onNavigation: _recordSubpage,
     ),
     7 => StructuralLabScreen(),
@@ -597,6 +607,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           ? _pendingProject!.data
           : null,
     ),
+    28 => const FootingDesignScreen(),
     _ => AboutPage(),
   };
 

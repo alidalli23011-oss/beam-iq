@@ -20,6 +20,7 @@ class AciDesignScreen extends StatefulWidget {
     this.initialNegativeMoment,
     this.initialShear,
     this.onOpen3d,
+    this.onOpenFooting,
     this.onNavigation,
   });
 
@@ -29,6 +30,7 @@ class AciDesignScreen extends StatefulWidget {
   final double? initialNegativeMoment;
   final double? initialShear;
   final void Function(Map<String, Object?> workspace, int tabIndex)? onOpen3d;
+  final VoidCallback? onOpenFooting;
   final NavigationStepCallback? onNavigation;
 
   @override
@@ -627,6 +629,18 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
                           context,
                           'عرض التسليح ثلاثي الأبعاد',
                           'Open 3D rebar viewer',
+                        ),
+                      ),
+                    ),
+                  if (widget.onOpenFooting != null)
+                    OutlinedButton.icon(
+                      onPressed: widget.onOpenFooting,
+                      icon: const Icon(Icons.foundation_rounded),
+                      label: Text(
+                        _t(
+                          context,
+                          'تصميم الأسس المنفصلة والمشتركة',
+                          'Footing Design · ACI 318M / SBC 304',
                         ),
                       ),
                     ),

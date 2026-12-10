@@ -204,6 +204,17 @@ const engineeringTools = <EngineeringTool>[
         'ACI 318M IQS No. 5 IQS No. 25 IQS No. 45 cover lap splice hook development formwork field',
   ),
   EngineeringTool(
+    id: 28,
+    ar: 'تصميم الأسس المنفصلة والمشتركة',
+    en: 'Footing Design · ACI 318M / SBC 304',
+    icon: Icons.foundation_rounded,
+    stages: {4},
+    descriptionAr: 'صمم الأسس وافحص التحمل والقص والتسليح',
+    descriptionEn:
+        'Design isolated and combined footings; check bearing, shear, and steel',
+    tags: 'footing foundation isolated combined punching shear ACI 318M SBC 304',
+  ),
+  EngineeringTool(
     id: 21,
     ar: 'حقيبة مهندس الموقع',
     en: 'Site Engineer Toolkit',
@@ -300,7 +311,7 @@ const _categories = <_DashboardCategory>[
     'التحليل الإنشائي وتصميم الخرسانة',
     'Structural Analysis & Concrete Design',
     Icons.account_tree_rounded,
-    {0, 2, 6, 7, 14, 19, 20},
+    {0, 2, 6, 7, 14, 19, 20, 28},
     'رسم العزوم والقص وتصميم المقاطع الخرسانية',
     'Plot shear and moment; design concrete sections',
   ),
