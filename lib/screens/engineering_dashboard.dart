@@ -30,6 +30,16 @@ class EngineeringTool {
 
 const engineeringTools = <EngineeringTool>[
   EngineeringTool(
+    id: 30,
+    ar: 'مساعد بِيم الهندسي الذكي (BEAM AI)',
+    en: 'BEAM AI Engineering Assistant',
+    icon: Icons.auto_awesome_rounded,
+    stages: {},
+    descriptionAr: 'مساعد ذكي لحل وتصحيح المسائل الإنشائية وقراءة الصور',
+    descriptionEn: 'AI assistant for structural engineering, problem solving & image analysis',
+    tags: 'ai beam deepseek chat image photo correction solution assistant',
+  ),
+  EngineeringTool(
     id: 0,
     ar: 'محلل العتبات',
     en: 'Beam Solver',
@@ -306,16 +316,6 @@ const engineeringTools = <EngineeringTool>[
     descriptionAr: 'حدد المسار الحرج ومدة المشروع',
     descriptionEn: 'Find the critical path and project duration',
     tags: 'project critical path float',
-  ),
-  EngineeringTool(
-    id: 30,
-    ar: 'مساعد بِيم الهندسي الذكي (BEAM AI)',
-    en: 'BEAM AI Engineering Assistant',
-    icon: Icons.auto_awesome_rounded,
-    stages: {},
-    descriptionAr: 'مساعد ذكي لحل وتصحيح المسائل الإنشائية وقراءة الصور',
-    descriptionEn: 'AI assistant for structural engineering, problem solving & image analysis',
-    tags: 'ai beam deepseek chat image photo correction solution assistant',
   ),
   EngineeringTool(
     id: 11,
@@ -600,6 +600,11 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
           runSpacing: 8,
           children: [
             FilledButton.icon(
+              onPressed: () => widget.onSelectTool(30),
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: Text(_text('مساعد بِيم الهندسي (BEAM AI)', 'BEAM AI Assistant')),
+            ),
+            OutlinedButton.icon(
               onPressed: () => widget.onSelectTool(0),
               icon: const Icon(Icons.play_arrow_rounded),
               label: Text(_text('ابدأ التحليل الإنشائي', 'Start analyzing')),

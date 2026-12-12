@@ -43,8 +43,7 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
   final List<_ChatMessage> _messages = [
     _ChatMessage(
       role: 'assistant',
-      text:
-          'أهلاً بك في مساعد بِيم الهندسي الذكي.\nاكتب سؤالك أو ارفع صورة واضحة لحلّك اليدوي أو لمسألة إنشائية وسأراجعها وأصحّحها لك خطوة بخطوة.',
+      text: 'أهلاً بك في مساعد بِيم الهندسي الذكي.\nاكتب سؤالك أو ارفع صورة واضحة لحلّك اليدوي أو لمسألة إنشائية وسأراجعها وأصحّحها لك خطوة بخطوة.',
     ),
   ];
 
@@ -59,10 +58,14 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
     super.dispose();
   }
 
-  void _showImageSourceSheet() {
+  void _showImageSourceSheet(bool isDark) {
+    final sheetBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final textColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final accentColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E293B),
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -73,16 +76,16 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF38BDF8)),
-                title: const Text('التقاط صورة بالكاميرا', style: TextStyle(color: Colors.white)),
+                leading: Icon(Icons.camera_alt_outlined, color: accentColor),
+                title: Text('التقاط صورة بالكاميرا', style: TextStyle(color: textColor)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.camera);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF38BDF8)),
-                title: const Text('اختيار صورة من المعرض', style: TextStyle(color: Colors.white)),
+                leading: Icon(Icons.photo_library_outlined, color: accentColor),
+                title: Text('اختيار صورة من المعرض', style: TextStyle(color: textColor)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.gallery);
@@ -140,7 +143,8 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
     _scrollToBottom();
 
     try {
-      final uri = Uri.parse(kIsWeb ? '/ai' : 'https://beam-iq.pages.dev/ai');
+      final isLocal = kIsWeb && (Uri.base.host == 'localhost' || Uri.base.host == '127.0.0.1');
+      final uri = Uri.parse((kIsWeb && !isLocal) ? '/ai' : 'https://beam-iq.pages.dev/ai');
       final response = await http.post(
         uri,
         headers: {'Content-Type': 'application/json'},
@@ -164,8 +168,7 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
         _messages.add(
           _ChatMessage(
             role: 'assistant',
-            text:
-                'لا يوجد اتصال بالإنترنت حالياً. المساعد الذكي يحتاج اتصالاً بالشبكة، بينما باقي حاسبات وأدوات بِيم تعمل أوفلاين بشكل طبيعي.',
+            text: 'لا يوجد اتصال بالإنترنت حالياً. المساعد الذكي يحتاج اتصالاً بالشبكة، بينما باقي حاسبات وأدوات بِيم تعمل أوفلاين بشكل طبيعي.',
           ),
         );
       });
@@ -191,87 +194,102 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9);
+    final surfaceBg = isDark ? const Color(0xFF1E293B) : Colors.white;
+    final inputBg = isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC);
+    final primaryText = isDark ? Colors.white : const Color(0xFF0F172A);
+    final secondaryText = isDark ? Colors.white70 : const Color(0xFF475569);
+    final borderColor = isDark ? Colors.white12 : const Color(0xFFCBD5E1);
+    final accentColor = isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
+
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0F172A),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF1E293B),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          title: const Row(
-            children: [
-              Icon(Icons.auto_awesome, color: Color(0xFF38BDF8), size: 22),
-              SizedBox(width: 8),
-              Text('مساعد بِيم الهندسي', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            ],
-          ),
-          actions: [
-            IconButton(
-              tooltip: 'محادثة جديدة',
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                setState(() {
-                  _messages.removeRange(1, _messages.length);
-                  _pendingImageBytes = null;
-                });
-              },
-            ),
-          ],
-        ),
-        body: Center(
+      child: Container(
+        color: pageBg,
+        child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 850),
+            constraints: const BoxConstraints(maxWidth: 880),
             child: Column(
               children: [
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                // شريط الاختصارات + زر محادثة جديدة
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    border: Border(bottom: BorderSide(color: borderColor)),
+                  ),
                   child: Row(
                     children: [
-                      _QuickChip(
-                        label: 'صحّح حلي بالصورة',
-                        onTap: () => _sendMessage('راجع خطوات الحل في هذه الصورة، وحدد إن كان هناك خطأ ثم اكتب الحل الصحيح.'),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _QuickChip(
+                                label: 'صحّح حلي بالصورة',
+                                isDark: isDark,
+                                onTap: () => _sendMessage('راجع خطوات الحل في هذه الصورة، وحدد إن كان هناك خطأ ثم اكتب الحل الصحيح.'),
+                              ),
+                              const SizedBox(width: 8),
+                              _QuickChip(
+                                label: 'تحقق وفق ACI 318M',
+                                isDark: isDark,
+                                onTap: () => _sendMessage('تحقق من هذا التصميم الخرساني وفق متطلبات كود ACI 318M.'),
+                              ),
+                              const SizedBox(width: 8),
+                              _QuickChip(
+                                label: 'احسب ردود الأفعال والعزوم',
+                                isDark: isDark,
+                                onTap: () => _sendMessage('احسب ردود الأفعال (Reactions) وأقصى عزم انحناء لهذه المسألة خطوة بخطوة.'),
+                              ),
+                              const SizedBox(width: 8),
+                              _QuickChip(
+                                label: 'المواصفات العراقية IQS',
+                                isDark: isDark,
+                                onTap: () => _sendMessage('ما هي حدود القبول وفق المواصفات القياسية العراقية IQS لهذا الفحص؟'),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      _QuickChip(
-                        label: 'تحقق وفق ACI 318M',
-                        onTap: () => _sendMessage('تحقق من هذا التصميم الخرساني وفق متطلبات كود ACI 318M.'),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickChip(
-                        label: 'احسب ردود الأفعال والعزوم',
-                        onTap: () => _sendMessage('احسب ردود الأفعال (Reactions) وأقصى عزم انحناء لهذه المسألة خطوة بخطوة.'),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickChip(
-                        label: 'المواصفات العراقية IQS',
-                        onTap: () => _sendMessage('ما هي حدود القبول وفق المواصفات القياسية العراقية IQS لهذا الفحص؟'),
+                      const SizedBox(width: 6),
+                      IconButton(
+                        tooltip: 'محادثة جديدة',
+                        icon: Icon(Icons.refresh_rounded, color: accentColor),
+                        onPressed: () {
+                          setState(() {
+                            _messages.removeRange(1, _messages.length);
+                            _pendingImageBytes = null;
+                          });
+                        },
                       ),
                     ],
                   ),
                 ),
+
+                // منطقة الرسائل
                 Expanded(
                   child: ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     itemCount: _messages.length + (_isLoading ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == _messages.length) {
-                        return const Align(
+                        return Align(
                           alignment: Alignment.centerRight,
                           child: Padding(
-                            padding: EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(12),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF38BDF8)),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: accentColor),
                                 ),
-                                SizedBox(width: 10),
-                                Text('جاري تحليل المسألة والخطوات...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                const SizedBox(width: 10),
+                                Text('جاري تحليل المسألة والخطوات...', style: TextStyle(color: secondaryText, fontSize: 13)),
                               ],
                             ),
                           ),
@@ -284,16 +302,25 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                         alignment: isUser ? Alignment.centerLeft : Alignment.centerRight,
                         child: Container(
                           margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(13),
                           constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width > 850
-                                ? 680
+                            maxWidth: MediaQuery.of(context).size.width > 880
+                                ? 700
                                 : MediaQuery.of(context).size.width * 0.86,
                           ),
                           decoration: BoxDecoration(
-                            color: isUser ? const Color(0xFF0284C7) : const Color(0xFF1E293B),
+                            color: isUser ? const Color(0xFF0284C7) : surfaceBg,
                             borderRadius: BorderRadius.circular(14),
-                            border: isUser ? null : Border.all(color: Colors.white12),
+                            border: isUser ? null : Border.all(color: borderColor),
+                            boxShadow: isDark
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.04),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,7 +335,11 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                                 ),
                               SelectableText(
                                 msg.text,
-                                style: const TextStyle(color: Colors.white, fontSize: 14.5, height: 1.55),
+                                style: TextStyle(
+                                  color: isUser ? Colors.white : primaryText,
+                                  fontSize: 14.5,
+                                  height: 1.55,
+                                ),
                               ),
                               if (!isUser && index > 0)
                                 Align(
@@ -317,7 +348,7 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     tooltip: 'نسخ الإجابة',
-                                    icon: const Icon(Icons.copy_rounded, size: 16, color: Colors.white54),
+                                    icon: Icon(Icons.copy_rounded, size: 16, color: secondaryText),
                                     onPressed: () {
                                       Clipboard.setData(ClipboardData(text: msg.text));
                                       ScaffoldMessenger.of(context).showSnackBar(
@@ -336,9 +367,14 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                     },
                   ),
                 ),
+
+                // معاينة الصورة المرفقة
                 if (_pendingImageBytes != null)
                   Container(
-                    color: const Color(0xFF1E293B),
+                    decoration: BoxDecoration(
+                      color: surfaceBg,
+                      border: Border(top: BorderSide(color: borderColor)),
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     child: Row(
                       children: [
@@ -347,10 +383,10 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                           child: Image.memory(_pendingImageBytes!, width: 54, height: 54, fit: BoxFit.cover),
                         ),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'صورة جاهزة للفحص والتصحيح (تأكد من وضوح الخط)',
-                            style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                            style: TextStyle(color: secondaryText, fontSize: 12.5),
                           ),
                         ),
                         IconButton(
@@ -360,41 +396,56 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
                       ],
                     ),
                   ),
+
+                // شريط الإدخال السفلي الواضح في الوضعين
                 Container(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
-                  color: const Color(0xFF1E293B),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                  decoration: BoxDecoration(
+                    color: surfaceBg,
+                    border: Border(top: BorderSide(color: borderColor)),
+                  ),
                   child: Row(
                     children: [
                       IconButton(
                         tooltip: 'إرفاق صورة مسألة أو حل',
-                        icon: const Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF38BDF8), size: 26),
-                        onPressed: _showImageSourceSheet,
+                        icon: Icon(Icons.add_photo_alternate_outlined, color: accentColor, size: 26),
+                        onPressed: () => _showImageSourceSheet(isDark),
                       ),
                       Expanded(
                         child: TextField(
                           controller: _controller,
-                          style: const TextStyle(color: Colors.white),
-                          maxLines: null,
-                          keyboardType: TextInputType.multiline,
-                          decoration: const InputDecoration(
-                            hintText: 'اكتب سؤالك الهندسي هنا...',
-                            hintStyle: TextStyle(color: Colors.white38),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          style: TextStyle(color: primaryText, fontSize: 14.5),
+                          maxLines: 3,
+                          minLines: 1,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _sendMessage(),
+                          decoration: InputDecoration(
+                            hintText: 'اكتب سؤالك الهندسي أو ارفع صورة حلك...',
+                            hintStyle: TextStyle(
+                              color: isDark ? Colors.white54 : const Color(0xFF64748B),
+                              fontSize: 13.5,
+                            ),
+                            filled: true,
+                            fillColor: inputBg,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: borderColor, width: 1.2),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: accentColor, width: 1.5),
+                            ),
                           ),
-                          onSubmitted: kIsWeb ? (_) => _sendMessage() : null,
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'إرسال',
-                        icon: _isLoading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF38BDF8)),
-                              )
-                            : const Icon(Icons.send_rounded, color: Color(0xFF38BDF8), size: 24),
-                        onPressed: _isLoading ? null : () => _sendMessage(),
+                      const SizedBox(width: 8),
+                      CircleAvatar(
+                        backgroundColor: accentColor,
+                        child: IconButton(
+                          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                          onPressed: () => _sendMessage(),
+                        ),
                       ),
                     ],
                   ),
@@ -410,16 +461,17 @@ class _BeamAiScreenState extends State<BeamAiScreen> {
 
 class _QuickChip extends StatelessWidget {
   final String label;
+  final bool isDark;
   final VoidCallback onTap;
-
-  const _QuickChip({required this.label, required this.onTap});
+  const _QuickChip({required this.label, required this.isDark, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final accent = isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7);
     return ActionChip(
-      label: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
-      backgroundColor: const Color(0xFF1E293B),
-      side: const BorderSide(color: Color(0xFF38BDF8), width: 0.8),
+      label: Text(label, style: TextStyle(color: accent, fontSize: 12.5, fontWeight: FontWeight.w600)),
+      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFE0F2FE),
+      side: BorderSide(color: accent.withValues(alpha: 0.5), width: 0.8),
       onPressed: onTap,
     );
   }
