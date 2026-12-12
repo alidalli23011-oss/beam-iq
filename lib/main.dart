@@ -37,6 +37,7 @@ import 'screens/engineering_dashboard.dart';
 import 'screens/drawing_workspace_screen.dart';
 import 'screens/site_reports_screen.dart';
 import 'screens/instant_code_iqs_screen.dart';
+import 'screens/beam_ai_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/local_projects.dart';
 import 'utils/navigation_history_controller.dart';
@@ -87,6 +88,7 @@ String _sectionLabel(String arabic, bool isArabic) {
         'تفاصيل التسليح القياسية': 'Standard Structural Details',
         'المساعد الفوري للأكواد والمواصفات (Instant Code & IQS Checker)':
             'Instant Code & IQS Checker',
+        'مساعد بِيم الهندسي الذكي (BEAM AI)': 'BEAM AI Engineering Assistant',
       }[arabic] ??
       arabic;
 }
@@ -490,6 +492,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       23,
       'المرحلتان الثانية والثالثة',
     ),
+    (
+      'مساعد بِيم الهندسي الذكي (BEAM AI)',
+      Icons.auto_awesome_rounded,
+      0,
+      'متاح دائماً',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -616,6 +624,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     ),
     28 => const FootingDesignScreen(),
     29 => const FrameTrussAnalyzerScreen(),
+    30 => const BeamAiScreen(),
     _ => AboutPage(),
   };
 

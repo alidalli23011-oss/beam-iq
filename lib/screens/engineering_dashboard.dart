@@ -308,6 +308,16 @@ const engineeringTools = <EngineeringTool>[
     tags: 'project critical path float',
   ),
   EngineeringTool(
+    id: 30,
+    ar: 'مساعد بِيم الهندسي الذكي (BEAM AI)',
+    en: 'BEAM AI Engineering Assistant',
+    icon: Icons.auto_awesome_rounded,
+    stages: {},
+    descriptionAr: 'مساعد ذكي لحل وتصحيح المسائل الإنشائية وقراءة الصور',
+    descriptionEn: 'AI assistant for structural engineering, problem solving & image analysis',
+    tags: 'ai beam deepseek chat image photo correction solution assistant',
+  ),
+  EngineeringTool(
     id: 11,
     ar: 'عن المنصة والمراجع المعتمدة',
     en: 'About BEAM & Standards',
@@ -356,7 +366,7 @@ const _categories = <_DashboardCategory>[
     'الميكانيك ومقاومة المواد والاختبارات',
     'Mechanics, Materials & Examinations',
     Icons.functions_rounded,
-    {4, 8, 9, 10, 15, 17, 19},
+    {4, 8, 9, 10, 15, 17, 19, 30},
     'حل مسائل المواد والاستاتيكا والاختبارات',
     'Solve mechanics, statics, and exam problems',
   ),
@@ -826,6 +836,7 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
   );
 
   String _toolBadge(int id) => switch (id) {
+    30 => 'DeepSeek AI · Vision',
     6 || 27 => 'ACI 318M · IQS · SI',
     25 => 'IQD · CSV · PDF',
     0 || 2 || 4 || 7 || 14 || 19 || 20 => 'SI · kN · m · MPa',
