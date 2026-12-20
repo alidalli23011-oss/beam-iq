@@ -210,6 +210,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
                 width: x.maxWidth < 850 ? null : (x.maxWidth - 12) / 2,
                 child: second,
               ),
+              const SizedBox(height: 100),
             ],
           );
         },
@@ -293,7 +294,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
           child: SingleChildScrollView(
             controller: _levelTableScroll,
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(
+            physics: const ClampingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
             child: DataTable(

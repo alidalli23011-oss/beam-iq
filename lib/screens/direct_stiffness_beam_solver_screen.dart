@@ -656,6 +656,16 @@ class _DirectStiffnessBeamSolverPageState
           spacing: 8,
           runSpacing: 8,
           children: [
+            FilledButton.icon(
+              key: const ValueKey('beam-quick-test-btn'),
+              onPressed: () => _loadSample(_BeamSystem.continuous),
+              icon: const Icon(Icons.flash_on_rounded, size: 18),
+              label: Text(_t('جرّب مثال جاهز', 'Quick Test')),
+              style: FilledButton.styleFrom(
+                backgroundColor: LabColors.teal,
+                foregroundColor: Colors.black,
+              ),
+            ),
             OutlinedButton.icon(
               onPressed: () => _loadSample(_BeamSystem.cantilever),
               icon: const Icon(Icons.auto_awesome),

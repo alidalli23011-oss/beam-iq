@@ -214,6 +214,16 @@ const engineeringTools = <EngineeringTool>[
         'ACI 318M IQS No. 5 IQS No. 25 IQS No. 45 cover lap splice hook development formwork field',
   ),
   EngineeringTool(
+    id: 31,
+    ar: 'الهندسة الإنشائية التراثية العراقية',
+    en: 'Iraqi Heritage Structural Engineering',
+    icon: Icons.account_balance_rounded,
+    stages: {},
+    descriptionAr: 'الزقورات، توزيع الأحمال، الأقواس والعقود، ومواصفات الآجر والقير',
+    descriptionEn: 'Ziggurats, load distribution, arches & historical materials vs IQS',
+    tags: 'heritage iraq ziggurat arch bitumen brick sargon ur babylon',
+  ),
+  EngineeringTool(
     id: 28,
     ar: 'تصميم الأسس المنفصلة والمشتركة',
     en: 'Footing Design · ACI 318M / SBC 304',
@@ -337,6 +347,7 @@ const _categories = <_DashboardCategory>[
     {0, 2, 6, 7, 14, 19, 20, 28, 29},
     'رسم العزوم والقص وتصميم المقاطع الخرسانية',
     'Plot shear and moment; design concrete sections',
+    primaryToolId: 0,
   ),
   _DashboardCategory(
     'الرسم الهندسي واستوديو AutoCAD',
@@ -345,14 +356,16 @@ const _categories = <_DashboardCategory>[
     {1, 2, 7, 23},
     'رسم هندسي 2D وتصدير مباشر بصيغة AutoCAD',
     'Draft engineering drawings and export AutoCAD DXF',
+    primaryToolId: 1,
   ),
   _DashboardCategory(
     'مواد البناء وفحوصات IQS الموقعية',
     'Construction Materials & IQS Field Tests',
     Icons.science_rounded,
-    {3, 12, 18, 21, 26, 27},
-    'فحوصات الخرسانة والطابوق والتربة وفق IQS',
-    'Test concrete, bricks, and soil to IQS',
+    {3, 12, 18, 21, 26, 27, 31},
+    'فحوصات الخرسانة والطابوق والتربة وفق IQS والهندسة التراثية',
+    'Test concrete, bricks, soil & heritage engineering to IQS',
+    primaryToolId: 3,
   ),
   _DashboardCategory(
     'المساحة والجيوماتكس وحساب الكميات',
@@ -361,6 +374,7 @@ const _categories = <_DashboardCategory>[
     {12, 13, 16, 21, 24, 25},
     'حساب المناسيب والإحداثيات وكميات الموقع',
     'Calculate elevations, coordinates, and site quantities',
+    primaryToolId: 24,
   ),
   _DashboardCategory(
     'الميكانيك ومقاومة المواد والاختبارات',
@@ -369,6 +383,7 @@ const _categories = <_DashboardCategory>[
     {4, 8, 9, 10, 15, 17, 19, 30},
     'حل مسائل المواد والاستاتيكا والاختبارات',
     'Solve mechanics, statics, and exam problems',
+    primaryToolId: 4,
   ),
 ];
 
@@ -379,14 +394,16 @@ class _DashboardCategory {
     this.icon,
     this.toolIds,
     this.descriptionAr,
-    this.descriptionEn,
-  );
+    this.descriptionEn, {
+    this.primaryToolId,
+  });
   final String ar;
   final String en;
   final IconData icon;
   final Set<int> toolIds;
   final String descriptionAr;
   final String descriptionEn;
+  final int? primaryToolId;
 }
 
 class EngineeringDashboard extends StatefulWidget {
@@ -460,7 +477,8 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _hero(),
-                  const SizedBox(height: 22),
+                  _beamAiBanner(),
+                  const SizedBox(height: 18),
                   _searchField(),
                   if (query.isNotEmpty) ...[
                     const SizedBox(height: 16),
@@ -616,7 +634,125 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
                 _text('المواصفات والمراجع', 'Standards & references'),
               ),
             ),
-            _badge('SI · kN · m · MPa'),
+            _badge(_text('المواصفة العراقية IQS', 'IQS Standards')),
+            _badge(_text('التسعير بالدينار IQD', 'IQD Pricing')),
+            _badge(_text('التراث الإنشائي العراقي', 'Iraqi Architectural Heritage')),
+            _badge(_text('يعمل أوفلاين • PWA', 'Offline-Ready • PWA')),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _beamAiBanner() => Container(
+    margin: const EdgeInsets.only(top: 18),
+    padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 650 ? 16 : 22),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: LabColors.teal, width: 1.5),
+      gradient: LinearGradient(
+        begin: AlignmentDirectional.topStart,
+        end: AlignmentDirectional.bottomEnd,
+        colors: [
+          LabColors.teal.withValues(alpha: .20),
+          LabColors.surfaceRaised,
+          LabColors.surface,
+        ],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: LabColors.teal.withValues(alpha: .08),
+          blurRadius: 16,
+          spreadRadius: 2,
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: LabColors.teal.withValues(alpha: .2),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                color: LabColors.teal,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _text(
+                      'المساعد الهندسي الذكي (BEAM AI)',
+                      'BEAM AI Smart Engineering Assistant',
+                    ),
+                    style: TextStyle(
+                      color: LabColors.teal,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    _text(
+                      'ارفع صورة سؤال، مخطط، أو فحص موقعي واحصل على تحليل فوري وفق ACI 318M وIQS',
+                      'Upload a question image, drawing, or test and get instant analysis per ACI 318M & IQS',
+                    ),
+                    style: TextStyle(
+                      fontSize: MediaQuery.sizeOf(context).width < 650 ? 13 : 15,
+                      fontWeight: FontWeight.w900,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          _text(
+            'حلول منهجية خطوة بخطوة لقراءة المخططات ورسومات المسائل والتقارير الموقعية، بالإضافة إلى أزرار أمثلة تحليليّة جاهزة للتجربة الفورية (Demo Presets).',
+            'Step-by-step solutions for drawings, problems, and test reports, plus ready-to-run Demo Presets.',
+          ),
+          style: TextStyle(color: LabColors.muted, fontSize: 12, height: 1.5),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed: () => widget.onSelectTool(30),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: Text(
+                _text(
+                  'دخول BEAM AI واعرض الأمثلة الجاهزة',
+                  'Enter BEAM AI & View Presets',
+                ),
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: LabColors.teal,
+                foregroundColor: Colors.black,
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => widget.onSelectTool(30),
+              icon: const Icon(Icons.bolt_rounded, size: 18),
+              label: Text(
+                _text('جرّب مثالاً تحليلياً جاهزاً', 'Try Demo Preset'),
+              ),
+            ),
+            _badge('DeepSeek Vision · ACI 318M · IQS'),
           ],
         ),
       ],
@@ -677,12 +813,14 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
               tool.availableAt(widget.selectedStage),
         )
         .toList(growable: false);
+    final primaryId =
+        category.primaryToolId ?? (items.isNotEmpty ? items.first.id : null);
     return Material(
       color: LabColors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: items.isEmpty ? null : () => widget.onSelectTool(items.first.id),
+        onTap: primaryId == null ? null : () => widget.onSelectTool(primaryId),
         child: Container(
           constraints: const BoxConstraints(minHeight: 128),
           padding: const EdgeInsets.all(16),
@@ -842,6 +980,7 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
 
   String _toolBadge(int id) => switch (id) {
     30 => 'DeepSeek AI · Vision',
+    31 => 'IQS · Heritage · Arch',
     6 || 27 => 'ACI 318M · IQS · SI',
     25 => 'IQD · CSV · PDF',
     0 || 2 || 4 || 7 || 14 || 19 || 20 => 'SI · kN · m · MPa',

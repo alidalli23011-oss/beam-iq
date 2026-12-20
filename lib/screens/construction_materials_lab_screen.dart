@@ -28,11 +28,13 @@ class ConstructionMaterialsLabScreen extends StatefulWidget {
     this.initialWorkspace,
     this.initialTabIndex,
     this.onNavigation,
+    this.onOpenHeritage,
   });
 
   final Map<String, dynamic>? initialWorkspace;
   final int? initialTabIndex;
   final NavigationStepCallback? onNavigation;
+  final VoidCallback? onOpenHeritage;
 
   @override
   State<ConstructionMaterialsLabScreen> createState() =>
@@ -326,6 +328,32 @@ class _ConstructionMaterialsLabScreenState
     super.dispose();
   }
 
+  void _loadQuickTestSample() {
+    setState(() {
+      _slump.text = '90';
+      _failureLoad.text = '780';
+      _designStrength.text = '25';
+      _rebound.text = '38';
+      _cementWater.text = '28';
+      _initialSet.text = '110';
+      _finalSet.text = '280';
+      _brickLoad.text = '320';
+      _brickLength.text = '240';
+      _brickWidth.text = '115';
+      _brickDryMass.text = '2650';
+      _brickWetMass.text = '2920';
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_t(
+          'تم تحميل قيم فحوصات الخرسانة والمواد وفق IQS No. 5 وقابلة لتصدير PDF!',
+          'Loaded Quick Test sample per IQS No. 5 with official PDF export ready!',
+        )),
+        backgroundColor: const Color(0xFF0284C7),
+      ),
+    );
+  }
+
   String _t(String ar, String en) => context.beamText(ar, en);
 
   @override
@@ -340,21 +368,66 @@ class _ConstructionMaterialsLabScreenState
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.onOpenHeritage != null) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: LabColors.teal.withValues(alpha: .08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: LabColors.teal.withValues(alpha: .2)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.account_balance_rounded, color: LabColors.teal, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _t(
+                      'أداة مستقلة: الهندسة الإنشائية التراثية العراقية (الزقورات، الأقواس، والقير)',
+                      'Independent Tool: Iraqi Heritage Engineering (Ziggurats, Arches & Bitumen)',
+                    ),
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: widget.onOpenHeritage,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                  label: Text(_t('استكشف الأداة', 'Explore Tool')),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         WorkspaceActions(
           tool: 'construction_materials',
           data: _workspace,
           onImport: _applyWorkspace,
           isArabic: context.isBeamArabic,
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
-            onPressed: _exportReport,
-            icon: const Icon(Icons.picture_as_pdf_rounded),
-            label: Text(
-              _t('تصدير تقرير PDF رسمي', 'Export official PDF report'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              key: const ValueKey('materials-quick-test-btn'),
+              onPressed: _loadQuickTestSample,
+              icon: const Icon(Icons.flash_on_rounded, size: 18),
+              label: Text(_t('جرّب مثال جاهز', 'Quick Test')),
+              style: FilledButton.styleFrom(
+                backgroundColor: LabColors.teal,
+                foregroundColor: Colors.black,
+              ),
             ),
-          ),
+            FilledButton.icon(
+              onPressed: _exportReport,
+              icon: const Icon(Icons.picture_as_pdf_rounded),
+              label: Text(
+                _t('تصدير تقرير PDF رسمي', 'Export official PDF report'),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 14),
         SingleChildScrollView(

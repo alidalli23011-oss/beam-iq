@@ -7,7 +7,9 @@ import '../painters/statics_painters.dart';
 import '../statics_engine.dart';
 import '../utils/dxf_export.dart';
 
-enum _SectionPreset { rectangle, tee, iBeam, channel, angle, custom }
+import 'dart:math' as math;
+
+enum _SectionPreset { rectangle, triangle, tee, iBeam, channel, angle, custom }
 
 enum _TrussPreset { triangle, pratt, warren }
 
@@ -19,6 +21,9 @@ class StaticsLabScreen extends StatefulWidget {
 }
 
 class _StaticsLabScreenState extends State<StaticsLabScreen> {
+  String _forceUnit = 'kN';
+  final List<Map<String, TextEditingController>> _forceRows = [];
+
   _SectionPreset _sectionPreset = _SectionPreset.rectangle;
   final Map<String, TextEditingController> _sectionFields = {
     'b': TextEditingController(text: '300'),
@@ -43,8 +48,35 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
   @override
   void initState() {
     super.initState();
+    _forceRows.addAll([
+      {
+        'mag': TextEditingController(text: '10'),
+        'angle': TextEditingController(text: '30'),
+        'label': TextEditingController(text: 'F1'),
+      },
+      {
+        'mag': TextEditingController(text: '15'),
+        'angle': TextEditingController(text: '120'),
+        'label': TextEditingController(text: 'F2'),
+      },
+    ]);
     _customParts.add(_newRectPart());
     _resetTrussLoads();
+  }
+
+  ForceResultantResult get _forceResultant {
+    final forces = <ForceVector>[];
+    for (final row in _forceRows) {
+      final mag = double.tryParse(row['mag']?.text ?? '');
+      final angle = double.tryParse(row['angle']?.text ?? '');
+      final label = row['label']?.text ?? '';
+      if (mag != null && mag >= 0 && angle != null) {
+        forces.add(
+          ForceVector(magnitude: mag, angleDegrees: angle, label: label),
+        );
+      }
+    }
+    return calculateForceResultant(forces);
   }
 
   Map<String, TextEditingController> _newRectPart({
@@ -86,11 +118,15 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
     if (_sectionPreset == _SectionPreset.rectangle) {
       return [RectPart(x: 0, y: 0, width: b, height: h, label: 'مستطيل')];
     }
+    if (_sectionPreset == _SectionPreset.triangle) {
+      return [RectPart(x: 0, y: 0, width: b, height: h, label: 'مثلث')];
+    }
     if (tf == null || tw == null || tf <= 0 || tw <= 0 || tf >= h || tw > b) {
       return const [];
     }
     switch (_sectionPreset) {
       case _SectionPreset.rectangle:
+      case _SectionPreset.triangle:
         return const [];
       case _SectionPreset.tee:
         return [
@@ -162,7 +198,7 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
     if (b == null || h == null || b <= 0 || h <= 0) {
       return 'أدخل عرضاً وارتفاعاً أكبر من صفر.';
     }
-    if (_sectionPreset == _SectionPreset.rectangle) return null;
+    if (_sectionPreset == _SectionPreset.rectangle || _sectionPreset == _SectionPreset.triangle) return null;
     final tf = _value(_sectionFields, 'tf');
     final tw = _value(_sectionFields, 'tw');
     if (tf == null || tw == null || tf <= 0 || tw <= 0 || tf >= h || tw > b) {
@@ -179,6 +215,32 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
 
   SectionResult? get _sectionResult {
     if (_sectionError != null) return null;
+    if (_sectionPreset == _SectionPreset.triangle) {
+      final b = _value(_sectionFields, 'b')!;
+      final h = _value(_sectionFields, 'h')!;
+      final area = 0.5 * b * h;
+      final xBar = b / 3;
+      final yBar = h / 3;
+      final ix = b * math.pow(h, 3) / 36;
+      final iy = h * math.pow(b, 3) / 36;
+      return SectionResult(
+        area: area,
+        xBar: xBar,
+        yBar: yBar,
+        ix: ix,
+        iy: iy,
+        steps: [
+          SectionStep(
+            part: RectPart(x: 0, y: 0, width: b, height: h, label: 'مثلث'),
+            area: area,
+            dx: 0,
+            dy: 0,
+            ix: ix,
+            iy: iy,
+          ),
+        ],
+      );
+    }
     return analyzeSection(_sectionParts);
   }
 
@@ -338,6 +400,11 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
 
   @override
   void dispose() {
+    for (final row in _forceRows) {
+      for (final controller in row.values) {
+        controller.dispose();
+      }
+    }
     for (final controller in _sectionFields.values) {
       controller.dispose();
     }
@@ -354,8 +421,60 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
     super.dispose();
   }
 
+  void _loadQuickTestSample() {
+    setState(() {
+      for (final row in _forceRows) {
+        for (final controller in row.values) {
+          controller.dispose();
+        }
+      }
+      _forceRows.clear();
+      _forceRows.addAll([
+        {
+          'mag': TextEditingController(text: '25'),
+          'angle': TextEditingController(text: '30'),
+          'label': TextEditingController(text: 'F1'),
+        },
+        {
+          'mag': TextEditingController(text: '40'),
+          'angle': TextEditingController(text: '120'),
+          'label': TextEditingController(text: 'F2'),
+        },
+        {
+          'mag': TextEditingController(text: '18'),
+          'angle': TextEditingController(text: '240'),
+          'label': TextEditingController(text: 'F3'),
+        },
+      ]);
+      _forceUnit = 'kN';
+
+      _sectionPreset = _SectionPreset.iBeam;
+      _sectionFields['b']!.text = '300';
+      _sectionFields['h']!.text = '600';
+      _sectionFields['tf']!.text = '20';
+      _sectionFields['tw']!.text = '15';
+
+      _trussPreset = _TrussPreset.pratt;
+      _spanController.text = '12';
+      _heightController.text = '4';
+      _resetTrussLoads();
+      if (_loadControllers.length >= 7) {
+        _loadControllers[5].text = '35';
+        _loadControllers[6].text = '40';
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('تم ملء الحقول بمثال استاتيكي واقعي وتحديث المخططات والنتائج فوراً!'),
+        backgroundColor: Color(0xFF0284C7),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final forceResult = _forceResultant;
     final parts = _sectionParts;
     final sectionResult = _sectionResult;
     final trussModel = _trussModel;
@@ -371,6 +490,92 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Quick Test Sample Card
+          Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: LabColors.teal.withValues(alpha: .09),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: LabColors.teal.withValues(alpha: .3)),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.play_circle_fill_rounded, color: LabColors.teal, size: 22),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        context.beamText(
+                          'جرّب حسابات استاتيكية سريعة بنقرة واحدة:',
+                          'Try instant statics calculations with one click:',
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                      ),
+                    ),
+                  ],
+                ),
+                FilledButton.icon(
+                  key: const ValueKey('statics-quick-test-btn'),
+                  onPressed: _loadQuickTestSample,
+                  icon: const Icon(Icons.flash_on_rounded, size: 16),
+                  label: Text(context.beamText('جرّب مثال جاهز', 'Quick Test')),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LabColors.teal,
+                    foregroundColor: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _ForceResultantTool(
+            forceRows: _forceRows,
+            unit: _forceUnit,
+            result: forceResult,
+            onUnitChanged: (unit) => setState(() => _forceUnit = unit),
+            onAddForce: () => setState(() {
+              final count = _forceRows.length + 1;
+              _forceRows.add({
+                'mag': TextEditingController(text: '10'),
+                'angle': TextEditingController(text: '45'),
+                'label': TextEditingController(text: 'F$count'),
+              });
+            }),
+            onRemoveForce: (index) {
+              if (_forceRows.length <= 1) return;
+              setState(() {
+                final removed = _forceRows.removeAt(index);
+                for (final controller in removed.values) {
+                  controller.dispose();
+                }
+              });
+            },
+            onChanged: () => setState(() {}),
+            onPreset: (presets) {
+              setState(() {
+                for (final row in _forceRows) {
+                  for (final controller in row.values) {
+                    controller.dispose();
+                  }
+                }
+                _forceRows.clear();
+                for (final item in presets) {
+                  _forceRows.add({
+                    'mag': TextEditingController(text: item.$1.toStringAsFixed(0)),
+                    'angle': TextEditingController(text: item.$2.toStringAsFixed(0)),
+                    'label': TextEditingController(text: item.$3),
+                  });
+                }
+              });
+            },
+          ),
+          const SizedBox(height: 18),
           _SectionTool(
             preset: _sectionPreset,
             fields: _sectionFields,
@@ -416,6 +621,8 @@ class _StaticsLabScreenState extends State<StaticsLabScreen> {
               label: const Text('تصدير الجملون إلى AutoCAD (.dxf)'),
             ),
           ],
+          const SizedBox(height: 18),
+          const _DrawingLinesGuideTool(),
         ],
       ),
     );
@@ -717,6 +924,7 @@ class _SectionTool extends StatelessWidget {
 
   static String _sectionName(_SectionPreset preset) => switch (preset) {
     _SectionPreset.rectangle => 'مستطيل',
+    _SectionPreset.triangle => 'مثلث',
     _SectionPreset.tee => 'مقطع T',
     _SectionPreset.iBeam => 'مقطع I',
     _SectionPreset.channel => 'مقطع C (قناة)',
@@ -1050,3 +1258,502 @@ String _format(double value) {
   if (!value.isFinite) return '—';
   return value.toStringAsFixed(2);
 }
+
+class _ForceResultantTool extends StatelessWidget {
+  const _ForceResultantTool({
+    required this.forceRows,
+    required this.unit,
+    required this.result,
+    required this.onUnitChanged,
+    required this.onAddForce,
+    required this.onRemoveForce,
+    required this.onChanged,
+    required this.onPreset,
+  });
+
+  final List<Map<String, TextEditingController>> forceRows;
+  final String unit;
+  final ForceResultantResult result;
+  final ValueChanged<String> onUnitChanged;
+  final VoidCallback onAddForce;
+  final ValueChanged<int> onRemoveForce;
+  final VoidCallback onChanged;
+  final ValueChanged<List<(double, double, String)>> onPreset;
+
+  @override
+  Widget build(BuildContext context) {
+    final quadrantText = switch (result.quadrant) {
+      1 => 'الربع الأول (I: +X, +Y)',
+      2 => 'الربع الثاني (II: -X, +Y)',
+      3 => 'الربع الثالث (III: -X, -Y)',
+      4 => 'الربع الرابع (IV: +X, -Y)',
+      _ => 'أصل المحاور',
+    };
+
+    return LabCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const LabSectionTitle(
+            title: 'حاسبة تحليل القوى والمحصلة',
+            subtitle: '2D Force Resolution & Resultant Vector (ΣFx, ΣFy, R, θᵣ)',
+            icon: Icons.polyline_rounded,
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ActionChip(
+                avatar: const Icon(Icons.flash_on_rounded, size: 16),
+                label: const Text('قوتان متقاطعتان'),
+                onPressed: () => onPreset([
+                  (10.0, 30.0, 'F1'),
+                  (15.0, 120.0, 'F2'),
+                ]),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.flash_on_rounded, size: 16),
+                label: const Text('ثلاث قوى متزنة'),
+                onPressed: () => onPreset([
+                  (20.0, 0.0, 'F1'),
+                  (20.0, 120.0, 'F2'),
+                  (20.0, 240.0, 'F3'),
+                ]),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.flash_on_rounded, size: 16),
+                label: const Text('قوى متعامدة'),
+                onPressed: () => onPreset([
+                  (15.0, 0.0, 'F1'),
+                  (25.0, 90.0, 'F2'),
+                  (10.0, 180.0, 'F3'),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 110,
+                child: DropdownButtonFormField<String>(
+                  initialValue: unit,
+                  isDense: true,
+                  decoration: const InputDecoration(
+                    labelText: 'الوحدة',
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'kN', child: Text('kN')),
+                    DropdownMenuItem(value: 'N', child: Text('N')),
+                    DropdownMenuItem(value: 'kip', child: Text('kip')),
+                    DropdownMenuItem(value: 'lbf', child: Text('lbf')),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) onUnitChanged(val);
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'أدخل القوى بالمقدار والزاوية المقاسة بالنسبة للمحور الأفقـي الموجب (عكس عقارب الساعة):',
+            style: TextStyle(color: LabColors.muted, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < forceRows.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 70,
+                    child: TextField(
+                      controller: forceRows[i]['label'],
+                      onChanged: (_) => onChanged(),
+                      decoration: const InputDecoration(
+                        labelText: 'الرمز',
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 130,
+                    child: _numberField(
+                      'المقدار ($unit)',
+                      forceRows[i]['mag']!,
+                      onChanged,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 130,
+                    child: _numberField(
+                      'الزاوية θ (°)',
+                      forceRows[i]['angle']!,
+                      onChanged,
+                    ),
+                  ),
+                  if (forceRows.length > 1)
+                    IconButton(
+                      tooltip: 'حذف القوة',
+                      onPressed: () => onRemoveForce(i),
+                      icon: Icon(Icons.delete_outline_rounded, color: LabColors.red),
+                    ),
+                ],
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              onPressed: onAddForce,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('إضافة قوة جديدة'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final diagram = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    height: 310,
+                    decoration: BoxDecoration(
+                      color: LabColors.background,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: LabColors.border),
+                    ),
+                    child: CustomPaint(
+                      painter: ForceVectorPainter(result: result, unit: unit),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 12,
+                    children: [
+                      _LegendDot(color: LabColors.teal, label: 'القوى المدخلة (F)'),
+                      _LegendDot(color: LabColors.red, label: 'المحصلة (R)'),
+                    ],
+                  ),
+                ],
+              );
+
+              final details = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Metric(
+                        label: 'محصلة القوى R',
+                        value: '${_format(result.resultant)} $unit',
+                      ),
+                      _Metric(
+                        label: 'اتجاه المحصلة θᵣ',
+                        value: '${_format(result.angleDegrees)}°',
+                      ),
+                      _Metric(
+                        label: 'مجموع Rx = ΣFx',
+                        value: '${_format(result.rx)} $unit',
+                      ),
+                      _Metric(
+                        label: 'مجموع Ry = ΣFy',
+                        value: '${_format(result.ry)} $unit',
+                      ),
+                      _Metric(
+                        label: 'الربع التابع له',
+                        value: quadrantText,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'جدول تحليل المركبات متعامدة الأبعاد (Fx = F·cos θ, Fy = F·sin θ)',
+                    style: TextStyle(
+                      color: LabColors.amber,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columnSpacing: 18,
+                      headingRowHeight: 38,
+                      dataRowMinHeight: 38,
+                      dataRowMaxHeight: 45,
+                      columns: [
+                        const DataColumn(label: Text('القوة')),
+                        DataColumn(label: Text('المقدار ($unit)')),
+                        const DataColumn(label: Text('الزاوية θ')),
+                        DataColumn(label: Text('Fx ($unit)')),
+                        DataColumn(label: Text('Fy ($unit)')),
+                      ],
+                      rows: [
+                        for (final step in result.steps)
+                          DataRow(
+                            cells: [
+                              DataCell(Text(step.label)),
+                              DataCell(Text(_format(step.magnitude))),
+                              DataCell(Text('${_format(step.angleDegrees)}°')),
+                              DataCell(Text(_format(step.fx))),
+                              DataCell(Text(_format(step.fy))),
+                            ],
+                          ),
+                        DataRow(
+                          cells: [
+                            DataCell(
+                              Text(
+                                'المجموع (Σ)',
+                                style: TextStyle(
+                                  color: LabColors.teal,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                _format(result.resultant),
+                                style: TextStyle(
+                                  color: LabColors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            DataCell(Text('${_format(result.angleDegrees)}°')),
+                            DataCell(
+                              Text(
+                                _format(result.rx),
+                                style: TextStyle(
+                                  color: LabColors.teal,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            DataCell(
+                              Text(
+                                _format(result.ry),
+                                style: TextStyle(
+                                  color: LabColors.teal,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      'R = √( (ΣFx)² + (ΣFy)² )     θᵣ = atan2(ΣFy, ΣFx)',
+                      style: TextStyle(color: LabColors.muted, fontSize: 11),
+                    ),
+                  ),
+                ],
+              );
+
+              if (constraints.maxWidth < 850) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [diagram, const SizedBox(height: 14), details],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 5, child: diagram),
+                  const SizedBox(width: 14),
+                  Expanded(flex: 5, child: details),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawingLinesGuideTool extends StatelessWidget {
+  const _DrawingLinesGuideTool();
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = BeamLanguageScope.isArabicOf(context);
+    return LabCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LabSectionTitle(
+            title: isArabic
+                ? 'دليل خطوط الرسم الهندسي والمواصفات'
+                : 'Engineering Drawing Line Types & Standards Guide',
+            subtitle: isArabic
+                ? 'تصنيف أنواع الخطوط والسمك والاستخدامات القياسية وفق المواصفات ISO / ASME'
+                : 'Standard line classification, weights, and conventions per ISO / ASME',
+            icon: Icons.edit_road_rounded,
+          ),
+          const SizedBox(height: 14),
+          Text(
+            isArabic
+                ? 'تُعد خطوط الرسم الهندسي اللسان المرئي للمهندس؛ حيث يعبر كل نوع من الخطوط عن وظيفة أو عنصر محدد في اللوحات الإنشائية والميكانيكية:'
+                : 'Engineering lines form the graphical language of engineers; each line style signifies a specific physical or geometric feature:',
+            style: TextStyle(color: LabColors.muted, fontSize: 11, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          for (final line in [
+            (
+              isArabic ? 'الخط المتصل السميك (Visible Line / Object Line)' : 'Visible / Object Line (Continuous Thick)',
+              isArabic ? 'السمك: 0.5 – 0.7 mm | الأقلام: HB / B' : 'Thickness: 0.5 – 0.7 mm | Pencils: HB / B',
+              isArabic ? 'يُستخدم لتمثيل الحواف والحدود والأسطح الظاهرة مباشرة للمشاهد في المساقط والمقاطع.' : 'Used to represent visible edges, contours, and surface boundaries in views and sections.',
+              LabColors.text,
+              3.0,
+              false,
+            ),
+            (
+              isArabic ? 'الخط المتقطع (Hidden Line)' : 'Hidden Line (Dashed)',
+              isArabic ? 'السمك: 0.3 – 0.5 mm | الأقلام: H / F' : 'Thickness: 0.3 – 0.5 mm | Pencils: H / F',
+              isArabic ? 'يُستخدم لإظهار الحواف والتجاويف والأسطح المحجوبة خلف الأجسام المصمتة.' : 'Used to reveal hidden edges, voids, and features obscured behind solid material.',
+              LabColors.muted,
+              1.8,
+              true,
+            ),
+            (
+              isArabic ? 'خط المحور والتناظر (Center Line / Symmetry Line)' : 'Center / Symmetry Line (Long-Short Dash)',
+              isArabic ? 'السمك: 0.25 – 0.35 mm | الأقلام: 2H' : 'Thickness: 0.25 – 0.35 mm | Pencils: 2H',
+              isArabic ? 'يُستخدم لتحديد مراكز الدوائر والأقواس ومحاور التناظر في العناصر الإنشائية والهيكلية.' : 'Used for circle centers, arcs, and axes of symmetry in structural elements.',
+              LabColors.amber,
+              1.5,
+              true,
+            ),
+            (
+              isArabic ? 'خط البُعد والامتداد (Dimension & Extension Line)' : 'Dimension & Extension Line (Continuous Thin)',
+              isArabic ? 'السمك: 0.25 mm | الأقلام: 2H / 3H' : 'Thickness: 0.25 mm | Pencils: 2H / 3H',
+              isArabic ? 'خطوط رفيعة تقع بينها أرقام الأبعاد أو تمتد من حواف الشرائح والجسور للتأشير.' : 'Thin continuous lines extending from object boundaries to display numerical dimensions.',
+              LabColors.teal,
+              1.2,
+              false,
+            ),
+            (
+              isArabic ? 'خط مستوى القطع (Cutting Plane Line)' : 'Cutting Plane Line (Phantom / Thick Dash)',
+              isArabic ? 'السمك: 0.5 – 0.7 mm | الأقلام: B / HB' : 'Thickness: 0.5 – 0.7 mm | Pencils: B / HB',
+              isArabic ? 'خط سميك ينتهي بأسهم اتجاه النظر لتحديد موضع ومسار المقطع العرضي.' : 'Thick line ending with view direction arrows to indicate the cutting plane position.',
+              LabColors.red,
+              2.8,
+              true,
+            ),
+            (
+              isArabic ? 'خط التهشير (Section Hatching Line)' : 'Section Hatching Line (45° Thin)',
+              isArabic ? 'السمك: 0.25 mm | الأقلام: 2H' : 'Thickness: 0.25 mm | Pencils: 2H',
+              isArabic ? 'خطوط رفيعة متوازية بزاوية 45° تمثل المادة الصلبة المقطوعة في القطاعات.' : 'Thin parallel lines drawn at 45° to indicate sectioned solid material.',
+              LabColors.amber,
+              1.0,
+              false,
+            ),
+          ])
+            Container(
+              margin: const EdgeInsets.only(bottom: 9),
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: LabColors.background,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: LabColors.border),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          line.$1,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: LabColors.text,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          line.$2,
+                          style: TextStyle(color: LabColors.teal, fontSize: 10, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          line.$3,
+                          style: TextStyle(color: LabColors.muted, fontSize: 11, height: 1.4),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 100,
+                    height: 30,
+                    child: CustomPaint(
+                      painter: _LineSamplePainter(
+                        color: line.$4,
+                        width: line.$5,
+                        dashed: line.$6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LineSamplePainter extends CustomPainter {
+  const _LineSamplePainter({
+    required this.color,
+    required this.width,
+    required this.dashed,
+  });
+
+  final Color color;
+  final double width;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = width;
+    final y = size.height / 2;
+    if (dashed) {
+      for (var x = 0.0; x < size.width; x += 12) {
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(math.min(x + 7, size.width), y),
+          paint,
+        );
+      }
+    } else {
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(size.width, y),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LineSamplePainter oldDelegate) =>
+      color != oldDelegate.color ||
+      width != oldDelegate.width ||
+      dashed != oldDelegate.dashed;
+}
+

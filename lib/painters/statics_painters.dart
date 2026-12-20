@@ -40,16 +40,30 @@ class SectionShapePainter extends CustomPainter {
       ..color = LabColors.teal
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
-    for (final part in parts) {
-      final topLeft = map(part.x, part.y + part.height);
-      final rect = Rect.fromLTWH(
-        topLeft.dx,
-        topLeft.dy,
-        part.width * scale,
-        part.height * scale,
-      );
-      canvas.drawRect(rect, fill);
-      canvas.drawRect(rect, edge);
+    if (parts.length == 1 && parts.first.label == 'مثلث') {
+      final part = parts.first;
+      final path = Path();
+      final p1 = map(0, 0);
+      final p2 = map(part.width, 0);
+      final p3 = map(0, part.height);
+      path.moveTo(p1.dx, p1.dy);
+      path.lineTo(p2.dx, p2.dy);
+      path.lineTo(p3.dx, p3.dy);
+      path.close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, edge);
+    } else {
+      for (final part in parts) {
+        final topLeft = map(part.x, part.y + part.height);
+        final rect = Rect.fromLTWH(
+          topLeft.dx,
+          topLeft.dy,
+          part.width * scale,
+          part.height * scale,
+        );
+        canvas.drawRect(rect, fill);
+        canvas.drawRect(rect, edge);
+      }
     }
 
     final axis = Paint()
@@ -261,3 +275,208 @@ class TrussPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant TrussPainter oldDelegate) => true;
 }
+
+class ForceVectorPainter extends CustomPainter {
+  const ForceVectorPainter({required this.result, required this.unit});
+
+  final ForceResultantResult result;
+  final String unit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxRadius = math.min(size.width, size.height) * 0.38;
+
+    final axisPaint = Paint()
+      ..color = LabColors.border
+      ..strokeWidth = 1.2;
+
+    // Draw grid axes
+    canvas.drawLine(
+      Offset(16, center.dy),
+      Offset(size.width - 16, center.dy),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx, 16),
+      Offset(center.dx, size.height - 16),
+      axisPaint,
+    );
+
+    // Axis arrows
+    _drawArrowHead(canvas, Offset(size.width - 16, center.dy), 0, LabColors.border);
+    _drawArrowHead(canvas, Offset(center.dx, 16), -math.pi / 2, LabColors.border);
+
+    // Axis labels
+    _drawText(canvas, 'X', Offset(size.width - 14, center.dy + 4), LabColors.muted, 10);
+    _drawText(canvas, 'Y', Offset(center.dx + 6, 8), LabColors.muted, 10);
+    _drawText(canvas, 'O', Offset(center.dx - 12, center.dy + 4), LabColors.muted, 9);
+
+    if (result.forces.isEmpty) return;
+
+    // Find max force for scaling
+    var maxF = result.resultant;
+    for (final f in result.forces) {
+      if (f.magnitude > maxF) maxF = f.magnitude;
+    }
+    if (maxF <= 0) maxF = 1.0;
+
+    final colors = [
+      LabColors.teal,
+      const Color(0xFF0288D1),
+      const Color(0xFF7B1FA2),
+      const Color(0xFFE65100),
+      const Color(0xFF00796B),
+      const Color(0xFFC2185B),
+    ];
+
+    // Draw individual force vectors
+    for (var i = 0; i < result.forces.length; i++) {
+      final force = result.forces[i];
+      if (force.magnitude <= 0) continue;
+      final color = colors[i % colors.length];
+      final len = (force.magnitude / maxF) * maxRadius;
+      final rad = force.angleDegrees * math.pi / 180.0;
+
+      final end = Offset(
+        center.dx + len * math.cos(rad),
+        center.dy - len * math.sin(rad),
+      );
+
+      final forcePaint = Paint()
+        ..color = color
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(center, end, forcePaint);
+      _drawArrowHead(canvas, end, -rad, color);
+
+      // Angle arc
+      final arcRadius = math.min(30.0 + i * 8.0, len * 0.7);
+      if (arcRadius > 10) {
+        final arcPaint = Paint()
+          ..color = color.withValues(alpha: .5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0;
+        canvas.drawArc(
+          Rect.fromCircle(center: center, radius: arcRadius),
+          0,
+          -rad,
+          false,
+          arcPaint,
+        );
+      }
+
+      // Label
+      final labelStr = '${force.label.isNotEmpty ? force.label : 'F${i + 1}'} (${force.magnitude.toStringAsFixed(1)} $unit, ${force.angleDegrees.toStringAsFixed(0)}°)';
+      final labelPos = Offset(
+        end.dx + 6 * math.cos(rad),
+        end.dy - 6 * math.sin(rad) - 8,
+      );
+      _drawText(canvas, labelStr, labelPos, color, 9, fontWeight: FontWeight.bold);
+    }
+
+    // Draw Resultant Vector
+    if (result.resultant > 0) {
+      final lenR = (result.resultant / maxF) * maxRadius;
+      final radR = result.angleDegrees * math.pi / 180.0;
+      final endR = Offset(
+        center.dx + lenR * math.cos(radR),
+        center.dy - lenR * math.sin(radR),
+      );
+
+      // Projections (Dashed lines to Rx and Ry)
+      final rxPoint = Offset(endR.dx, center.dy);
+      final ryPoint = Offset(center.dx, endR.dy);
+      final dashPaint = Paint()
+        ..color = LabColors.red.withValues(alpha: .6)
+        ..strokeWidth = 1.0;
+
+      _drawDashedLine(canvas, endR, rxPoint, dashPaint);
+      _drawDashedLine(canvas, endR, ryPoint, dashPaint);
+
+      final rPaint = Paint()
+        ..color = LabColors.red
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawLine(center, endR, rPaint);
+      _drawArrowHead(canvas, endR, -radR, LabColors.red, size: 10);
+
+      // Resultant Label
+      final rLabel = 'R = ${result.resultant.toStringAsFixed(2)} $unit (θᵣ=${result.angleDegrees.toStringAsFixed(1)}°)';
+      _drawText(
+        canvas,
+        rLabel,
+        Offset(endR.dx + 8, endR.dy - 16),
+        LabColors.red,
+        10,
+        fontWeight: FontWeight.bold,
+      );
+    }
+  }
+
+  void _drawArrowHead(Canvas canvas, Offset tip, double angleRad, Color color, {double size = 8}) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final path = Path();
+    path.moveTo(tip.dx, tip.dy);
+    path.lineTo(
+      tip.dx - size * math.cos(angleRad - math.pi / 6),
+      tip.dy - size * math.sin(angleRad - math.pi / 6),
+    );
+    path.lineTo(
+      tip.dx - size * math.cos(angleRad + math.pi / 6),
+      tip.dy - size * math.sin(angleRad + math.pi / 6),
+    );
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
+    final distance = (p2 - p1).distance;
+    if (distance <= 0) return;
+    const dashWidth = 4.0;
+    const dashSpace = 3.0;
+    double start = 0;
+    final dx = (p2.dx - p1.dx) / distance;
+    final dy = (p2.dy - p1.dy) / distance;
+
+    while (start < distance) {
+      final x1 = p1.dx + dx * start;
+      final y1 = p1.dy + dy * start;
+      final end = math.min(start + dashWidth, distance);
+      final x2 = p1.dx + dx * end;
+      final y2 = p1.dy + dy * end;
+      canvas.drawLine(Offset(x1, y1), Offset(x2, y2), paint);
+      start += dashWidth + dashSpace;
+    }
+  }
+
+  void _drawText(
+    Canvas canvas,
+    String text,
+    Offset offset,
+    Color color,
+    double fontSize, {
+    FontWeight fontWeight = FontWeight.normal,
+  }) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(canvas, offset);
+  }
+
+  @override
+  bool shouldRepaint(covariant ForceVectorPainter oldDelegate) => true;
+}
+

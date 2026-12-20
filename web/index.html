@@ -1,6 +1,43 @@
 <!DOCTYPE html>
 <html lang="ar">
 <head>
+  <script>
+    (function() {
+      const APP_VERSION = "2026-12-17-v4";
+      try {
+        const storedVersion = localStorage.getItem('beam_app_version');
+        if (storedVersion !== APP_VERSION) {
+          localStorage.setItem('beam_app_version', APP_VERSION);
+          function clearCachesAndReload() {
+            if ('caches' in window) {
+              caches.keys().then(function(names) {
+                return Promise.all(names.map(function(name) { return caches.delete(name); }));
+              }).then(function() {
+                window.location.reload(true);
+              }).catch(function() {
+                window.location.reload(true);
+              });
+            } else {
+              window.location.reload(true);
+            }
+          }
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+              return Promise.all(registrations.map(function(r) { return r.unregister(); }));
+            }).then(function() {
+              clearCachesAndReload();
+            }).catch(function() {
+              clearCachesAndReload();
+            });
+          } else {
+            clearCachesAndReload();
+          }
+        }
+      } catch (e) {
+        console.warn('BEAM version check error:', e);
+      }
+    })();
+  </script>
   <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.

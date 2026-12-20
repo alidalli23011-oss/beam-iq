@@ -1,5 +1,125 @@
 import 'dart:math' as math;
 
+class ForceVector {
+  const ForceVector({
+    required this.magnitude,
+    required this.angleDegrees,
+    this.label = '',
+  });
+
+  final double magnitude;
+  final double angleDegrees;
+  final String label;
+
+  double get angleRadians => angleDegrees * math.pi / 180.0;
+  double get fx => magnitude * math.cos(angleRadians);
+  double get fy => magnitude * math.sin(angleRadians);
+}
+
+class ForceResultantStep {
+  const ForceResultantStep({
+    required this.index,
+    required this.label,
+    required this.magnitude,
+    required this.angleDegrees,
+    required this.fx,
+    required this.fy,
+  });
+
+  final int index;
+  final String label;
+  final double magnitude;
+  final double angleDegrees;
+  final double fx;
+  final double fy;
+}
+
+class ForceResultantResult {
+  const ForceResultantResult({
+    required this.forces,
+    required this.steps,
+    required this.rx,
+    required this.ry,
+    required this.resultant,
+    required this.angleDegrees,
+    required this.quadrant,
+  });
+
+  final List<ForceVector> forces;
+  final List<ForceResultantStep> steps;
+  final double rx;
+  final double ry;
+  final double resultant;
+  final double angleDegrees;
+  final int quadrant;
+}
+
+ForceResultantResult calculateForceResultant(List<ForceVector> forces) {
+  if (forces.isEmpty) {
+    return const ForceResultantResult(
+      forces: [],
+      steps: [],
+      rx: 0,
+      ry: 0,
+      resultant: 0,
+      angleDegrees: 0,
+      quadrant: 0,
+    );
+  }
+
+  final steps = <ForceResultantStep>[];
+  var totalRx = 0.0;
+  var totalRy = 0.0;
+
+  for (var i = 0; i < forces.length; i++) {
+    final force = forces[i];
+    final fx = force.fx;
+    final fy = force.fy;
+    totalRx += fx;
+    totalRy += fy;
+
+    steps.add(
+      ForceResultantStep(
+        index: i + 1,
+        label: force.label.isNotEmpty ? force.label : 'F${i + 1}',
+        magnitude: force.magnitude,
+        angleDegrees: force.angleDegrees,
+        fx: fx,
+        fy: fy,
+      ),
+    );
+  }
+
+  final resultant = math.sqrt(totalRx * totalRx + totalRy * totalRy);
+  double rad = math.atan2(totalRy, totalRx);
+  double deg = rad * 180.0 / math.pi;
+  if (deg < 0) {
+    deg += 360.0;
+  }
+
+  int q = 1;
+  if (totalRx > 0 && totalRy >= 0) {
+    q = 1;
+  } else if (totalRx <= 0 && totalRy > 0) {
+    q = 2;
+  } else if (totalRx < 0 && totalRy <= 0) {
+    q = 3;
+  } else if (totalRx >= 0 && totalRy < 0) {
+    q = 4;
+  }
+
+  return ForceResultantResult(
+    forces: forces,
+    steps: steps,
+    rx: totalRx,
+    ry: totalRy,
+    resultant: resultant,
+    angleDegrees: deg,
+    quadrant: q,
+  );
+}
+
+
 class RectPart {
   const RectPart({
     required this.x,

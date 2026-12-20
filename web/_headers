@@ -1,29 +1,47 @@
 /
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 
 /index.html
-  Cache-Control: public, max-age=0, must-revalidate
-
-/flutter_service_worker.js
-  Cache-Control: public, max-age=0, must-revalidate
-
-/smart_offline_worker.js
-  Cache-Control: public, max-age=0, must-revalidate
-
-/pwa-assets.json
-  Cache-Control: public, max-age=0, must-revalidate
-
-/version.json
-  Cache-Control: public, max-age=0, must-revalidate
-
-/flutter.js
-  Cache-Control: public, max-age=0, must-revalidate
-
-/flutter_bootstrap.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 
 /main.dart.js
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/flutter_bootstrap.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/flutter_service_worker.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/smart_offline_worker.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/pwa-assets.json
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/flutter.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate

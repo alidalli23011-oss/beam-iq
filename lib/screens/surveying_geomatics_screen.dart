@@ -430,8 +430,11 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
               ],
             ),
             SizedBox(
-              height: 1180,
+              height: 1280,
               child: TabBarView(
+                physics: const ClampingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
                 children: [_levelingTab(), _earthworkTab(), _traverseTab()],
               ),
             ),
@@ -511,6 +514,9 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
             const SizedBox(height: 10),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               child: DataTable(
                 columnSpacing: 10,
                 columns: [
@@ -792,6 +798,9 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               child: DataTable(
                 columns: [
                   DataColumn(label: Text(_t('المحطة CH (m)', 'Chainage (m)'))),
@@ -977,6 +986,9 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               child: DataTable(
                 columns: [
                   DataColumn(label: Text(_t('الضلع', 'Leg'))),
@@ -1135,7 +1147,10 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
   }
 
   Widget _tabScroll(List<Widget> children) => SingleChildScrollView(
-    padding: const EdgeInsets.only(top: 12, bottom: 20),
+    physics: const ClampingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    ),
+    padding: const EdgeInsets.only(top: 12, bottom: 120),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,

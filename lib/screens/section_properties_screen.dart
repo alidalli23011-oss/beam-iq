@@ -7,7 +7,7 @@ import '../beam_language.dart';
 import '../lab_theme.dart';
 import '../utils/dxf_export.dart';
 
-enum SectionShape { rectangle, circle, tSection, iSection }
+enum SectionShape { rectangle, triangle, circle, tSection, iSection }
 
 class _RectPart {
   const _RectPart(this.x, this.y, this.width, this.height);
@@ -34,6 +34,7 @@ class _SectionResult {
     required this.height,
     required this.parts,
     this.isCircle = false,
+    this.isTriangle = false,
   });
 
   final double area;
@@ -45,6 +46,7 @@ class _SectionResult {
   final double height;
   final List<_RectPart> parts;
   final bool isCircle;
+  final bool isTriangle;
 }
 
 class SectionPropertiesPage extends StatefulWidget {
@@ -90,7 +92,7 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
 
   String? get _validationError {
     final dims = switch (_shape) {
-      SectionShape.rectangle => [_mm('width'), _mm('height')],
+      SectionShape.rectangle || SectionShape.triangle => [_mm('width'), _mm('height')],
       SectionShape.circle => [_mm('diameter')],
       SectionShape.tSection || SectionShape.iSection => [
         _mm('flangeWidth'),
@@ -122,11 +124,16 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
     var width = 0.0;
     var height = 0.0;
     var circle = false;
+    var triangle = false;
     switch (_shape) {
       case SectionShape.rectangle:
         width = _mm('width')!;
         height = _mm('height')!;
         parts.add(_RectPart(0, 0, width, height));
+      case SectionShape.triangle:
+        width = _mm('width')!;
+        height = _mm('height')!;
+        triangle = true;
       case SectionShape.circle:
         width = height = _mm('diameter')!;
         circle = true;
@@ -147,6 +154,25 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
           ..add(_RectPart(0, 0, width, flange))
           ..add(_RectPart((width - web) / 2, flange, web, height - 2 * flange))
           ..add(_RectPart(0, height - flange, width, flange));
+    }
+
+    if (triangle) {
+      final area = 0.5 * width * height;
+      final xBar = width / 3;
+      final yBar = height / 3;
+      final ix = width * math.pow(height, 3) / 36;
+      final iy = height * math.pow(width, 3) / 36;
+      return _SectionResult(
+        area: area,
+        xBar: xBar,
+        yBar: yBar,
+        ix: ix,
+        iy: iy,
+        width: width,
+        height: height,
+        parts: const [],
+        isTriangle: true,
+      );
     }
 
     if (circle) {
@@ -200,6 +226,14 @@ class _SectionPropertiesPageState extends State<SectionPropertiesPage> {
     final entities = <DxfEntity>[];
     if (result.isCircle) {
       entities.add(DxfCircle(DxfPoint(0, 0), result.width / 2 / _factor));
+    } else if (result.isTriangle) {
+      entities.add(
+        DxfPolyline([
+          DxfPoint(0, 0),
+          DxfPoint(result.width / _factor, 0),
+          DxfPoint(0, result.height / _factor),
+        ], closed: true),
+      );
     } else {
       for (final part in result.parts) {
         entities.add(
@@ -366,6 +400,13 @@ class _SectionControls extends StatelessWidget {
                 ),
               ),
               DropdownMenuItem(
+                value: SectionShape.triangle,
+                child: Text(
+                  'مثلث · Triangle',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              DropdownMenuItem(
                 value: SectionShape.circle,
                 child: Text('دائرة · Circle', overflow: TextOverflow.ellipsis),
               ),
@@ -439,8 +480,8 @@ class _SectionControls extends StatelessWidget {
   }
 
   List<(String, String, String)> _dimensionFields() => switch (shape) {
-    SectionShape.rectangle => [
-      ('العرض', 'b', 'width'),
+    SectionShape.rectangle || SectionShape.triangle => [
+      ('العرض (القاعدة)', 'b', 'width'),
       ('الارتفاع', 'h', 'height'),
     ],
     SectionShape.circle => [('القطر', 'D', 'diameter')],
@@ -675,6 +716,11 @@ class _FormulaPanel extends StatelessWidget {
         'x̄ = b ÷ 2    ،    ȳ = h ÷ 2',
         'Ix = bh³ ÷ 12    ،    Iy = hb³ ÷ 12',
       ],
+      SectionShape.triangle => [
+        'A = ½ × b × h',
+        'x̄ = b ÷ 3    ،    ȳ = h ÷ 3',
+        'Ix = bh³ ÷ 36    ،    Iy = hb³ ÷ 36',
+      ],
       SectionShape.circle => [
         'A = πD² ÷ 4',
         'x̄ = ȳ = D ÷ 2',
@@ -772,6 +818,19 @@ class _SectionPainter extends CustomPainter {
       final rect = Rect.fromLTWH(left, top, drawWidth, drawHeight);
       canvas.drawOval(rect, fill);
       canvas.drawOval(rect, outline);
+    } else if (result.isTriangle) {
+      Offset mapPoint(double x, double y) =>
+          Offset(left + x * scale, top + (result.height - y) * scale);
+      final path = Path();
+      final p1 = mapPoint(0, 0);
+      final p2 = mapPoint(result.width, 0);
+      final p3 = mapPoint(0, result.height);
+      path.moveTo(p1.dx, p1.dy);
+      path.lineTo(p2.dx, p2.dy);
+      path.lineTo(p3.dx, p3.dy);
+      path.close();
+      canvas.drawPath(path, fill);
+      canvas.drawPath(path, outline);
     } else {
       Offset mapPoint(double x, double y) =>
           Offset(left + x * scale, top + (result.height - y) * scale);

@@ -38,6 +38,7 @@ import 'screens/drawing_workspace_screen.dart';
 import 'screens/site_reports_screen.dart';
 import 'screens/instant_code_iqs_screen.dart';
 import 'screens/beam_ai_screen.dart';
+import 'screens/iraqi_heritage_screen.dart';
 import 'widgets/beam_logo.dart';
 import 'utils/local_projects.dart';
 import 'utils/navigation_history_controller.dart';
@@ -89,6 +90,8 @@ String _sectionLabel(String arabic, bool isArabic) {
         'المساعد الفوري للأكواد والمواصفات (Instant Code & IQS Checker)':
             'Instant Code & IQS Checker',
         'مساعد بِيم الهندسي الذكي (BEAM AI)': 'BEAM AI Engineering Assistant',
+        'الهندسة الإنشائية التراثية العراقية':
+            'Iraqi Heritage Structural Engineering',
       }[arabic] ??
       arabic;
 }
@@ -498,6 +501,12 @@ class _CivilLabHomeState extends State<CivilLabHome> {
       0,
       'متاح دائماً',
     ),
+    (
+      'الهندسة الإنشائية التراثية العراقية',
+      Icons.account_balance_rounded,
+      0,
+      'متاح دائماً',
+    ),
   ];
 
   List<(String, IconData, int, String)> get _visibleSections {
@@ -550,6 +559,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
           : null,
       initialTabIndex: _subpageSelections[3],
       onNavigation: _recordSubpage,
+      onOpenHeritage: () => _navigateToSection(31),
     ),
     4 => MechanicsOfMaterialsScreen(),
     5 => SurveySoilScreen(
@@ -625,6 +635,7 @@ class _CivilLabHomeState extends State<CivilLabHome> {
     28 => const FootingDesignScreen(),
     29 => const FrameTrussAnalyzerScreen(),
     30 => const BeamAiScreen(),
+    31 => const IraqiHeritageScreen(),
     _ => AboutPage(),
   };
 
@@ -1005,11 +1016,13 @@ class _CivilLabHomeState extends State<CivilLabHome> {
                   },
                 )
               : null,
-          floatingActionButton: FloatingActionButton(
-            tooltip: 'ورقة القوانين ودفتر الحسابات',
-            onPressed: _showStudentTools,
-            child: const Icon(Icons.menu_book_rounded),
-          ),
+          floatingActionButton: _section == 30
+              ? null
+              : FloatingActionButton(
+                  tooltip: 'ورقة القوانين ودفتر الحسابات',
+                  onPressed: _showStudentTools,
+                  child: const Icon(Icons.menu_book_rounded),
+                ),
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -1456,13 +1469,46 @@ class _MobileHeader extends StatelessWidget {
               Icon(Icons.architecture_rounded, color: LabColors.teal),
               const SizedBox(width: 7),
               Expanded(
-                child: Text(
-                  compact ? 'بِيم' : 'بِيم | BEAM',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        compact ? 'بِيم' : 'بِيم | BEAM',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: LabColors.teal.withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: LabColors.teal.withValues(alpha: .3)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.wifi_off_rounded, size: 10, color: LabColors.teal),
+                            const SizedBox(width: 3),
+                            Text(
+                              isArabic ? 'أوفلاين • PWA' : 'Offline • PWA',
+                              style: TextStyle(
+                                color: LabColors.teal,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -2161,7 +2207,35 @@ class _NavigationBar extends StatelessWidget {
                   ),
                 ),
               const SizedBox(width: 12),
-              if (MediaQuery.sizeOf(context).width > 800)
+              if (MediaQuery.sizeOf(context).width > 800) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: LabColors.teal.withValues(alpha: .08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: LabColors.teal.withValues(alpha: .2),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.wifi_off_rounded, size: 12, color: LabColors.teal),
+                      const SizedBox(width: 5),
+                      Text(
+                        isArabic ? 'يعمل أوفلاين • PWA' : 'Offline-Ready • PWA',
+                        style: TextStyle(
+                          color: LabColors.teal,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -2179,12 +2253,13 @@ class _NavigationBar extends StatelessWidget {
                       Icon(Icons.circle, size: 7, color: LabColors.teal),
                       SizedBox(width: 7),
                       Text(
-                        'مجاني وتعليمي',
+                        isArabic ? 'مجاني وتعليمي' : 'Free & Educational',
                         style: TextStyle(color: LabColors.teal, fontSize: 10),
                       ),
                     ],
                   ),
                 ),
+              ],
               if (MediaQuery.sizeOf(context).width > 1100)
                 Container(
                   margin: const EdgeInsetsDirectional.only(start: 8),
