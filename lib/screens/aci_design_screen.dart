@@ -1320,6 +1320,9 @@ class _AciDesignScreenState extends State<AciDesignScreen> {
   }
 
   Widget _tabScroll({required List<Widget> children}) => SingleChildScrollView(
+    physics: const ClampingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    ),
     padding: const EdgeInsets.only(top: 12, bottom: 20),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

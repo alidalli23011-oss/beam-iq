@@ -8,7 +8,9 @@ import '../utils/calculation_pdf.dart';
 import '../utils/surveying_calculations.dart';
 
 class SurveyingGeomaticsScreen extends StatefulWidget {
-  const SurveyingGeomaticsScreen({super.key});
+  const SurveyingGeomaticsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<SurveyingGeomaticsScreen> createState() =>
@@ -405,44 +407,52 @@ class _SurveyingGeomaticsScreenState extends State<SurveyingGeomaticsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-    length: 3,
-    child: Builder(
-      builder: (context) => LabPage(
-        eyebrow: _t('المرحلة الثانية', 'STAGE 2'),
-        title: _t(
-          'مختبر المساحة الهندسية (Surveying & Geomatics Lab)',
-          'Surveying & Geomatics Lab',
-        ),
-        description: _t(
-          'احسب المناسيب والإحداثيات وكميات الحفر.',
-          'Calculate elevations, coordinates, and earthwork quantities.',
-        ),
-        icon: Icons.map_rounded,
-        child: Column(
-          children: [
-            TabBar(
-              isScrollable: true,
-              tabs: [
-                Tab(text: _t('التسوية والمناسيب', 'Leveling')),
-                Tab(text: _t('الحفر والردم', 'Earthwork')),
-                Tab(text: _t('المضلعات والإحداثيات', 'Traverse & Area')),
-              ],
-            ),
-            SizedBox(
-              height: 1280,
-              child: TabBarView(
-                physics: const ClampingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                children: [_levelingTab(), _earthworkTab(), _traverseTab()],
-              ),
-            ),
+  Widget build(BuildContext context) {
+    final content = Column(
+      children: [
+        TabBar(
+          isScrollable: true,
+          tabs: [
+            Tab(text: _t('التسوية والمناسيب', 'Leveling')),
+            Tab(text: _t('الحفر والردم', 'Earthwork')),
+            Tab(text: _t('المضلعات والإحداثيات', 'Traverse & Area')),
           ],
         ),
+        SizedBox(
+          height: 1280,
+          child: TabBarView(
+            physics: const ClampingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            children: [_levelingTab(), _earthworkTab(), _traverseTab()],
+          ),
+        ),
+      ],
+    );
+
+    if (widget.embedded) {
+      return DefaultTabController(length: 3, child: content);
+    }
+
+    return DefaultTabController(
+      length: 3,
+      child: Builder(
+        builder: (context) => LabPage(
+          eyebrow: _t('المرحلة الثانية', 'STAGE 2'),
+          title: _t(
+            'مختبر المساحة الهندسية (Surveying & Geomatics Lab)',
+            'Surveying & Geomatics Lab',
+          ),
+          description: _t(
+            'احسب المناسيب والإحداثيات وكميات الحفر.',
+            'Calculate elevations, coordinates, and earthwork quantities.',
+          ),
+          icon: Icons.map_rounded,
+          child: content,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _levelingTab() {
     final result = _levelResult;

@@ -10,7 +10,9 @@ import '../utils/dxf_export.dart';
 enum _CadTool { select, line, polyline, rectangle, circle, dimension }
 
 class Cad2DStudioScreen extends StatefulWidget {
-  const Cad2DStudioScreen({super.key});
+  const Cad2DStudioScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<Cad2DStudioScreen> createState() => _Cad2DStudioScreenState();
@@ -438,15 +440,8 @@ class _Cad2DStudioScreenState extends State<Cad2DStudioScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => LabPage(
-    eyebrow: 'الرسم الهندسي الرقمي',
-    title: 'استوديو الأوتوكاد المصغر',
-    description: context.beamText(
-      'ارسم هندسياً ثنائياً وصدر ملفات AutoCAD DXF.',
-      'Draft 2D engineering drawings and export AutoCAD DXF.',
-    ),
-    icon: Icons.draw_rounded,
-    child: Column(
+  Widget build(BuildContext context) {
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LabCard(
@@ -708,8 +703,23 @@ class _Cad2DStudioScreenState extends State<Cad2DStudioScreen> {
           ),
         ),
       ],
-    ),
-  );
+    );
+
+    if (widget.embedded) {
+      return content;
+    }
+
+    return LabPage(
+      eyebrow: 'الرسم الهندسي الرقمي',
+      title: 'استوديو الأوتوكاد المصغر',
+      description: context.beamText(
+        'ارسم هندسياً ثنائياً وصدر ملفات AutoCAD DXF.',
+        'Draft 2D engineering drawings and export AutoCAD DXF.',
+      ),
+      icon: Icons.draw_rounded,
+      child: content,
+    );
+  }
 
   static const _toolEntries = <(_CadTool, IconData, String)>[
     (_CadTool.select, Icons.near_me_rounded, 'تحديد'),

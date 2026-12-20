@@ -266,7 +266,9 @@ class _IraqiHeritageScreenState extends State<IraqiHeritageScreen>
     double straightBeamMaxMoment = (w * math.pow(L, 2)) / 8;
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       child: Center(
         child: ConstrainedBox(
@@ -665,7 +667,9 @@ class _IraqiHeritageScreenState extends State<IraqiHeritageScreen>
     }
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       child: Center(
         child: ConstrainedBox(
@@ -1043,7 +1047,9 @@ class _IraqiHeritageScreenState extends State<IraqiHeritageScreen>
     }
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       child: Center(
         child: ConstrainedBox(
@@ -1378,7 +1384,9 @@ class _IraqiHeritageScreenState extends State<IraqiHeritageScreen>
     }
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
       child: Center(
         child: ConstrainedBox(

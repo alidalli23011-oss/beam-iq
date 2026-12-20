@@ -18,10 +18,12 @@ class IsometricStudioScreen extends StatefulWidget {
     super.key,
     this.initialTabIndex = 0,
     this.onNavigation,
+    this.embedded = false,
   });
 
   final int initialTabIndex;
   final NavigationStepCallback? onNavigation;
+  final bool embedded;
 
   @override
   State<IsometricStudioScreen> createState() => _IsometricStudioScreenState();
@@ -76,6 +78,52 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
       _text(context, ('تحدي المسقط المفقود', 'Missing-view challenge')),
       _text(context, ('الخطوط والرموز', 'Lines & civil symbols')),
     ];
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TabBar(
+          key: const ValueKey('drawing-lab-tabs'),
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          labelColor: LabColors.teal,
+          unselectedLabelColor: LabColors.muted,
+          indicatorColor: LabColors.teal,
+          onTap: (index) {
+            if (_tabIndex == index) return;
+            final label = switch (index) {
+              0 => ('المساقط والأيزومتريك', 'Views & Isometric'),
+              1 => ('العمليات الهندسية', 'Geometric Constructions'),
+              2 => ('القطاعات والتهشير', 'Sections & Hatching'),
+              3 => ('تحدي المسقط المفقود', 'Missing-View Challenge'),
+              _ => ('الخطوط والرموز', 'Lines & Civil Symbols'),
+            };
+            widget.onNavigation?.call(label.$1, label.$2, index + 2, () {
+              setState(() => _tabIndex = index);
+              DefaultTabController.of(context).animateTo(index);
+            });
+            setState(() => _tabIndex = index);
+          },
+          tabs: [for (final label in tabs) Tab(text: label)],
+        ),
+        const SizedBox(height: 14),
+        switch (_tabIndex) {
+          0 => _orthographicTab(context, mesh),
+          1 => _constructionTab(context),
+          2 => _sectionTab(context),
+          3 => _missingViewTab(context),
+          _ => _standardsTab(context),
+        },
+      ],
+    );
+
+    if (widget.embedded) {
+      return DefaultTabController(
+        length: tabs.length,
+        initialIndex: _tabIndex,
+        child: content,
+      );
+    }
+
     return DefaultTabController(
       length: tabs.length,
       initialIndex: _tabIndex,
@@ -97,43 +145,7 @@ class _IsometricStudioScreenState extends State<IsometricStudioScreen> {
             'Learn projections and isometric views through practice.',
           ),
           icon: Icons.draw_rounded,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TabBar(
-                key: const ValueKey('drawing-lab-tabs'),
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                labelColor: LabColors.teal,
-                unselectedLabelColor: LabColors.muted,
-                indicatorColor: LabColors.teal,
-                onTap: (index) {
-                  if (_tabIndex == index) return;
-                  final label = switch (index) {
-                    0 => ('المساقط والأيزومتريك', 'Views & Isometric'),
-                    1 => ('العمليات الهندسية', 'Geometric Constructions'),
-                    2 => ('القطاعات والتهشير', 'Sections & Hatching'),
-                    3 => ('تحدي المسقط المفقود', 'Missing-View Challenge'),
-                    _ => ('الخطوط والرموز', 'Lines & Civil Symbols'),
-                  };
-                  widget.onNavigation?.call(label.$1, label.$2, index + 2, () {
-                    setState(() => _tabIndex = index);
-                    DefaultTabController.of(context).animateTo(index);
-                  });
-                  setState(() => _tabIndex = index);
-                },
-                tabs: [for (final label in tabs) Tab(text: label)],
-              ),
-              const SizedBox(height: 14),
-              switch (_tabIndex) {
-                0 => _orthographicTab(context, mesh),
-                1 => _constructionTab(context),
-                2 => _sectionTab(context),
-                3 => _missingViewTab(context),
-                _ => _standardsTab(context),
-              },
-            ],
-          ),
+          child: content,
         ),
       ),
     );

@@ -70,8 +70,11 @@ class SurveyWorkspaceScreen extends StatelessWidget {
                   : MediaQuery.sizeOf(context).height - 150,
               child: TabBarView(
                 children: [
-                  SurveySoilScreen(initialWorkspace: initialLevelingWorkspace),
-                  SurveyingGeomaticsScreen(),
+                  SurveySoilScreen(
+                    initialWorkspace: initialLevelingWorkspace,
+                    embedded: true,
+                  ),
+                  const SurveyingGeomaticsScreen(embedded: true),
                 ],
               ),
             ),

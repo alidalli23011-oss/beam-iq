@@ -1076,7 +1076,7 @@ class _SiteEngineerToolkitScreenState extends State<SiteEngineerToolkitScreen> {
           child: SingleChildScrollView(
             controller: _bbsTableScroll,
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(
+            physics: const ClampingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
             child: DataTable(

@@ -469,6 +469,9 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
       children: [
         Positioned.fill(child: CustomPaint(painter: BlueprintGridPainter())),
         SingleChildScrollView(
+          physics: const ClampingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
           padding: EdgeInsets.fromLTRB(pagePadding, 22, pagePadding, 34),
           child: Center(
             child: ConstrainedBox(
@@ -805,6 +808,74 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
     );
   }
 
+  void _openCategorySubTools(
+    _DashboardCategory category,
+    List<EngineeringTool> items,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LabColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (modalContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(category.icon, color: LabColors.teal),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      widget.isArabic ? category.ar : category.en,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => Navigator.pop(modalContext),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              if (items.isEmpty)
+                Text(
+                  _text(
+                    'لا توجد أدوات متاحة في هذه المرحلة.',
+                    'No tools available for this stage.',
+                  ),
+                  style: TextStyle(color: LabColors.muted),
+                )
+              else
+                for (final tool in items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.pop(modalContext);
+                        widget.onSelectTool(tool.id);
+                      },
+                      borderRadius: BorderRadius.circular(13),
+                      child: IgnorePointer(
+                        child: _toolTile(tool),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _categoryCard(_DashboardCategory category) {
     final items = engineeringTools
         .where(
@@ -813,14 +884,18 @@ class _EngineeringDashboardState extends State<EngineeringDashboard> {
               tool.availableAt(widget.selectedStage),
         )
         .toList(growable: false);
-    final primaryId =
-        category.primaryToolId ?? (items.isNotEmpty ? items.first.id : null);
+    final primaryToolAvailable =
+        category.primaryToolId != null &&
+        items.any((tool) => tool.id == category.primaryToolId);
+    final primaryId = primaryToolAvailable ? category.primaryToolId : null;
     return Material(
       color: LabColors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: primaryId == null ? null : () => widget.onSelectTool(primaryId),
+        onTap: primaryId != null
+            ? () => widget.onSelectTool(primaryId)
+            : () => _openCategorySubTools(category, items),
         child: Container(
           constraints: const BoxConstraints(minHeight: 128),
           padding: const EdgeInsets.all(16),

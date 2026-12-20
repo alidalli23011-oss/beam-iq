@@ -239,6 +239,7 @@ class LabPage extends StatelessWidget {
     required this.description,
     required this.child,
     this.icon = Icons.architecture_rounded,
+    this.embedded = false,
   });
 
   final String eyebrow;
@@ -246,16 +247,20 @@ class LabPage extends StatelessWidget {
   final String description;
   final Widget child;
   final IconData icon;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
+    if (embedded) {
+      return child;
+    }
     final mobile = MediaQuery.sizeOf(context).width < 650;
     return Stack(
       children: [
         Positioned.fill(child: CustomPaint(painter: BlueprintGridPainter())),
         SingleChildScrollView(
           key: const ValueKey('lab-page-scroll'),
-          physics: const BouncingScrollPhysics(
+          physics: const ClampingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
           padding: EdgeInsets.fromLTRB(

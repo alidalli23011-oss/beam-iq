@@ -4,9 +4,14 @@ import '../lab_theme.dart';
 import '../widgets/workspace_actions.dart';
 
 class SurveySoilScreen extends StatefulWidget {
-  const SurveySoilScreen({super.key, this.initialWorkspace});
+  const SurveySoilScreen({
+    super.key,
+    this.initialWorkspace,
+    this.embedded = false,
+  });
 
   final Map<String, dynamic>? initialWorkspace;
+  final bool embedded;
   @override
   State<SurveySoilScreen> createState() => _SurveySoilScreenState();
 }
@@ -190,6 +195,29 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
         : (n(gamma) / (1 + w / 100)).toDouble();
     final double qall = n(fsf) == 0 ? 0.0 : n(qu) / n(fsf);
     final double gdValue = gd, wValue = w, qallValue = qall;
+
+    final content = LayoutBuilder(
+      builder: (c, x) {
+        final second = _soilCard(wValue, gdValue, qallValue);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _levelCard(),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: x.maxWidth < 850 ? null : (x.maxWidth - 12) / 2,
+              child: second,
+            ),
+            const SizedBox(height: 100),
+          ],
+        );
+      },
+    );
+
+    if (widget.embedded) {
+      return content;
+    }
+
     return LabPage(
       eyebrow: 'المرحلة الثانية والثالثة',
       title: 'مختبر المساحة والتربة',
@@ -198,23 +226,7 @@ class _SurveySoilScreenState extends State<SurveySoilScreen> {
         'Calculate elevations, soil properties, and bearing capacity.',
       ),
       icon: Icons.landscape_rounded,
-      child: LayoutBuilder(
-        builder: (c, x) {
-          final second = _soilCard(wValue, gdValue, qallValue);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _levelCard(),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: x.maxWidth < 850 ? null : (x.maxWidth - 12) / 2,
-                child: second,
-              ),
-              const SizedBox(height: 100),
-            ],
-          );
-        },
-      ),
+      child: content,
     );
   }
 
